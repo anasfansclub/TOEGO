@@ -4,62 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>My Orders — TOEGO</title>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
-<meta name="theme-color" content="#2874f0" id="tg-theme-meta">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#064e3b" id="tg-theme-meta">
+
+<script>
+(function() {
+  var TPL_THEMES = {
+    1:  { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#047857', fg:'#ffffff' },
+    2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a' },
+    3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff' },
+    4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff' },
+    5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde68a' },
+    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde68a' },
+    7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff' },
+    8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff' },
+    9:  { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#c2410c', fg:'#fde047' },
+    10: { top:'#7f1d1d', mid:'#dc2626', tint:'#fee2e2', accent:'#ffedd5', badge:'#dc2626', fg:'#ffffff' },
+    11: { top:'#0c4a6e', mid:'#0284c7', tint:'#e0f2fe', accent:'#fef08a', badge:'#0284c7', fg:'#ffffff' },
+    12: { top:'#9a3412', mid:'#ea580c', tint:'#ffedd5', accent:'#fde047', badge:'#ea580c', fg:'#fde047' },
+    13: { top:'#881337', mid:'#e11d48', tint:'#ffe4e6', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff' },
+    14: { top:'#172554', mid:'#1d4ed8', tint:'#dbeafe', accent:'#fef08a', badge:'#1d4ed8', fg:'#fef08a' },
+    15: { top:'#1e3a8a', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    16: { top:'#451a03', mid:'#b45309', tint:'#fef3c7', accent:'#ffd700', badge:'#b45309', fg:'#fef08a' },
+    17: { top:'#78350f', mid:'#d97706', tint:'#fef3c7', accent:'#fef08a', badge:'#d97706', fg:'#ffffff' },
+    18: { top:'#0c4a6e', mid:'#0369a1', tint:'#e0f2fe', accent:'#bae6fd', badge:'#0369a1', fg:'#ffffff' },
+    19: { top:'#115e59', mid:'#0d9488', tint:'#ccfbf1', accent:'#fef08a', badge:'#0d9488', fg:'#ffffff' },
+    20: { top:'#0f172a', mid:'#1d4ed8', tint:'#dbeafe', accent:'#a5f3fc', badge:'#0284c7', fg:'#ffffff' },
+    21: { top:'#2e1065', mid:'#6d28d9', tint:'#ede9fe', accent:'#ffe500', badge:'#7c3aed', fg:'#ffffff' },
+    22: { top:'#14532d', mid:'#15803d', tint:'#dcfce7', accent:'#ffe500', badge:'#15803d', fg:'#ffffff' },
+    23: { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#fed7aa', badge:'#ea580c', fg:'#ffffff' },
+    24: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#dc2626', fg:'#ffffff' },
+    25: { top:'#3b0764', mid:'#9333ea', tint:'#f3e8ff', accent:'#ffe500', badge:'#9333ea', fg:'#ffffff' },
+    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde68a' },
+    27: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    28: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#059669', fg:'#ffffff' },
+    29: { top:'#14532d', mid:'#16a34a', tint:'#dcfce7', accent:'#86efac', badge:'#16a34a', fg:'#ffffff' },
+    30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffe500' }
+  };
+  window.__TOEGO_TPL_THEMES__ = TPL_THEMES;
+  var tid = 1;
+  try {
+    var raw = localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '1';
+    var m = String(raw).match(/(\d+)/);
+    if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= 30) tid = n; }
+  } catch(e) {}
+  var th = TPL_THEMES[tid] || TPL_THEMES[1];
+  var r = document.documentElement;
+  r.style.setProperty('--tg-primary', th.mid);
+  r.style.setProperty('--tg-primary-dark', th.top);
+  r.style.setProperty('--tg-hero-top', th.top);
+  r.style.setProperty('--tg-hero-mid', th.mid);
+  r.style.setProperty('--tg-page-tint', th.tint);
+  r.style.setProperty('--tg-fest-accent', th.accent);
+  r.style.setProperty('--tg-fest-badge-bg', th.badge);
+  r.style.setProperty('--tg-fest-badge-fg', th.fg);
+  var meta = document.getElementById('tg-theme-meta');
+  if (meta) meta.setAttribute('content', th.top);
+})();
+</script>
+
 <style>
+:root {
+  --tg-primary: #047857;
+  --tg-primary-dark: #064e3b;
+  --tg-hero-top: #064e3b;
+  --tg-hero-mid: #047857;
+  --tg-page-tint: #ecfdf5;
+  --tg-fest-accent: #fde047;
+  --tg-fest-badge-bg: #fb641b;
+  --tg-fest-badge-fg: #ffffff;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100vw; overflow-x: hidden; background: #f1f3f6; font-family: 'Roboto', Arial, sans-serif; color: #212121; -webkit-font-smoothing: antialiased; }
+html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100vw; overflow-x: hidden; background: linear-gradient(180deg, var(--tg-page-tint) 0%, #f3f5f9 240px, #f1f3f6 100%); font-family: 'Inter', 'Roboto', Arial, sans-serif; color: #111827; -webkit-font-smoothing: antialiased; }
 img { max-width: 100%; display: block; }
 button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 input, select, textarea { font: inherit; }
 a { color: inherit; text-decoration: none; }
 header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_footer, #footer, .o_footer_copyright, .o_breadcrumb, .breadcrumb, .o_website_edit_toolbar, .o_notification_manager, .o_editor_banner, .o_loading_indicator { display: none !important; visibility: hidden !important; height: 0 !important; width: 0 !important; overflow: hidden !important; }
 
-.tg-hd { background: #2874f0; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 1px 4px rgba(0,0,0,0.15); width: 100%; }
-.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 58px; }
-.tg-hd-back { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; flex-shrink: 0; }
-.tg-hd-back:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-back svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-title { flex: 1; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
-.tg-hd-actions { display: flex; gap: 2px; flex-shrink: 0; }
-.tg-hd-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; position: relative; }
-.tg-hd-btn:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-badge { position: absolute; top: 4px; right: 4px; background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid #2874f0; }
+.tg-hd { background: linear-gradient(135deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 100%); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 4px 16px rgba(15,23,42,.18); width: 100%; transition: background .25s ease; }
+.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 58px; max-width: 1060px; margin: 0 auto; }
+.tg-hd-back { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); border-radius: 50%; flex-shrink: 0; }
+.tg-hd-back:hover { background: rgba(255,255,255,0.24); }
+.tg-hd-back svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-title { flex: 1; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
+.tg-hd-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tg-hd-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); border-radius: 50%; position: relative; }
+.tg-hd-btn:hover { background: rgba(255,255,255,0.24); }
+.tg-hd-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-badge { position: absolute; top: -3px; right: -3px; background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
 
-.tg-wrap { padding-top: 58px; padding-bottom: 76px; min-height: 100vh; }
-.tg-container { max-width: 1000px; margin: 0 auto; padding: 12px; }
+.tg-wrap { padding-top: 58px; padding-bottom: 84px; min-height: 100vh; }
+.tg-container { max-width: 1040px; margin: 0 auto; padding: 12px; }
 
-.tg-search-wrap { background: #fff; border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-.tg-search-icon { color: #2874f0; flex-shrink: 0; display: flex; }
-.tg-search-wrap input { flex: 1; border: none; outline: none; font-size: 14px; color: #212121; background: transparent; min-width: 0; }
+.tg-search-wrap { background: #fff; border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(15,23,42,.05); border: 1px solid #f0f1f4; }
+.tg-search-icon { color: var(--tg-hero-mid); flex-shrink: 0; display: flex; }
+.tg-search-wrap input { flex: 1; border: none; outline: none; font-size: 14px; color: #111827; background: transparent; min-width: 0; }
 .tg-search-wrap input::placeholder { color: #878787; }
 .tg-search-clear { color: #878787; font-size: 16px; padding: 4px 8px; display: none; }
 .tg-search-clear.show { display: block; }
 
-.tg-tabs-wrap { background: #fff; border-radius: 10px; margin-bottom: 10px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; box-shadow: 0 1px 3px rgba(0,0,0,0.06); position: sticky; top: 58px; z-index: 50; }
+.tg-tabs-wrap { background: #fff; border-radius: 14px; margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; box-shadow: 0 2px 8px rgba(15,23,42,.05); border: 1px solid #f0f1f4; position: sticky; top: 64px; z-index: 50; }
 .tg-tabs-wrap::-webkit-scrollbar { display: none; }
-.tg-tabs { display: flex; padding: 0 4px; width: max-content; min-width: 100%; }
-.tg-tab { padding: 14px 16px 12px; font-size: 13.5px; font-weight: 600; color: #666; white-space: nowrap; cursor: pointer; position: relative; transition: color .2s; display: flex; align-items: center; gap: 6px; }
-.tg-tab.active { color: #2874f0; font-weight: 700; }
-.tg-tab::after { content: ''; position: absolute; bottom: 0; left: 8px; right: 8px; height: 3px; background: #2874f0; border-radius: 3px 3px 0 0; transform: scaleX(0); transition: transform .25s cubic-bezier(.4,0,.2,1); }
+.tg-tabs { display: flex; padding: 4px 6px; width: max-content; min-width: 100%; gap: 2px; }
+.tg-tab { padding: 10px 14px; font-size: 13px; font-weight: 700; color: #6b7280; white-space: nowrap; cursor: pointer; position: relative; transition: color .18s, background .18s; border-radius: 10px; display: flex; align-items: center; gap: 6px; }
+.tg-tab.active { color: var(--tg-hero-top); background: var(--tg-page-tint); font-weight: 800; }
+.tg-tab::after { content: ''; position: absolute; bottom: 2px; left: 12px; right: 12px; height: 2.5px; background: var(--tg-hero-mid); border-radius: 999px; transform: scaleX(0); transition: transform .22s ease; }
 .tg-tab.active::after { transform: scaleX(1); }
-.tg-tab-count { background: #f1f3f6; color: #666; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 8px; min-width: 18px; text-align: center; }
-.tg-tab.active .tg-tab-count { background: #2874f0; color: #fff; }
+.tg-tab-count { background: #f1f3f6; color: #4b5563; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 8px; min-width: 18px; text-align: center; }
+.tg-tab.active .tg-tab-count { background: var(--tg-hero-mid); color: #fff; }
 
 .tg-orders { display: flex; flex-direction: column; gap: 12px; }
-.tg-order { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden; transition: box-shadow .18s; }
-.tg-order:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+.tg-order { background: #fff; border-radius: 16px; box-shadow: 0 3px 12px rgba(15,23,42,.06); border: 1px solid #f0f1f4; overflow: hidden; transition: transform .16s ease, box-shadow .16s ease; }
+.tg-order:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,.09); }
 
-.tg-order-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f1f3f6; gap: 12px; flex-wrap: wrap; }
+.tg-order-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #f1f3f6; gap: 12px; flex-wrap: wrap; background: #fafbfc; }
 .tg-order-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; flex: 1; min-width: 0; }
 .tg-order-meta-item { display: flex; flex-direction: column; gap: 2px; }
-.tg-order-meta-label { font-size: 10.5px; color: #878787; text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; }
-.tg-order-meta-value { font-size: 12.5px; color: #212121; font-weight: 600; }
+.tg-order-meta-label { font-size: 10px; color: #878787; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+.tg-order-meta-value { font-size: 12.5px; color: #111827; font-weight: 700; }
 .tg-order-meta-value.mono { font-family: monospace; font-size: 12px; }
 
-.tg-order-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; position: relative; }
+.tg-order-status { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; position: relative; }
 .tg-order-status.pending { background: #fff8e1; color: #f57c00; }
 .tg-order-status.seller-accepted { background: #e3f2fd; color: #1565c0; }
 .tg-order-status.admin-approved { background: #e1f5fe; color: #0277bd; }
@@ -77,230 +147,188 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 .tg-order-status.label-generated::before,
 .tg-order-status.processing::before,
 .tg-order-status.dispatched::before {
-  content: '';
-  width: 6px; height: 6px; border-radius: 50%;
-  background: currentColor;
-  animation: tgLiveDot 1.5s ease-in-out infinite;
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: tgLiveDot 1.5s ease-in-out infinite;
 }
-@keyframes tgLiveDot {
-  0%,100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(1.3); }
-}
+@keyframes tgLiveDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
 
-.tg-order-total { font-size: 15px; font-weight: 800; color: #212121; white-space: nowrap; }
-.tg-order-total-label { font-size: 10.5px; color: #878787; text-transform: uppercase; font-weight: 600; letter-spacing: 0.4px; }
+.tg-order-total { font-size: 15.5px; font-weight: 900; color: #111827; white-space: nowrap; }
+.tg-order-total-label { font-size: 10px; color: #878787; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
 
 .tg-order-items { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
-.tg-order-item { display: grid; grid-template-columns: 70px 1fr; gap: 12px; cursor: pointer; }
-.tg-order-item-img { width: 70px; height: 70px; border-radius: 8px; overflow: hidden; background: #f5f5f6; flex-shrink: 0; }
-.tg-order-item-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.tg-order-item { display: grid; grid-template-columns: 72px 1fr; gap: 12px; cursor: pointer; align-items: center; }
+.tg-order-item-img { width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--tg-page-tint); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.tg-order-item-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .tg-order-item:hover .tg-order-item-img img { transform: scale(1.05); }
 .tg-order-item-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
-.tg-order-item-name { font-size: 13.5px; font-weight: 500; color: #212121; line-height: 1.35; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tg-order-item-name:hover { color: #2874f0; }
-.tg-order-item-meta { font-size: 11.5px; color: #878787; margin-bottom: 3px; }
-.tg-order-item-price { font-size: 13px; color: #212121; font-weight: 600; }
-.tg-order-more { font-size: 12px; color: #2874f0; font-weight: 600; padding: 0 16px 12px; cursor: pointer; }
+.tg-order-item-name { font-size: 13.5px; font-weight: 700; color: #111827; line-height: 1.35; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tg-order-item-name:hover { color: var(--tg-hero-mid); }
+.tg-order-item-meta { font-size: 11.5px; color: #6b7280; margin-bottom: 3px; }
+.tg-order-item-price { font-size: 13.5px; color: #111827; font-weight: 800; }
+.tg-order-more { font-size: 12px; color: var(--tg-hero-mid); font-weight: 700; padding: 0 16px 12px; cursor: pointer; }
 
-.tg-order-track { padding: 16px; background: #f8f9fb; border-top: 1px solid #f1f3f6; border-bottom: 1px solid #f1f3f6; }
-.tg-track-steps { display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 12px; }
+.tg-order-track { padding: 14px 16px; background: var(--tg-page-tint); border-top: 1px solid #eef2f6; border-bottom: 1px solid #eef2f6; }
+.tg-track-steps { display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 10px; }
 .tg-track-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; position: relative; z-index: 2; }
-.tg-track-dot { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #d4d5d9; display: flex; align-items: center; justify-content: center; transition: all .3s; position: relative; }
-.tg-track-dot svg { width: 14px; height: 14px; stroke: #999; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: all .3s; }
-.tg-track-step.done .tg-track-dot { background: #388e3c; border-color: #388e3c; }
+.tg-track-dot { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; transition: all .25s; }
+.tg-track-dot svg { width: 14px; height: 14px; stroke: #94a3b8; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.tg-track-step.done .tg-track-dot { background: #16a34a; border-color: #16a34a; }
 .tg-track-step.done .tg-track-dot svg { stroke: #fff; }
-.tg-track-step.active .tg-track-dot { background: #2874f0; border-color: #2874f0; box-shadow: 0 0 0 5px rgba(40,116,240,0.15); animation: tgPulseDot 1.6s ease-in-out infinite; }
+.tg-track-step.active .tg-track-dot { background: var(--tg-hero-mid); border-color: var(--tg-hero-mid); box-shadow: 0 0 0 5px rgba(4,120,87,0.16); animation: tgPulseDot 1.6s ease-in-out infinite; }
 .tg-track-step.active .tg-track-dot svg { stroke: #fff; }
-@keyframes tgPulseDot { 0%,100% { box-shadow: 0 0 0 5px rgba(40,116,240,0.15); } 50% { box-shadow: 0 0 0 9px rgba(40,116,240,0.05); } }
-.tg-track-label { font-size: 10.5px; font-weight: 600; color: #999; text-align: center; line-height: 1.2; max-width: 80px; }
-.tg-track-step.done .tg-track-label, .tg-track-step.active .tg-track-label { color: #212121; font-weight: 700; }
-.tg-track-line { position: absolute; top: 13px; left: 12.5%; right: 12.5%; height: 2px; background: #e0e0e0; z-index: 1; }
-.tg-track-line-fill { height: 100%; background: #388e3c; transition: width .6s cubic-bezier(.4,0,.2,1); }
-.tg-track-info { font-size: 12.5px; color: #212121; text-align: center; padding-top: 8px; line-height: 1.5; }
-.tg-track-info b { color: #2874f0; font-weight: 700; }
+@keyframes tgPulseDot { 0%,100% { box-shadow: 0 0 0 5px rgba(4,120,87,0.16); } 50% { box-shadow: 0 0 0 9px rgba(4,120,87,0.05); } }
+.tg-track-label { font-size: 10.5px; font-weight: 700; color: #6b7280; text-align: center; line-height: 1.2; max-width: 80px; }
+.tg-track-step.done .tg-track-label, .tg-track-step.active .tg-track-label { color: #111827; font-weight: 800; }
+.tg-track-line { position: absolute; top: 13px; left: 12.5%; right: 12.5%; height: 2px; background: #cbd5e1; z-index: 1; }
+.tg-track-line-fill { height: 100%; background: #16a34a; transition: width .5s ease; }
+.tg-track-info { font-size: 12.5px; color: #1f2937; text-align: center; padding-top: 6px; line-height: 1.5; font-weight: 600; }
+.tg-track-info b { color: var(--tg-hero-top); font-weight: 800; }
 
-.tg-order-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 16px; flex-wrap: wrap; }
-.tg-order-btn { padding: 9px 16px; border-radius: 6px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1.5px solid transparent; }
+.tg-order-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
+.tg-order-btn { padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1.5px solid transparent; }
 .tg-order-btn:active { transform: translateY(1px); }
 .tg-order-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-order-btn.primary { background: #2874f0; color: #fff; box-shadow: 0 2px 6px rgba(40,116,240,0.3); }
-.tg-order-btn.primary:hover { filter: brightness(1.05); box-shadow: 0 4px 12px rgba(40,116,240,0.4); }
-.tg-order-btn.outline { background: #fff; color: #2874f0; border-color: #2874f0; }
-.tg-order-btn.outline:hover { background: #f0f5ff; }
-.tg-order-btn.danger { background: #fff; color: #d32f2f; border-color: #ffcdd2; }
-.tg-order-btn.danger:hover { background: #ffebee; border-color: #ef5350; }
-.tg-order-btn.ghost { background: transparent; color: #666; padding: 8px 10px; }
-.tg-order-btn.ghost:hover { background: #f1f3f6; }
-.tg-order-btn.success-outline { background: #fff; color: #388e3c; border-color: #a5d6a7; }
-.tg-order-btn.success-outline:hover { background: #e8f5e9; }
+.tg-order-btn.primary { background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #fff; box-shadow: 0 3px 10px rgba(15,23,42,.18); }
+.tg-order-btn.outline { background: #fff; color: var(--tg-hero-mid); border-color: var(--tg-hero-mid); }
+.tg-order-btn.outline:hover { background: var(--tg-page-tint); }
+.tg-order-btn.danger { background: #fff; color: #dc2626; border-color: #fecaca; }
+.tg-order-btn.danger:hover { background: #fef2f2; border-color: #f87171; }
+.tg-order-btn.ghost { background: #f8fafc; color: #4b5563; padding: 8px 12px; }
+.tg-order-btn.ghost:hover { background: #f1f5f9; }
+.tg-order-btn.success-outline { background: #fff; color: #15803d; border-color: #86efac; }
+.tg-order-btn.success-outline:hover { background: #f0fdf4; }
 .tg-order-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.tg-empty { background: #fff; border-radius: 10px; padding: 50px 24px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-top: 12px; }
-.tg-empty-icon { width: 120px; height: 120px; margin: 0 auto 20px; background: linear-gradient(135deg,#eef3ff,#e0eaff); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 56px; }
-.tg-empty-title { font-size: 20px; font-weight: 800; color: #212121; margin: 0 0 8px; }
-.tg-empty-desc { font-size: 13.5px; color: #666; line-height: 1.55; margin: 0 auto 22px; max-width: 340px; }
-.tg-empty-cta { display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px; background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; font-size: 13.5px; font-weight: 800; border-radius: 8px; letter-spacing: 0.4px; text-transform: uppercase; box-shadow: 0 6px 18px rgba(40,116,240,0.3); transition: all .15s; }
-.tg-empty-cta:hover { filter: brightness(1.06); }
-.tg-empty-cta svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tg-empty { background: #fff; border-radius: 18px; padding: 48px 24px; text-align: center; box-shadow: 0 4px 16px rgba(15,23,42,.06); margin-top: 12px; }
+.tg-empty-icon { width: 112px; height: 112px; margin: 0 auto 18px; background: var(--tg-page-tint); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 52px; }
+.tg-empty-title { font-size: 19px; font-weight: 900; color: #111827; margin: 0 0 8px; }
+.tg-empty-desc { font-size: 13.5px; color: #6b7280; line-height: 1.55; margin: 0 auto 22px; max-width: 340px; }
+.tg-empty-cta { display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px; background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #fff; font-size: 13px; font-weight: 800; border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase; box-shadow: 0 6px 18px rgba(15,23,42,.22); }
 
-.tg-skel { background: linear-gradient(90deg,#f0f0f0 0%,#e8e8e8 50%,#f0f0f0 100%); background-size: 200% 100%; animation: tgShim 1.2s infinite; border-radius: 6px; }
+.tg-skel { background: linear-gradient(90deg,#f0f0f0 0%,#e5e7eb 50%,#f0f0f0 100%); background-size: 200% 100%; animation: tgShim 1.1s infinite; border-radius: 8px; }
 @keyframes tgShim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-.tg-skel-order { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+.tg-skel-order { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
 
-.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e0e0e0; display: flex; z-index: 9999; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); padding-bottom: env(safe-area-inset-bottom, 0); }
-.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 10px; color: #666; font-weight: 600; position: relative; transition: color .15s; }
-.tg-bnav-item.active { color: #2874f0; }
-.tg-bnav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tg-bnav-badge { position: absolute; top: 4px; right: calc(50% - 20px); background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
+.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 9.5px; color: #6b7280; font-weight: 700; position: relative; }
+.tg-bnav-item.active { color: var(--tg-hero-mid); font-weight: 900; }
+.tg-bnav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+.tg-bnav-badge { position: absolute; top: 3px; right: calc(50% - 17px); background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 8px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
 
-.tg-toasts { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px); pointer-events: none; }
-.tg-toast { padding: 12px 20px; background: #212121; color: #fff; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); pointer-events: auto; font-weight: 500; animation: tgToastIn .3s; }
-@keyframes tgToastIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
-.tg-toast.success { background: #388e3c; }
-.tg-toast.error { background: #d32f2f; }
-.tg-toast.info { background: #2874f0; }
+.tg-toasts { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px); pointer-events: none; }
+.tg-toast { padding: 11px 18px; background: #111827; color: #fff; font-size: 12.5px; border-radius: 999px; pointer-events: auto; font-weight: 700; }
+.tg-toast.success { background: #15803d; }
+.tg-toast.error { background: #dc2626; }
+.tg-toast.info { background: var(--tg-hero-mid); }
 
-.tg-modal { position: fixed; inset: 0; background: rgba(15,23,41,0.6); backdrop-filter: blur(4px); z-index: 99999; display: none; align-items: flex-end; justify-content: center; animation: tgFadeIn .2s ease; }
+.tg-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 99999; display: none; align-items: flex-end; justify-content: center; }
 .tg-modal.show { display: flex; }
-@keyframes tgFadeIn { from { opacity: 0; } to { opacity: 1; } }
-.tg-modal-card { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 0 0; padding: 22px 20px 26px; animation: tgSlideUp .3s cubic-bezier(.34,1.2,.64,1); max-height: 90vh; overflow-y: auto; }
-@keyframes tgSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.tg-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.tg-modal-title { font-size: 18px; font-weight: 800; color: #212121; }
-.tg-modal-close { width: 32px; height: 32px; border-radius: 50%; background: #f1f3f6; color: #666; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-.tg-modal-close:hover { background: #e0e0e0; }
-.tg-modal-body { font-size: 14px; color: #212121; line-height: 1.55; }
+.tg-modal-card { width: 100%; max-width: 520px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 18px 24px; max-height: 90vh; overflow-y: auto; }
+.tg-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.tg-modal-title { font-size: 17px; font-weight: 900; color: #111827; }
+.tg-modal-close { width: 32px; height: 32px; border-radius: 50%; background: #f3f4f6; color: #4b5563; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.tg-modal-body { font-size: 14px; color: #111827; line-height: 1.55; }
 .tg-modal-body p { margin: 0 0 12px; }
 
 .tg-reasons { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 18px; }
-.tg-reason { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #e0e0e0; border-radius: 10px; cursor: pointer; transition: all .15s; font-size: 13.5px; }
-.tg-reason:hover { border-color: #2874f0; background: #f8fbff; }
-.tg-reason.active { border-color: #2874f0; background: #f0f5ff; }
-.tg-reason-radio { width: 18px; height: 18px; border: 2px solid #c5cad3; border-radius: 50%; position: relative; flex-shrink: 0; }
-.tg-reason.active .tg-reason-radio { border-color: #2874f0; }
-.tg-reason.active .tg-reason-radio::after { content: ''; position: absolute; inset: 3px; background: #2874f0; border-radius: 50%; }
+.tg-reason { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; }
+.tg-reason.active { border-color: var(--tg-hero-mid); background: var(--tg-page-tint); color: var(--tg-hero-top); }
+.tg-reason-radio { width: 18px; height: 18px; border: 2px solid #cbd5e1; border-radius: 50%; position: relative; flex-shrink: 0; }
+.tg-reason.active .tg-reason-radio { border-color: var(--tg-hero-mid); }
+.tg-reason.active .tg-reason-radio::after { content: ''; position: absolute; inset: 3px; background: var(--tg-hero-mid); border-radius: 50%; }
 
-.tg-other-textarea {
-  width: 100%; min-height: 74px; border: 1.5px solid #e0e0e0;
-  border-radius: 10px; padding: 10px 12px; font-size: 13.5px;
-  outline: none; font-family: inherit; resize: vertical;
-  color: #212121; transition: border-color .15s, box-shadow .15s;
-}
-.tg-other-textarea:focus { border-color: #2874f0; box-shadow: 0 0 0 3px rgba(40,116,240,0.10); }
+.tg-other-textarea { width: 100%; min-height: 74px; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; outline: none; font-family: inherit; resize: vertical; color: #111827; }
+.tg-other-textarea:focus { border-color: var(--tg-hero-mid); }
 .tg-other-wrap { margin-bottom: 14px; display: none; }
 .tg-other-wrap.show { display: block; }
-.tg-other-label { font-size: 11px; color: #666; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; display: block; }
+.tg-other-label { font-size: 11px; color: #6b7280; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; display: block; }
 
 .tg-modal-actions { display: flex; gap: 10px; margin-top: 8px; }
-.tg-modal-btn { flex: 1; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .15s; }
-.tg-modal-btn.primary { background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; box-shadow: 0 6px 18px rgba(40,116,240,0.3); }
-.tg-modal-btn.danger { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; box-shadow: 0 6px 18px rgba(211,47,47,0.3); }
-.tg-modal-btn.ghost { background: #f1f3f6; color: #212121; flex: 0 0 40%; }
-.tg-modal-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.tg-modal-btn { flex: 1; padding: 13px; border-radius: 12px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tg-modal-btn.primary { background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #fff; }
+.tg-modal-btn.danger { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
+.tg-modal-btn.ghost { background: #f1f5f9; color: #111827; flex: 0 0 40%; }
+.tg-modal-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .tg-detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f3f6; font-size: 13.5px; gap: 12px; }
 .tg-detail-row:last-child { border-bottom: none; }
-.tg-detail-key { color: #878787; flex-shrink: 0; }
-.tg-detail-val { text-align: right; color: #212121; font-weight: 500; word-break: break-word; }
-.tg-detail-section-title { font-size: 12px; color: #878787; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 700; margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #e0e0e0; }
+.tg-detail-key { color: #6b7280; flex-shrink: 0; }
+.tg-detail-val { text-align: right; color: #111827; font-weight: 600; word-break: break-word; }
+.tg-detail-section-title { font-size: 11.5px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.7px; font-weight: 800; margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
 .tg-detail-section-title:first-child { margin-top: 0; }
 .tg-detail-items-list { display: flex; flex-direction: column; gap: 10px; }
 .tg-detail-item { display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: center; }
-.tg-detail-item-img { width: 50px; height: 50px; border-radius: 6px; overflow: hidden; background: #f5f5f6; }
+.tg-detail-item-img { width: 50px; height: 50px; border-radius: 8px; overflow: hidden; background: var(--tg-page-tint); }
 .tg-detail-item-img img { width: 100%; height: 100%; object-fit: cover; }
 .tg-detail-item-body { min-width: 0; }
-.tg-detail-item-name { font-size: 12.5px; font-weight: 500; color: #212121; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tg-detail-item-meta { font-size: 11px; color: #878787; margin-top: 2px; }
-.tg-detail-item-price { font-size: 13px; font-weight: 700; color: #212121; white-space: nowrap; }
+.tg-detail-item-name { font-size: 12.5px; font-weight: 700; color: #111827; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tg-detail-item-meta { font-size: 11px; color: #6b7280; margin-top: 2px; }
+.tg-detail-item-price { font-size: 13px; font-weight: 800; color: #111827; white-space: nowrap; }
 
-.tg-track-hero { background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; border-radius: 14px; padding: 20px 18px; margin-bottom: 16px; position: relative; overflow: hidden; }
-.tg-track-hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; background: radial-gradient(circle, rgba(255,229,0,0.2), transparent 70%); border-radius: 50%; }
-.tg-track-hero-content { position: relative; z-index: 2; }
-.tg-track-hero-status { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+.tg-track-hero { background: linear-gradient(135deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 100%); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+.tg-track-hero-status { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; color: var(--tg-fest-accent); }
 .tg-track-hero-status::before { content: ''; width: 6px; height: 6px; background: #22c55e; border-radius: 50%; animation: tgLiveDot 1.5s infinite; }
-.tg-track-hero-title { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
-.tg-track-hero-sub { font-size: 12.5px; opacity: 0.9; margin: 0; }
-.tg-track-hero-eta { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; font-weight: 600; }
-.tg-track-hero-eta b { color: #ffe500; }
+.tg-track-hero-title { font-size: 19px; font-weight: 900; margin: 0 0 4px; }
+.tg-track-hero-sub { font-size: 12.5px; opacity: 0.92; margin: 0; }
+.tg-track-hero-eta { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 13px; font-weight: 700; }
+.tg-track-hero-eta b { color: var(--tg-fest-accent); }
 
-.tg-live-timeline { padding: 16px 4px; position: relative; }
-.tg-live-item { display: flex; gap: 14px; position: relative; padding-bottom: 22px; }
+.tg-live-timeline { padding: 12px 4px; position: relative; }
+.tg-live-item { display: flex; gap: 14px; position: relative; padding-bottom: 20px; }
 .tg-live-item:last-child { padding-bottom: 0; }
 .tg-live-item:last-child::before { display: none; }
-.tg-live-item::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: -4px; width: 2px; background: #e0e0e0; }
-.tg-live-item.done::before { background: #1b8a3a; }
-.tg-live-item.current::before { background: linear-gradient(180deg, #2874f0 50%, #e0e0e0 50%); }
-.tg-live-dot { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; z-index: 2; transition: all .3s; }
-.tg-live-dot svg { width: 15px; height: 15px; stroke: #999; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.tg-live-item.done .tg-live-dot { background: #1b8a3a; border-color: #1b8a3a; }
+.tg-live-item::before { content: ''; position: absolute; left: 15px; top: 32px; bottom: -4px; width: 2px; background: #e5e7eb; }
+.tg-live-item.done::before { background: #16a34a; }
+.tg-live-dot { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; z-index: 2; }
+.tg-live-dot svg { width: 15px; height: 15px; stroke: #94a3b8; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.tg-live-item.done .tg-live-dot { background: #16a34a; border-color: #16a34a; }
 .tg-live-item.done .tg-live-dot svg { stroke: #fff; }
-.tg-live-item.current .tg-live-dot { background: #2874f0; border-color: #2874f0; box-shadow: 0 0 0 6px rgba(40,116,240,0.15); animation: tgPulseDot 1.6s ease-in-out infinite; }
+.tg-live-item.current .tg-live-dot { background: var(--tg-hero-mid); border-color: var(--tg-hero-mid); box-shadow: 0 0 0 6px rgba(4,120,87,0.16); animation: tgPulseDot 1.6s ease-in-out infinite; }
 .tg-live-item.current .tg-live-dot svg { stroke: #fff; }
 .tg-live-body { flex: 1; padding-top: 4px; min-width: 0; }
-.tg-live-title { font-size: 14px; font-weight: 700; color: #212121; margin-bottom: 3px; }
-.tg-live-item.current .tg-live-title { color: #2874f0; }
-.tg-live-item.pending .tg-live-title { color: #999; font-weight: 500; }
-.tg-live-time { font-size: 11.5px; color: #888; }
-.tg-live-note { font-size: 12px; color: #666; margin-top: 4px; line-height: 1.5; background: #f8f9fb; padding: 8px 12px; border-radius: 8px; border-left: 3px solid #2874f0; }
+.tg-live-title { font-size: 13.5px; font-weight: 800; color: #111827; margin-bottom: 2px; }
+.tg-live-item.current .tg-live-title { color: var(--tg-hero-top); }
+.tg-live-item.pending .tg-live-title { color: #9ca3af; font-weight: 600; }
+.tg-live-time { font-size: 11.5px; color: #6b7280; }
+.tg-live-note { font-size: 12px; color: #374151; margin-top: 4px; line-height: 1.5; background: var(--tg-page-tint); padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--tg-hero-mid); }
 
-.tg-track-order-info { background: #f8f9fb; border-radius: 10px; padding: 14px; margin-top: 16px; }
+.tg-track-order-info { background: #f8fafc; border-radius: 12px; padding: 14px; margin-top: 14px; border: 1px solid #eef2f6; }
 .tg-track-order-info-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 6px 0; gap: 10px; }
-.tg-track-order-info-row:not(:last-child) { border-bottom: 1px solid #e8eaec; }
-.tg-track-order-info-row .k { color: #666; }
-.tg-track-order-info-row .v { font-weight: 700; color: #212121; text-align: right; }
+.tg-track-order-info-row:not(:last-child) { border-bottom: 1px solid #e5e7eb; }
+.tg-track-order-info-row .k { color: #6b7280; }
+.tg-track-order-info-row .v { font-weight: 800; color: #111827; text-align: right; }
 
 .tg-star-pick { display: flex; gap: 8px; margin-bottom: 16px; justify-content: center; }
 .tg-star-pick svg { width: 40px !important; height: 40px !important; max-width: 40px !important; max-height: 40px !important; fill: #e0e0e0 !important; stroke: none !important; cursor: pointer; transition: all .15s; flex-shrink: 0; }
 .tg-star-pick svg.active { fill: #ffc107 !important; transform: scale(1.1); }
-.tg-star-pick svg:hover { transform: scale(1.15); }
 
-.tg-review-title-input { width: 100%; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 10px; outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
-.tg-review-title-input:focus { border-color: #2874f0; box-shadow: 0 0 0 3px rgba(40,116,240,0.10); }
-.tg-review-input { width: 100%; min-height: 100px; resize: vertical; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 12px 14px; font-size: 14px; outline: none; font-family: inherit; transition: border-color .15s, box-shadow .15s; }
-.tg-review-input:focus { border-color: #2874f0; box-shadow: 0 0 0 3px rgba(40,116,240,0.10); }
-.tg-rv-field-label { display: block; font-size: 11.5px; color: #666; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+.tg-review-title-input, .tg-review-input { width: 100%; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 10px; outline: none; font-family: inherit; }
+.tg-review-input { min-height: 100px; resize: vertical; }
+.tg-review-title-input:focus, .tg-review-input:focus { border-color: var(--tg-hero-mid); }
+.tg-rv-field-label { display: block; font-size: 11.5px; color: #6b7280; font-weight: 800; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
 
-.tg-rv-upload { border: 2px dashed #c5cad3; border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; background: #f8f9fb; transition: all .15s; margin-bottom: 10px; }
-.tg-rv-upload:hover { border-color: #2874f0; background: #f0f5ff; }
-.tg-rv-upload svg { width: 32px; height: 32px; stroke: #999; fill: none; stroke-width: 1.8; margin: 0 auto 8px; }
-.tg-rv-upload-title { font-size: 13px; font-weight: 700; }
-.tg-rv-upload-desc { font-size: 11px; color: #888; margin-top: 3px; }
+.tg-rv-upload { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; background: #f8fafc; margin-bottom: 10px; }
+.tg-rv-upload:hover { border-color: var(--tg-hero-mid); background: var(--tg-page-tint); }
+.tg-rv-upload svg { width: 30px; height: 30px; stroke: #94a3b8; fill: none; stroke-width: 1.8; margin: 0 auto 6px; }
+.tg-rv-upload-title { font-size: 13px; font-weight: 800; }
+.tg-rv-upload-desc { font-size: 11px; color: #6b7280; margin-top: 2px; }
 .tg-rv-img-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.tg-rv-img-preview-item { position: relative; width: 74px; height: 74px; border-radius: 8px; overflow: hidden; border: 1.5px solid #e0e0e0; background: #f5f5f6; }
+.tg-rv-img-preview-item { position: relative; width: 74px; height: 74px; border-radius: 8px; overflow: hidden; border: 1.5px solid #e5e7eb; }
 .tg-rv-img-preview-item img { width: 100%; height: 100%; object-fit: cover; }
-.tg-rv-img-preview-remove { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: #d32f2f; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.3); border: none; }
-.tg-rv-upload-progress { font-size: 12px; color: #2874f0; font-weight: 600; margin-top: 6px; display: none; text-align: center; }
+.tg-rv-img-preview-remove { position: absolute; top: -4px; right: -4px; width: 22px; height: 22px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.tg-rv-upload-progress { font-size: 12px; color: var(--tg-hero-mid); font-weight: 700; margin-top: 6px; display: none; text-align: center; }
 .tg-rv-upload-progress.show { display: block; }
-
-.tg-reviewed-badge {
-  display: inline-flex; align-items: center; gap: 5px;
-  background: #e6f7ec; color: #1b8a3a;
-  font-size: 11px; font-weight: 700;
-  padding: 4px 10px; border-radius: 999px;
-  text-transform: uppercase; letter-spacing: 0.4px;
-  white-space: nowrap;
-}
 
 @media (max-width: 600px) {
   .tg-container { padding: 8px; }
   .tg-order-head { padding: 10px 12px; }
-  .tg-order-meta { gap: 10px; }
-  .tg-order-meta-label { font-size: 10px; }
-  .tg-order-meta-value { font-size: 12px; }
-  .tg-order-items { padding: 10px 12px; }
-  .tg-order-item { grid-template-columns: 60px 1fr; }
-  .tg-order-item-img { width: 60px; height: 60px; }
-  .tg-order-item-name { font-size: 12.5px; }
-  .tg-order-foot { padding: 10px 12px; gap: 8px; }
-  .tg-order-btn { padding: 8px 12px; font-size: 11.5px; }
+  .tg-order-item { grid-template-columns: 62px 1fr; }
+  .tg-order-item-img { width: 62px; height: 62px; }
+  .tg-order-foot { padding: 10px 12px; gap: 6px; }
+  .tg-order-btn { padding: 8px 11px; font-size: 11px; }
   .tg-track-label { font-size: 9.5px; }
   .tg-track-dot { width: 22px; height: 22px; }
   .tg-track-dot svg { width: 12px; height: 12px; }
   .tg-track-line { top: 11px; }
-  .tg-order-total { font-size: 14px; }
-  .tg-empty { padding: 40px 18px; }
-  .tg-empty-icon { width: 100px; height: 100px; font-size: 46px; }
-  .tg-empty-title { font-size: 17px; }
   .tg-star-pick svg { width: 36px !important; height: 36px !important; max-width: 36px !important; max-height: 36px !important; }
 }
 </style>
@@ -349,7 +377,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="tg-skel-order">
         <div class="tg-skel" style="width:40%;height:12px;margin-bottom:12px;"></div>
         <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">
-          <div class="tg-skel" style="width:70px;height:70px;border-radius:8px;"></div>
+          <div class="tg-skel" style="width:70px;height:70px;border-radius:10px;"></div>
           <div style="flex:1;">
             <div class="tg-skel" style="width:80%;height:12px;margin-bottom:8px;"></div>
             <div class="tg-skel" style="width:50%;height:12px;"></div>
@@ -359,7 +387,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="tg-skel-order">
         <div class="tg-skel" style="width:40%;height:12px;margin-bottom:12px;"></div>
         <div style="display:flex;gap:12px;align-items:center;">
-          <div class="tg-skel" style="width:70px;height:70px;border-radius:8px;"></div>
+          <div class="tg-skel" style="width:70px;height:70px;border-radius:10px;"></div>
           <div style="flex:1;">
             <div class="tg-skel" style="width:80%;height:12px;margin-bottom:8px;"></div>
             <div class="tg-skel" style="width:50%;height:12px;"></div>
@@ -517,7 +545,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
-
 <script>
 (function() {
   'use strict';
@@ -536,17 +563,74 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   const db = firebase.firestore();
   const FV = firebase.firestore.FieldValue;
 
+  try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch(e) {}
+  try {
+    if (db && db.enablePersistence) {
+      db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    }
+  } catch(e) {}
+
   const ORDERS_CACHE_KEY = 'toego_orders_cache_v1';
-const REVIEWS_CACHE_KEY = 'toego_user_reviews_v1';
-const LAST_UID_KEY = 'toego_last_uid';
+  const REVIEWS_CACHE_KEY = 'toego_user_reviews_v1';
+  const LAST_UID_KEY = 'toego_last_uid';
 
   let CLOUD = { cloudName: '', uploadPreset: '' };
   let rvImages = [];
 
+  function applyOrdersThemeFromStorage(rawVal) {
+    var m = String(rawVal || '1').match(/(\d+)/);
+    var tid = m ? parseInt(m[1], 10) : 1;
+    if (tid < 1 || tid > 30) tid = 1;
+    try {
+      localStorage.setItem('toego_anim_template_30', String(tid));
+      localStorage.setItem('toego_active_tpl', String(tid));
+    } catch(e) {}
+    var th = (window.__TOEGO_TPL_THEMES__ && window.__TOEGO_TPL_THEMES__[tid]) || null;
+    if (!th) return;
+    var r = document.documentElement;
+    r.style.setProperty('--tg-primary', th.mid);
+    r.style.setProperty('--tg-primary-dark', th.top);
+    r.style.setProperty('--tg-hero-top', th.top);
+    r.style.setProperty('--tg-hero-mid', th.mid);
+    r.style.setProperty('--tg-page-tint', th.tint);
+    r.style.setProperty('--tg-fest-accent', th.accent);
+    r.style.setProperty('--tg-fest-badge-bg', th.badge);
+    r.style.setProperty('--tg-fest-badge-fg', th.fg);
+    document.body.style.background = 'linear-gradient(180deg, ' + th.tint + ' 0%, #f3f5f9 240px, #f1f3f6 100%)';
+    var meta = document.getElementById('tg-theme-meta');
+    if (meta) meta.setAttribute('content', th.top);
+  }
+
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'toego_anim_template_30' || e.key === 'toego_active_tpl') {
+      applyOrdersThemeFromStorage(e.newValue);
+    }
+  });
+
+  try {
+    db.collection('siteSettings').doc('theme').onSnapshot(snap => {
+      if (!snap || !snap.exists) return;
+      const d = snap.data() || {};
+      var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+      if (tpl != null) applyOrdersThemeFromStorage(tpl);
+      else if (d.themeColor) {
+        var meta = document.getElementById('tg-theme-meta');
+        if (meta) meta.setAttribute('content', d.themeColor);
+        document.documentElement.style.setProperty('--tg-primary', d.themeColor);
+      }
+    }, () => {});
+    db.collection('siteSettings').doc('shopHome').onSnapshot(snap => {
+      if (!snap || !snap.exists) return;
+      const d = snap.data() || {};
+      var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+      if (tpl != null) applyOrdersThemeFromStorage(tpl);
+    }, () => {});
+  } catch(e) {}
+
   (async function loadCloudinary() {
     try {
-      const s = await db.collection('siteSettings').doc('cloudinary').get();
-      if (s.exists) {
+      const s = await db.collection('siteSettings').doc('cloudinary').get({ source: 'cache' }).catch(() => db.collection('siteSettings').doc('cloudinary').get());
+      if (s && s.exists) {
         CLOUD = {
           cloudName: s.data().cloudName || '',
           uploadPreset: s.data().uploadPreset || ''
@@ -647,7 +731,6 @@ const LAST_UID_KEY = 'toego_last_uid';
         const via = result.cloud ? 'Cloudinary' : 'Local';
         toast('✓ ' + sizeKB + 'KB uploaded via ' + via, 'success');
       } catch(err) {
-        console.warn('Image upload failed:', err);
         toast('Failed to process image', 'error');
       }
     }
@@ -665,25 +748,6 @@ const LAST_UID_KEY = 'toego_last_uid';
     rvImages.splice(i, 1);
     renderRvPreviews();
   };
-
-  const themeMeta = document.getElementById('tg-theme-meta');
-  function applyTheme(p) {
-    p = p || '#2874f0';
-    if (themeMeta) themeMeta.setAttribute('content', p);
-    document.documentElement.style.setProperty('--tg-primary', p);
-  }
-  (function boot() {
-    try { const c = localStorage.getItem('toego_theme_colors'); if (c) applyTheme(JSON.parse(c).primary); } catch(e) {}
-  })();
-  (async function loadTheme() {
-    try {
-      const s = await db.collection('siteSettings').doc('theme').get();
-      if (s.exists) {
-        const d = s.data();
-        applyTheme(d.themeColor || (d.tokens && d.tokens['--tg-primary']) || '#2874f0');
-      }
-    } catch(e) {}
-  })();
 
   function toast(msg, type) {
     type = type || 'info';
@@ -810,7 +874,6 @@ const LAST_UID_KEY = 'toego_last_uid';
 
   let ordersReady = false;
 
-  // ⚡ ULTRA FAST: Preload cache BEFORE auth resolves (biggest speed win)
   (function preloadOrdersCacheFast() {
     try {
       const lastUid = localStorage.getItem(LAST_UID_KEY);
@@ -824,6 +887,14 @@ const LAST_UID_KEY = 'toego_last_uid';
       try { renderOrders(); } catch(e) {}
     } catch(e) {}
   })();
+
+  window.addEventListener('pageshow', function() {
+    try {
+      var tpl = localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl');
+      if (tpl) applyOrdersThemeFromStorage(tpl);
+    } catch(e) {}
+    if (USER) loadOrders();
+  });
 
   window.tgPickTab = function(tab) {
     CURRENT_TAB = tab;
@@ -941,9 +1012,7 @@ const LAST_UID_KEY = 'toego_last_uid';
     else if (status === 'delivered') stepIdx = 4;
 
     const isCancelled = ['cancelled', 'returned', 'return_requested'].includes(status);
-
     const canCancel = ['pending', 'seller_accepted'].includes(status);
-
     const deliveredMs = tsMs(o.deliveredAt);
     const withinReturnWindow = !deliveredMs || (Date.now() - deliveredMs) < 7 * 24 * 3600 * 1000;
     const canReturn = status === 'delivered' && withinReturnWindow && items.length > 0;
@@ -982,7 +1051,7 @@ const LAST_UID_KEY = 'toego_last_uid';
         </div>
       `;
     } else {
-      const color = status === 'cancelled' ? '#d32f2f' : '#6a1b9a';
+      const color = status === 'cancelled' ? '#dc2626' : '#6a1b9a';
       let msg = '';
       if (status === 'cancelled') msg = 'Order Cancelled' + (o.cancelReason ? ' · ' + esc(o.cancelReason) : '');
       else if (status === 'return_requested') msg = 'Return requested · Pending admin approval';
@@ -1091,7 +1160,7 @@ const LAST_UID_KEY = 'toego_last_uid';
           tgCloseTrack();
           toast('Order no longer available', 'info');
         }
-      });
+      }, () => {});
     } catch(e) {}
   };
   window.tgCloseTrack = function() {
@@ -1114,55 +1183,43 @@ const LAST_UID_KEY = 'toego_last_uid';
     let etaHtml = '';
 
     if (status === 'pending') {
-      heroTitle = 'Order Placed';
-      heroSub = 'Waiting for seller to accept';
+      heroTitle = 'Order Placed'; heroSub = 'Waiting for seller to accept';
       etaHtml = '<div class="tg-track-hero-eta">🕐 Seller will accept shortly</div>';
     } else if (status === 'seller_accepted') {
-      heroTitle = 'Seller Accepted';
-      heroSub = 'Order confirmed · Preparing for dispatch';
+      heroTitle = 'Seller Accepted'; heroSub = 'Order confirmed · Preparing for dispatch';
       etaHtml = '<div class="tg-track-hero-eta">🕐 Admin approval pending</div>';
     } else if (status === 'admin_approved' || status === 'label_generated') {
-      heroTitle = 'Ready for Dispatch';
-      heroSub = 'Getting ready to ship';
+      heroTitle = 'Ready for Dispatch'; heroSub = 'Getting ready to ship';
       etaHtml = '<div class="tg-track-hero-eta">📦 Packing in progress</div>';
     } else if (status === 'processing') {
-      heroTitle = 'Processing';
-      heroSub = 'Your order is being packed';
+      heroTitle = 'Processing'; heroSub = 'Your order is being packed';
       etaHtml = '<div class="tg-track-hero-eta">📦 Will ship soon</div>';
     } else if (status === 'dispatched') {
-      heroTitle = 'Shipped';
-      heroSub = o.trackingId ? 'Tracking: ' + esc(o.trackingId) : 'On the way to you';
+      heroTitle = 'Shipped'; heroSub = o.trackingId ? 'Tracking: ' + esc(o.trackingId) : 'On the way to you';
       etaHtml = '<div class="tg-track-hero-eta">🚚 Expected delivery soon</div>';
     } else if (status === 'delivered') {
-      heroTitle = 'Delivered';
-      heroSub = o.deliveredAt ? 'Delivered on ' + esc(fmtDate(o.deliveredAt)) : 'Order delivered';
+      heroTitle = 'Delivered'; heroSub = o.deliveredAt ? 'Delivered on ' + esc(fmtDate(o.deliveredAt)) : 'Order delivered';
       etaHtml = '<div class="tg-track-hero-eta">✅ Thank you for shopping!</div>';
     } else if (status === 'cancelled') {
-      heroTitle = 'Order Cancelled';
-      heroSub = o.cancelReason || 'Order was cancelled';
+      heroTitle = 'Order Cancelled'; heroSub = o.cancelReason || 'Order was cancelled';
     } else if (status === 'return_requested') {
-      heroTitle = 'Return Requested';
-      heroSub = 'Waiting for admin approval';
+      heroTitle = 'Return Requested'; heroSub = 'Waiting for admin approval';
     } else if (status === 'returned') {
-      heroTitle = 'Return Processed';
-      heroSub = 'Refund will be credited soon';
+      heroTitle = 'Return Processed'; heroSub = 'Refund will be credited soon';
     }
 
-    const tl = [];
-    tl.push({ t: 'Order Placed', time: o.createdAt, done: true });
-    tl.push({ t: 'Seller Accepted', time: o.sellerAcceptedAt || o.acceptedAt, done: ['seller_accepted', 'admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status) });
-    tl.push({ t: 'Ready for Label', time: o.adminApprovedAt || o.rtdAt, done: ['admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status) });
-    tl.push({ t: 'Packed & Label Printed', time: o.processingAt || o.labelGeneratedAt, done: ['processing', 'dispatched', 'delivered'].includes(status) });
-    tl.push({ t: 'Shipped', time: o.dispatchedAt, done: ['dispatched', 'delivered'].includes(status), note: o.trackingId ? 'Tracking ID: ' + o.trackingId : '' });
-    tl.push({ t: 'Out for Delivery', time: o.outForDeliveryAt, done: false });
-    tl.push({ t: 'Delivered', time: o.deliveredAt, done: status === 'delivered' });
+    const tl = [
+      { t: 'Order Placed', time: o.createdAt, done: true },
+      { t: 'Seller Accepted', time: o.sellerAcceptedAt || o.acceptedAt, done: ['seller_accepted', 'admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status) },
+      { t: 'Ready for Label', time: o.adminApprovedAt || o.rtdAt, done: ['admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status) },
+      { t: 'Packed & Label Printed', time: o.processingAt || o.labelGeneratedAt, done: ['processing', 'dispatched', 'delivered'].includes(status) },
+      { t: 'Shipped', time: o.dispatchedAt, done: ['dispatched', 'delivered'].includes(status), note: o.trackingId ? 'Tracking ID: ' + o.trackingId : '' },
+      { t: 'Out for Delivery', time: o.outForDeliveryAt, done: false },
+      { t: 'Delivered', time: o.deliveredAt, done: status === 'delivered' }
+    ];
 
-    if (status === 'cancelled') {
-      tl.push({ t: 'Cancelled', time: o.cancelledAt, done: true, note: o.cancelReason || '' });
-    }
-    if (status === 'return_requested') {
-      tl.push({ t: 'Return Requested', time: o.returnRequestedAt, done: true, note: o.returnReason || '' });
-    }
+    if (status === 'cancelled') tl.push({ t: 'Cancelled', time: o.cancelledAt, done: true, note: o.cancelReason || '' });
+    if (status === 'return_requested') tl.push({ t: 'Return Requested', time: o.returnRequestedAt, done: true, note: o.returnReason || '' });
     if (status === 'returned') {
       tl.push({ t: 'Return Requested', time: o.returnRequestedAt, done: true });
       tl.push({ t: 'Return Approved', time: o.returnApprovedAt, done: true });
@@ -1202,10 +1259,8 @@ const LAST_UID_KEY = 'toego_last_uid';
           ${etaHtml}
         </div>
       </div>
-
-      <div style="font-size:12px;color:#878787;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;margin:20px 0 6px;">Order Timeline</div>
+      <div style="font-size:12px;color:#6b7280;font-weight:800;text-transform:uppercase;letter-spacing:0.7px;margin:20px 0 6px;">Order Timeline</div>
       <div class="tg-live-timeline">${tlHtml}</div>
-
       <div class="tg-track-order-info">
         <div class="tg-track-order-info-row"><span class="k">Order ID</span><span class="v" style="font-family:monospace;">#${esc(shortId)}</span></div>
         <div class="tg-track-order-info-row"><span class="k">Items</span><span class="v">${items.length} item${items.length > 1 ? 's' : ''}</span></div>
@@ -1242,7 +1297,6 @@ const LAST_UID_KEY = 'toego_last_uid';
     document.getElementById('tg-cancel-confirm').disabled = !cancelReason;
   };
 
-  // ✅ FIX: Cancel with stock restore transaction
   window.tgConfirmCancel = async function() {
     if (!cancelTargetId || !cancelReason) return;
     const otherText = (document.getElementById('tg-cancel-other-text')?.value || '').trim();
@@ -1252,17 +1306,13 @@ const LAST_UID_KEY = 'toego_last_uid';
     try {
       const o = ALL_ORDERS.find(x => (x.id || x.orderId) === cancelTargetId);
       const update = {
-        status: 'cancelled',
-        cancelReason: fullReason,
-        cancelledAt: FV.serverTimestamp(),
-        cancelledBy: 'customer',
-        cancelledByUid: USER.uid,
-        updatedAt: FV.serverTimestamp()
+        status: 'cancelled', cancelReason: fullReason,
+        cancelledAt: FV.serverTimestamp(), cancelledBy: 'customer',
+        cancelledByUid: USER.uid, updatedAt: FV.serverTimestamp()
       };
       if (o) {
         const sellerIds = new Set();
-        const items = Array.isArray(o.items) ? o.items : [];
-        items.forEach(it => {
+        (Array.isArray(o.items) ? o.items : []).forEach(it => {
           const sid = it.sellerId || it.seller_id || it.sid;
           if (sid) sellerIds.add(String(sid));
         });
@@ -1271,7 +1321,6 @@ const LAST_UID_KEY = 'toego_last_uid';
         if (sellerIds.size) update.sellerIds = Array.from(sellerIds);
       }
 
-      // ✅ Transaction: cancel + restore stock atomically
       await db.runTransaction(async (tx) => {
         const orderRef = db.collection('orders').doc(cancelTargetId);
         const orderSnap = await tx.get(orderRef);
@@ -1284,12 +1333,7 @@ const LAST_UID_KEY = 'toego_last_uid';
         }
 
         const itemsToRestore = Array.isArray(orderData.items) ? orderData.items : [];
-        const productEntries = [];
-        for (const it of itemsToRestore) {
-          if (it.productId) {
-            productEntries.push({ ref: db.collection('products').doc(it.productId), item: it });
-          }
-        }
+        const productEntries = itemsToRestore.filter(it => it.productId).map(it => ({ ref: db.collection('products').doc(it.productId), item: it }));
         const productSnaps = await Promise.all(productEntries.map(p => tx.get(p.ref)));
 
         tx.update(orderRef, update);
@@ -1311,7 +1355,6 @@ const LAST_UID_KEY = 'toego_last_uid';
       toast('Order cancelled ✓ Stock restored', 'success');
       tgCloseCancel();
     } catch(err) {
-      console.error('[cancel]', err);
       toast('Failed: ' + (err.message || 'Error'), 'error');
       btn.disabled = false; btn.textContent = 'Cancel Order';
     }
@@ -1350,27 +1393,19 @@ const LAST_UID_KEY = 'toego_last_uid';
     try {
       const o = ALL_ORDERS.find(x => (x.id || x.orderId) === returnTargetId);
       const update = {
-        status: 'return_requested',
-        returnReason: fullReason,
-        returnRequestedAt: FV.serverTimestamp(),
-        returnRequestedBy: 'customer',
-        returnRequestedByUid: USER.uid,
-        returnCut: 150,
-        updatedAt: FV.serverTimestamp()
+        status: 'return_requested', returnReason: fullReason,
+        returnRequestedAt: FV.serverTimestamp(), returnRequestedBy: 'customer',
+        returnRequestedByUid: USER.uid, returnCut: 150, updatedAt: FV.serverTimestamp()
       };
       if (o) {
         const sellerIds = new Set();
         const items = Array.isArray(o.items) ? o.items : [];
-        items.forEach(it => {
-          const sid = it.sellerId || it.seller_id || it.sid;
-          if (sid) sellerIds.add(String(sid));
-        });
+        items.forEach(it => { const sid = it.sellerId || it.seller_id || it.sid; if (sid) sellerIds.add(String(sid)); });
         if (o.sellerId) sellerIds.add(String(o.sellerId));
         if (Array.isArray(o.sellerIds)) o.sellerIds.forEach(s => sellerIds.add(String(s)));
         if (sellerIds.size) update.sellerIds = Array.from(sellerIds);
         update.returnOrderSnapshot = {
-          total: o.total || 0,
-          itemCount: items.length,
+          total: o.total || 0, itemCount: items.length,
           items: items.map(it => ({ name: it.name || '', qty: it.qty || 1, price: it.price || 0 }))
         };
       }
@@ -1383,7 +1418,6 @@ const LAST_UID_KEY = 'toego_last_uid';
     }
   };
 
-  // ✅ FIX: Reorder with stock check
   window.tgReorder = async function(id) {
     const o = ALL_ORDERS.find(x => (x.id || x.orderId) === id);
     if (!o) { toast('Order not found', 'error'); return; }
@@ -1398,18 +1432,12 @@ const LAST_UID_KEY = 'toego_last_uid';
       try {
         const pid = it.productId;
         if (!pid) { unavailable++; continue; }
-
-        // ✅ Check fresh stock
         const prodSnap = await db.collection('products').doc(pid).get();
         if (!prodSnap.exists || prodSnap.data().active === false) { unavailable++; continue; }
         const p = prodSnap.data();
-
         const qtyNeeded = Number(it.qty || 1);
         const sizeStock = p.sizeStock || {};
-        const availStock = (it.size && sizeStock[it.size] != null)
-          ? Number(sizeStock[it.size])
-          : Number(p.stock || 0);
-
+        const availStock = (it.size && sizeStock[it.size] != null) ? Number(sizeStock[it.size]) : Number(p.stock || 0);
         if (availStock <= 0) { outOfStock++; continue; }
 
         const qtyToAdd = Math.min(qtyNeeded, Math.min(10, availStock));
@@ -1417,30 +1445,17 @@ const LAST_UID_KEY = 'toego_last_uid';
         const ref = db.collection('carts').doc(USER.uid).collection('items').doc(docId);
         const snap = await ref.get();
         if (snap.exists) {
-          const curQty = Number(snap.data().qty || 1);
-          const finalQty = Math.min(10, curQty + qtyToAdd);
-          await ref.update({ qty: finalQty, updatedAt: FV.serverTimestamp() });
+          await ref.update({ qty: Math.min(10, Number(snap.data().qty || 1) + qtyToAdd), updatedAt: FV.serverTimestamp() });
         } else {
           await ref.set({
-            productId: pid,
-            name: it.name || 'Product',
-            price: Number(it.price || 0),
-            mrp: Number(it.mrp || 0),
-            image: it.image || '',
-            qty: qtyToAdd,
-            size: it.size || '',
-            color: it.color || '',
-            sellerId: it.sellerId || it.seller_id || '',
-            sellerName: it.sellerName || '',
-            addedAt: FV.serverTimestamp(),
-            updatedAt: FV.serverTimestamp()
+            productId: pid, name: it.name || 'Product', price: Number(it.price || 0), mrp: Number(it.mrp || 0),
+            image: it.image || '', qty: qtyToAdd, size: it.size || '', color: it.color || '',
+            sellerId: it.sellerId || it.seller_id || '', sellerName: it.sellerName || '',
+            addedAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
           });
         }
         added++;
-      } catch(e) {
-        console.warn('[reorder] item failed:', e.message);
-        unavailable++;
-      }
+      } catch(e) { unavailable++; }
     }
 
     if (added > 0) {
@@ -1448,7 +1463,7 @@ const LAST_UID_KEY = 'toego_last_uid';
       if (outOfStock > 0) msg += ' · ' + outOfStock + ' out of stock';
       if (unavailable > 0) msg += ' · ' + unavailable + ' unavailable';
       toast(msg, 'success');
-      setTimeout(() => { location.href = 'cart.html'; }, 900);
+      setTimeout(() => { location.href = 'cart.html'; }, 800);
     } else if (outOfStock > 0) {
       toast('All items are out of stock', 'error');
     } else {
@@ -1466,8 +1481,7 @@ const LAST_UID_KEY = 'toego_last_uid';
     const shortId = orderId.slice(0, 12).toUpperCase();
     const status = normStatus(o);
 
-    const tl = [];
-    tl.push({ t: 'Order Placed', time: o.createdAt, done: true });
+    const tl = [{ t: 'Order Placed', time: o.createdAt, done: true }];
     if (o.sellerAcceptedAt || o.acceptedAt || ['seller_accepted', 'admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status))
       tl.push({ t: 'Seller Accepted', time: o.sellerAcceptedAt || o.acceptedAt, done: true });
     if (o.adminApprovedAt || o.rtdAt || ['admin_approved', 'label_generated', 'processing', 'dispatched', 'delivered'].includes(status))
@@ -1533,12 +1547,12 @@ const LAST_UID_KEY = 'toego_last_uid';
 
       <div class="tg-detail-section-title">Price Details</div>
       <div class="tg-detail-row"><span class="tg-detail-key">Subtotal</span><span class="tg-detail-val">${fmtINR(o.subtotal || o.mrpTotal || 0)}</span></div>
-      ${Number(o.discount) > 0 ? `<div class="tg-detail-row"><span class="tg-detail-key">Discount</span><span class="tg-detail-val" style="color:#388e3c;">− ${fmtINR(o.discount)}</span></div>` : ''}
+      ${Number(o.discount) > 0 ? `<div class="tg-detail-row"><span class="tg-detail-key">Discount</span><span class="tg-detail-val" style="color:#16a34a;">− ${fmtINR(o.discount)}</span></div>` : ''}
       ${Number(o.gst) > 0 ? `<div class="tg-detail-row"><span class="tg-detail-key">GST</span><span class="tg-detail-val">${fmtINR(o.gst)}</span></div>` : ''}
-      <div class="tg-detail-row"><span class="tg-detail-key">Delivery</span><span class="tg-detail-val">${Number(o.delivery) > 0 ? fmtINR(o.delivery) : '<span style="color:#388e3c;">FREE</span>'}</span></div>
-      <div class="tg-detail-row" style="border-top:2px solid #e0e0e0;padding-top:12px;margin-top:8px;"><span class="tg-detail-key" style="font-weight:800;color:#212121;font-size:15px;">Total Paid</span><span class="tg-detail-val" style="font-weight:800;font-size:16px;">${fmtINR(o.total)}</span></div>
+      <div class="tg-detail-row"><span class="tg-detail-key">Delivery</span><span class="tg-detail-val">${Number(o.delivery) > 0 ? fmtINR(o.delivery) : '<span style="color:#16a34a;">FREE</span>'}</span></div>
+      <div class="tg-detail-row" style="border-top:2px solid #e5e7eb;padding-top:12px;margin-top:8px;"><span class="tg-detail-key" style="font-weight:800;color:#111827;font-size:15px;">Total Paid</span><span class="tg-detail-val" style="font-weight:800;font-size:16px;">${fmtINR(o.total)}</span></div>
 
-      ${o.cancelReason ? `<div class="tg-detail-section-title">Cancellation</div><div class="tg-detail-row"><span class="tg-detail-key">Reason</span><span class="tg-detail-val" style="color:#d32f2f;">${esc(o.cancelReason)}</span></div>` : ''}
+      ${o.cancelReason ? `<div class="tg-detail-section-title">Cancellation</div><div class="tg-detail-row"><span class="tg-detail-key">Reason</span><span class="tg-detail-val" style="color:#dc2626;">${esc(o.cancelReason)}</span></div>` : ''}
       ${o.returnReason ? `<div class="tg-detail-section-title">Return</div><div class="tg-detail-row"><span class="tg-detail-key">Reason</span><span class="tg-detail-val" style="color:#6a1b9a;">${esc(o.returnReason)}</span></div>` : ''}
     `;
     document.getElementById('tg-detail-modal').classList.add('show');
@@ -1558,8 +1572,8 @@ const LAST_UID_KEY = 'toego_last_uid';
 
     const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${esc(orderId)}</title>
 <style>body{font-family:Arial,sans-serif;padding:30px;color:#212121;max-width:800px;margin:0 auto;}
-.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #2874f0;padding-bottom:14px;margin-bottom:20px;}
-.brand{font-style:italic;font-weight:900;font-size:32px;color:#2874f0;}.brand span{color:#f43397;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #047857;padding-bottom:14px;margin-bottom:20px;}
+.brand{font-style:italic;font-weight:900;font-size:32px;color:#047857;}.brand span{color:#ea580c;}
 .meta{text-align:right;font-size:12.5px;line-height:1.6;color:#666;}
 h2{font-size:14px;text-transform:uppercase;color:#666;letter-spacing:1px;margin:20px 0 10px;border-bottom:1px solid #eee;padding-bottom:6px;}
 table{width:100%;border-collapse:collapse;font-size:13px;}
@@ -1576,7 +1590,7 @@ th{background:#f8f9fb;font-weight:700;font-size:11.5px;text-transform:uppercase;
 ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); return `<tr><td>${i+1}</td><td>${esc(it.name||'Product')}${it.size?' ('+esc(it.size)+')':''}${it.color?' '+esc(it.color):''}</td><td>${q}</td><td>₹${p.toLocaleString('en-IN')}</td><td>₹${(p*q).toLocaleString('en-IN')}</td></tr>`; }).join('')}
 <tr class="total-row"><td colspan="3"></td><td>Grand Total</td><td>₹${Number(o.total||0).toLocaleString('en-IN')}</td></tr>
 </tbody></table>
-<div class="footer">Computer-generated invoice · © 2025 TOEGO.com · Made in India 🇮🇳</div></body></html>`;
+<div class="footer">Computer-generated invoice · © 2026 TOEGO.com · Made in India 🇮🇳</div></body></html>`;
 
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); setTimeout(() => { try { w.print(); } catch(e) {} }, 500); }
@@ -1586,7 +1600,6 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
   window.tgOpenReview = function(pid, name) {
     if (!pid) { toast('Product not available for review', 'error'); return; }
     pid = String(pid);
-
     const existing = USER_REVIEWS.find(r => String(r.productId) === pid);
 
     if (existing) {
@@ -1600,29 +1613,18 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
       document.getElementById('tg-review-product-name').textContent = reviewTargetName;
       document.getElementById('tg-review-title').value = existing.title || '';
       document.getElementById('tg-review-text').value = existing.text || '';
-      document.querySelectorAll('#tg-star-pick svg').forEach(s => {
-        s.classList.toggle('active', Number(s.dataset.star) <= reviewRating);
-      });
+      document.querySelectorAll('#tg-star-pick svg').forEach(s => s.classList.toggle('active', Number(s.dataset.star) <= reviewRating));
       renderRvPreviews();
       document.getElementById('tg-rv-upload-progress').classList.remove('show');
       document.getElementById('tg-rv-img-file').value = '';
-
-      const titleEl = document.querySelector('#tg-review-modal .tg-modal-title');
-      if (titleEl) titleEl.textContent = 'Edit Your Review';
-      const submitBtn = document.getElementById('tg-review-submit');
-      if (submitBtn) submitBtn.textContent = 'Update Review';
-
+      document.querySelector('#tg-review-modal .tg-modal-title').textContent = 'Edit Your Review';
+      document.getElementById('tg-review-submit').textContent = 'Update Review';
       document.getElementById('tg-review-modal').classList.add('show');
       document.body.style.overflow = 'hidden';
       return;
     }
 
-    editingReviewId = null;
-    reviewTargetPid = pid;
-    reviewTargetName = name || '';
-    reviewRating = 0;
-    rvImages = [];
-
+    editingReviewId = null; reviewTargetPid = pid; reviewTargetName = name || ''; reviewRating = 0; rvImages = [];
     document.getElementById('tg-review-pid').value = pid;
     document.getElementById('tg-review-product-name').textContent = name || '';
     document.getElementById('tg-review-title').value = '';
@@ -1631,26 +1633,19 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
     document.getElementById('tg-rv-img-preview').innerHTML = '';
     document.getElementById('tg-rv-upload-progress').classList.remove('show');
     document.getElementById('tg-rv-img-file').value = '';
-
-    const titleEl = document.querySelector('#tg-review-modal .tg-modal-title');
-    if (titleEl) titleEl.textContent = 'Write a Review';
-    const submitBtn = document.getElementById('tg-review-submit');
-    if (submitBtn) submitBtn.textContent = 'Submit Review';
-
+    document.querySelector('#tg-review-modal .tg-modal-title').textContent = 'Write a Review';
+    document.getElementById('tg-review-submit').textContent = 'Submit Review';
     document.getElementById('tg-review-modal').classList.add('show');
     document.body.style.overflow = 'hidden';
   };
   window.tgCloseReview = function() {
     document.getElementById('tg-review-modal').classList.remove('show');
     document.body.style.overflow = '';
-    reviewTargetPid = null;
-    reviewTargetName = '';
-    editingReviewId = null;
-    rvImages = [];
+    reviewTargetPid = null; reviewTargetName = ''; editingReviewId = null; rvImages = [];
   };
   window.tgPickStar = function(n) {
     reviewRating = n;
-    document.querySelectorAll('#tg-star-pick svg').forEach(s => { s.classList.toggle('active', Number(s.dataset.star) <= n); });
+    document.querySelectorAll('#tg-star-pick svg').forEach(s => s.classList.toggle('active', Number(s.dataset.star) <= n));
   };
 
   window.tgSubmitReview = async function() {
@@ -1662,74 +1657,46 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
     if (text.length < 10) { toast('Review must be at least 10 characters', 'error'); return; }
 
     const btn = document.getElementById('tg-review-submit');
-    btn.disabled = true;
-    btn.textContent = editingReviewId ? 'Updating…' : 'Submitting…';
+    btn.disabled = true; btn.textContent = editingReviewId ? 'Updating…' : 'Submitting…';
 
     try {
       if (editingReviewId) {
         const oldReview = USER_REVIEWS.find(r => r.id === editingReviewId);
         const oldRating = Number(oldReview?.rating || 0);
-
         await db.collection('reviews').doc(editingReviewId).update({
-          rating: reviewRating,
-          title: title,
-          text: text,
-          images: rvImages.slice(),
-          updatedAt: FV.serverTimestamp()
+          rating: reviewRating, title, text, images: rvImages.slice(), updatedAt: FV.serverTimestamp()
         });
-
         try {
           const prodRef = db.collection('products').doc(reviewTargetPid);
           const prodSnap = await prodRef.get();
           if (prodSnap.exists) {
             const p = prodSnap.data();
-            const curRating = Number(p.rating || 0);
-            const curCount = Number(p.ratingCount || 0);
+            const curRating = Number(p.rating || 0), curCount = Number(p.ratingCount || 0);
             if (curCount > 0 && oldRating > 0) {
               const newRating = ((curRating * curCount) - oldRating + reviewRating) / curCount;
-              await prodRef.update({
-                rating: Number(newRating.toFixed(2)),
-                updatedAt: FV.serverTimestamp()
-              });
+              await prodRef.update({ rating: Number(newRating.toFixed(2)), updatedAt: FV.serverTimestamp() });
             }
           }
-        } catch(e) { console.warn('Rating update failed:', e && e.message); }
+        } catch(e) {}
 
         const idx = USER_REVIEWS.findIndex(r => r.id === editingReviewId);
-        if (idx >= 0) {
-          USER_REVIEWS[idx] = { ...USER_REVIEWS[idx], rating: reviewRating, title, text, images: rvImages.slice() };
-        }
-
+        if (idx >= 0) USER_REVIEWS[idx] = { ...USER_REVIEWS[idx], rating: reviewRating, title, text, images: rvImages.slice() };
         toast('Review updated ✓', 'success');
-        editingReviewId = null;
-        tgCloseReview();
-        renderOrders();
+        editingReviewId = null; tgCloseReview(); renderOrders();
         return;
       }
 
       if (REVIEWED_PIDS.has(String(reviewTargetPid))) {
-        toast('You already reviewed this product', 'info');
-        tgCloseReview();
-        return;
+        toast('You already reviewed this product', 'info'); tgCloseReview(); return;
       }
 
       const userName = USER.displayName || (USER.email || '').split('@')[0] || 'Customer';
       const payload = {
-        productId: reviewTargetPid,
-        productName: reviewTargetName || '',
-        userId: USER.uid,
-        userName: userName,
-        userEmail: USER.email || '',
-        rating: reviewRating,
-        title: title,
-        text: text,
-        images: rvImages.slice(),
-        verified: true,
-        active: true,
-        createdAt: FV.serverTimestamp(),
-        updatedAt: FV.serverTimestamp()
+        productId: reviewTargetPid, productName: reviewTargetName || '', userId: USER.uid,
+        userName, userEmail: USER.email || '', rating: reviewRating, title, text,
+        images: rvImages.slice(), verified: true, active: true,
+        createdAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
       };
-
       const newRef = await db.collection('reviews').add(payload);
 
       try {
@@ -1737,101 +1704,51 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
         const prodSnap = await prodRef.get();
         if (prodSnap.exists) {
           const p = prodSnap.data();
-          const curRating = Number(p.rating || 0);
-          const curCount = Number(p.ratingCount || 0);
+          const curRating = Number(p.rating || 0), curCount = Number(p.ratingCount || 0);
           const newCount = curCount + 1;
-          const newRating = curCount > 0
-            ? ((curRating * curCount) + reviewRating) / newCount
-            : reviewRating;
-          await prodRef.update({
-            rating: Number(newRating.toFixed(2)),
-            ratingCount: newCount,
-            updatedAt: FV.serverTimestamp()
-          });
+          const newRating = curCount > 0 ? ((curRating * curCount) + reviewRating) / newCount : reviewRating;
+          await prodRef.update({ rating: Number(newRating.toFixed(2)), ratingCount: newCount, updatedAt: FV.serverTimestamp() });
         }
-      } catch(e) { console.warn('Product rating update failed:', e && e.message); }
+      } catch(e) {}
 
       REVIEWED_PIDS.add(String(reviewTargetPid));
-      USER_REVIEWS.push({
-        id: newRef.id,
-        productId: reviewTargetPid,
-        productName: reviewTargetName,
-        userId: USER.uid,
-        userName: userName,
-        rating: reviewRating,
-        title: title,
-        text: text,
-        images: rvImages.slice()
-      });
-
+      USER_REVIEWS.push({ id: newRef.id, productId: reviewTargetPid, productName: reviewTargetName, userId: USER.uid, userName, rating: reviewRating, title, text, images: rvImages.slice() });
       toast('Review submitted ✓ Thank you!', 'success');
-      tgCloseReview();
-      renderOrders();
+      tgCloseReview(); renderOrders();
     } catch(err) {
-      console.error('Review submit failed:', err);
       toast('Failed: ' + (err.message || 'Error'), 'error');
-      btn.disabled = false;
-      btn.textContent = editingReviewId ? 'Update Review' : 'Submit Review';
+      btn.disabled = false; btn.textContent = editingReviewId ? 'Update Review' : 'Submit Review';
     }
   };
 
-   async function loadUserReviews() {
-    REVIEWED_PIDS.clear();
-    USER_REVIEWS = [];
+  async function loadUserReviews() {
+    REVIEWED_PIDS.clear(); USER_REVIEWS = [];
     if (!USER) { try { renderOrders(); } catch(e) {} return; }
-    
     const cacheKey = REVIEWS_CACHE_KEY + '_' + USER.uid;
-    
-    // ⚡ Cache-first: instant render on revisit
     try {
       const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const cached = JSON.parse(raw);
         if (Array.isArray(cached)) {
-          cached.forEach(r => {
-            const pid = String(r.productId || '');
-            if (pid) REVIEWED_PIDS.add(pid);
-            USER_REVIEWS.push(r);
-          });
+          cached.forEach(r => { const pid = String(r.productId || ''); if (pid) REVIEWED_PIDS.add(pid); USER_REVIEWS.push(r); });
           try { renderOrders(); } catch(e) {}
         }
       }
     } catch(e) {}
-    
-    // Fetch fresh
+
     try {
-      const snap = await db.collection('reviews')
-        .where('userId', '==', USER.uid)
-        .get();
-      
-      REVIEWED_PIDS.clear();
-      USER_REVIEWS = [];
-      snap.forEach(d => {
-        const r = { id: d.id, ...d.data() };
-        const pid = String(r.productId || '');
-        if (pid) REVIEWED_PIDS.add(pid);
-        USER_REVIEWS.push(r);
-      });
-      
-      // Save cache for next visit
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify(USER_REVIEWS.slice(0, 50)));
-      } catch(e) {}
-    } catch(e) {
-      console.warn('[reviews] load failed:', e && e.message);
-    }
+      const snap = await db.collection('reviews').where('userId', '==', USER.uid).get();
+      REVIEWED_PIDS.clear(); USER_REVIEWS = [];
+      snap.forEach(d => { const r = { id: d.id, ...d.data() }; const pid = String(r.productId || ''); if (pid) REVIEWED_PIDS.add(pid); USER_REVIEWS.push(r); });
+      try { localStorage.setItem(cacheKey, JSON.stringify(USER_REVIEWS.slice(0, 50))); } catch(e) {}
+    } catch(e) {}
     try { renderOrders(); } catch(e) {}
   }
 
-
-  // ✅ FIX: Simplified loadOrders — removed fallback 100-scan (read bomb) + userMatchesOrder
-
-    function loadOrders() {
+  function loadOrders() {
     if (!USER) {
       ordersReady = true;
-      const wrap = document.getElementById('tg-orders');
-      const loading = document.getElementById('tg-loading');
-      const empty = document.getElementById('tg-empty');
+      const wrap = document.getElementById('tg-orders'), loading = document.getElementById('tg-loading'), empty = document.getElementById('tg-empty');
       if (loading) loading.style.display = 'none';
       if (wrap) wrap.innerHTML = '';
       if (empty) {
@@ -1847,7 +1764,6 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
 
     const uid = USER.uid;
     const col = db.collection('orders');
-
     const cachedArr = loadOrdersCache(uid) || [];
     const cachedMap = new Map();
     cachedArr.forEach(o => { if (o.id) cachedMap.set(o.id, o); });
@@ -1859,38 +1775,25 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
     }
 
     const liveMap = new Map();
-    let l1Done = false, l2Done = false;
-    let l1Err = false, l2Err = false;
-    let l2Fired = false;
-    let lastMergeSig = '';
+    let l1Done = false, l2Done = false, l1Err = false, l2Err = false, l2Fired = false, lastMergeSig = '';
 
     const mergeAndRender = (force) => {
       const merged = new Map();
       cachedMap.forEach((v, k) => merged.set(k, v));
       liveMap.forEach((v, k) => merged.set(k, v));
-
       const arr = Array.from(merged.values()).sort(sortByCreatedDesc);
-      
-      // ⚡ Skip redundant renders — no data change = no re-render
       const sig = arr.map(o => String(o.id) + ':' + normStatus(o) + ':' + (o.updatedAt && o.updatedAt.seconds ? o.updatedAt.seconds : 0)).join('|');
       if (!force && sig === lastMergeSig) {
-        const allSuccessSkip = l1Done && (l2Done || !l2Fired) && !l1Err && !l2Err;
-        if (allSuccessSkip && arr.length > 0) saveOrdersCache(uid, arr);
+        if (l1Done && (l2Done || !l2Fired) && !l1Err && !l2Err && arr.length > 0) saveOrdersCache(uid, arr);
         return;
       }
       lastMergeSig = sig;
-
       ALL_ORDERS = arr;
       ordersReady = true;
       renderOrders();
-
-      const allSuccess = l1Done && (l2Done || !l2Fired) && !l1Err && !l2Err;
-      if (allSuccess || force) {
-        if (ALL_ORDERS.length > 0) {
-          saveOrdersCache(uid, ALL_ORDERS);
-        } else if (cachedArr.length > 0) {
-          clearOrdersCache(uid);
-        }
+      if ((l1Done && (l2Done || !l2Fired) && !l1Err && !l2Err) || force) {
+        if (ALL_ORDERS.length > 0) saveOrdersCache(uid, ALL_ORDERS);
+        else if (cachedArr.length > 0) clearOrdersCache(uid);
       }
     };
 
@@ -1900,57 +1803,28 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
       try {
         const u2 = col.where('userId', '==', uid).limit(100).onSnapshot(snap => {
           snap.docs.forEach(d => liveMap.set(d.id, { id: d.id, ...d.data() }));
-          l2Done = true;
-          mergeAndRender();
-        }, err => {
-          if (!l2Done) {
-            l2Err = true;
-            l2Done = true;
-            mergeAndRender();
-          }
-        });
+          l2Done = true; mergeAndRender();
+        }, () => { if (!l2Done) { l2Err = true; l2Done = true; mergeAndRender(); } });
         unsubOrders.push(u2);
-      } catch(e) {
-        l2Err = true;
-        l2Done = true;
-      }
+      } catch(e) { l2Err = true; l2Done = true; }
     }
 
-    // ⚡ FAST: Query 1 (customerId) — userId query sirf tab fire karo jab customerId empty ho
     try {
       const u1 = col.where('customerId', '==', uid).limit(100).onSnapshot(snap => {
         snap.docs.forEach(d => liveMap.set(d.id, { id: d.id, ...d.data() }));
         l1Done = true;
-        // Only fire userId if customerId returns 0 results (legacy support)
         if (snap.empty) fireUserIdQuery();
         mergeAndRender();
-      }, err => {
-        console.warn('Orders customerId listener error:', err && err.message);
-        l1Err = true;
-        l1Done = true;
-        fireUserIdQuery();
-        mergeAndRender();
-      });
+      }, () => { l1Err = true; l1Done = true; fireUserIdQuery(); mergeAndRender(); });
       unsubOrders.push(u1);
-    } catch(e) {
-      l1Err = true;
-      l1Done = true;
-      fireUserIdQuery();
-    }
+    } catch(e) { l1Err = true; l1Done = true; fireUserIdQuery(); }
 
-    // ⚡ Safety: reduced from 6s to 4s for faster fallback
-    setTimeout(() => {
-      if (!ordersReady) {
-        ordersReady = true;
-        mergeAndRender(true);
-      }
-    }, 4000);
+    setTimeout(() => { if (!ordersReady) { ordersReady = true; mergeAndRender(true); } }, 3500);
   }
 
   async function updateCartBadge() {
     const CACHE_KEY = 'toego_cart_count';
     let count = 0;
-
     try {
       const cached = parseInt(localStorage.getItem(CACHE_KEY) || '0', 10);
       if (cached > 0) {
@@ -2000,23 +1874,15 @@ ${items.map((it, i) => { const q = Number(it.qty||1), p = Number(it.price||0); r
       window.location.replace('log-in.html?redirect=' + encodeURIComponent('my-orders.html'));
       return;
     }
-    
-    // ⚡ Clear stale preload if uid changed (privacy safety)
     try {
       const lastUid = localStorage.getItem(LAST_UID_KEY);
-      if (lastUid && lastUid !== u.uid) {
-        ALL_ORDERS = [];
-        ordersReady = false;
-      }
+      if (lastUid && lastUid !== u.uid) { ALL_ORDERS = []; ordersReady = false; }
     } catch(e) {}
-    
     try { localStorage.setItem(LAST_UID_KEY, u.uid); } catch(e) {}
-    
     loadOrders();
     loadUserReviews();
     updateCartBadge();
   });
-
 })();
 </script>
 </body>
