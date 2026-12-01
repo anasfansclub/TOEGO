@@ -48,6 +48,7 @@
       --tg-ink: #0f172a;
       --tg-muted: #64748b;
       --tg-border: #e5e7eb;
+      --tg-hero-bg: linear-gradient(180deg, var(--tg-primary) 0%, var(--tg-primary-dark) 68%, #e2e8f0 100%);
       --tg-fest-accent: #ffe500;
       --tg-fest-badge-bg: #fb641b;
       --tg-fest-badge-fg: #ffffff;
@@ -93,26 +94,32 @@
 
     /* ── SHELL ── */
     #tg-meesho { background: #f3f5f9; color: #0f172a; min-height: 100vh; padding-bottom: 136px; width: 100%; position: relative; }
+    #tg-meesho img { max-width: 100%; display: block; }
     #tg-meesho a { color: inherit; text-decoration: none; }
     #tg-meesho button { font: inherit; cursor: pointer; border: none; background: none; touch-action: manipulation; }
     #tg-meesho input, #tg-meesho select { font: inherit; }
     #tg-meesho svg { display: block; }
     .tg-seo-h1 { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
 
-    /* ── BLINKIT-STYLE HERO ZONE (TOEGO THEME + CHROME HEADER MATCH) ── */
+    /* ── DYNAMIC HERO ZONE + LIVE WEATHER/STAR/RAIN CANVAS ── */
     .bk-hero-zone {
-      background: linear-gradient(180deg, var(--tg-primary) 0%, var(--tg-primary-dark) 68%, #e2e8f0 100%);
-      position: relative; overflow: visible; padding-bottom: 14px;
+      background: var(--tg-hero-bg);
+      position: relative;
+      overflow: hidden;
+      padding-bottom: 14px;
+      transition: background .45s ease;
     }
-    .bk-hero-zone::before {
-      content: ''; position: absolute; inset: 0;
-      background-image:
-        radial-gradient(circle, var(--tg-fest-accent) 1.5px, transparent 1.5px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.22) 2px, transparent 2px);
-      background-size: 34px 34px, 52px 52px;
-      background-position: 0 0, 17px 20px;
-      opacity: .5;
+    #bkWeatherCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
+      z-index: 1;
+    }
+    .bk-hero-content {
+      position: relative;
+      z-index: 3;
     }
 
     .bk-top-bar {
@@ -233,10 +240,10 @@
       .tg-3dcat-name { font-size: 12px; }
     }
 
-    /* ── BLINKIT LEFT & RIGHT SPLIT REVEAL STAGE ── */
+    /* ── DISTINCT 3D FESTIVAL STAGE (Each template gets its own 3D slab/pill/extrusion style) ── */
     .bk-sale-stage {
       max-width: 1200px; margin: 8px auto 8px; padding: 0 14px;
-      height: 76px; position: relative; z-index: 5;
+      height: 78px; position: relative; z-index: 5;
       display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .bk-stage-slide {
@@ -250,29 +257,30 @@
 
     .bk-split-row {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 16px;
-      background: rgba(15, 23, 42, 0.35);
+      padding: 6px 13px; border-radius: 16px;
+      background: rgba(15, 23, 42, 0.36);
       border: 1.5px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255,255,255,0.25);
       max-width: 100%;
     }
     .bk-wing-left {
-      font-size: clamp(18px, 5.4vw, 30px); font-weight: 900; font-style: italic;
-      letter-spacing: -0.6px; line-height: 1; color: #ffffff; text-transform: uppercase;
-      text-shadow: 0 2px 0 rgba(0,0,0,0.4), 0 4px 10px rgba(0,0,0,0.3);
+      font-size: clamp(18px, 5.3vw, 29px); font-weight: 900; font-style: italic;
+      letter-spacing: -0.5px; line-height: 1; color: #ffffff; text-transform: uppercase;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.45), 0 5px 12px rgba(0,0,0,0.32);
       white-space: nowrap; will-change: transform, opacity;
     }
     .bk-wing-right {
       background: var(--tg-fest-accent); color: #0f172a;
-      font-size: clamp(10px, 3vw, 14px); font-weight: 900;
-      padding: 4px 10px; border-radius: 7px; letter-spacing: .7px;
+      font-size: clamp(10px, 3vw, 13.5px); font-weight: 900;
+      padding: 4px 10px; border-radius: 8px; letter-spacing: .7px;
       text-transform: uppercase; white-space: nowrap;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.22);
+      box-shadow: 0 3px 0 rgba(15,23,42,0.45), 0 6px 14px rgba(0,0,0,0.22);
       will-change: transform, opacity;
     }
     .bk-fest-subline {
       font-size: 10px; font-weight: 800; color: var(--tg-fest-accent);
-      letter-spacing: .8px; text-transform: uppercase; margin-top: 4px;
+      letter-spacing: .7px; text-transform: uppercase; margin-top: 4px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.4);
     }
     .bk-powered-label { font-size: 9.5px; font-weight: 800; letter-spacing: 2px; color: var(--tg-fest-accent); text-transform: uppercase; margin-bottom: 5px; }
     .bk-powered-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center; }
@@ -304,79 +312,119 @@
       animation: emergeFromRight .58s cubic-bezier(.22, 1, .36, 1) both, dualSidesPulseRight 2.4s ease-in-out .6s infinite;
     }
 
-    /* 30 Template Accent & Motion Variations */
-    .anim-t1 { --tg-fest-accent: #fde047; --tg-fest-badge-bg: #047857; --tg-fest-badge-fg: #fff; }
+    /* 30 Distinct 3D UI & Weather Background Templates */
+    .anim-t1  { --tg-hero-bg: linear-gradient(180deg, #064e3b 0%, #047857 65%, #e2e8f0 100%); --tg-fest-accent: #fde047; --tg-fest-badge-bg: #047857; --tg-fest-badge-fg: #fff; }
+    .anim-t1 .bk-split-row { border-radius: 22px; background: rgba(6,78,59,.65); border-color: #fde047; }
     .anim-t1 .tg-mcard, .anim-t1 .tg-lcard { animation: cardFloat 3s ease-in-out infinite; }
-    .anim-t2 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #065f46; --tg-fest-badge-fg: #fef08a; }
+
+    .anim-t2  { --tg-hero-bg: linear-gradient(180deg, #022c22 0%, #065f46 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #065f46; --tg-fest-badge-fg: #fef08a; }
+    .anim-t2 .bk-split-row { border-radius: 10px; background: rgba(20,83,45,.75); box-shadow: 0 5px 0 #fef08a; }
     .anim-t2 .tg-mcard, .anim-t2 .tg-lcard, .anim-t2 .bk-mini-tile { animation: cardHop 2.5s ease-in-out infinite; }
-    .anim-t3 { --tg-fest-accent: #fcd34d; --tg-fest-badge-bg: #b45309; --tg-fest-badge-fg: #fff; }
+
+    .anim-t3  { --tg-hero-bg: linear-gradient(180deg, #1e1b4b 0%, #312e81 65%, #e2e8f0 100%); --tg-fest-accent: #fcd34d; --tg-fest-badge-bg: #b45309; --tg-fest-badge-fg: #fff; }
+    .anim-t3 .bk-split-row { border-radius: 999px; background: rgba(49,46,129,.75); border-color: #fcd34d; }
     .anim-t3 .bk-deal-card, .anim-t3 .bk-mini-tile { animation: cardSway 2.4s ease-in-out infinite; }
-    .anim-t3 .tg-btn-add { animation: btnBeat 2s ease-in-out infinite; }
-    .anim-t4 { --tg-fest-accent: #86efac; --tg-fest-badge-bg: #0f766e; --tg-fest-badge-fg: #fff; }
+
+    .anim-t4  { --tg-hero-bg: linear-gradient(180deg, #134e4a 0%, #0f766e 65%, #e2e8f0 100%); --tg-fest-accent: #86efac; --tg-fest-badge-bg: #0f766e; --tg-fest-badge-fg: #fff; }
+    .anim-t4 .bk-split-row { border-radius: 14px; background: rgba(19,78,74,.65); border-color: #86efac; }
     .anim-t4 .tg-mcard, .anim-t4 .tg-lcard { animation: cardFloat 3.3s ease-in-out infinite; }
-    .anim-t4 .bk-surge-pill { animation: pillShift 2.2s ease-in-out infinite; }
-    .anim-t5 { --tg-fest-accent: #fde68a; --tg-fest-badge-bg: #1e3a8a; --tg-fest-badge-fg: #fde68a; }
+
+    .anim-t5  { --tg-hero-bg: linear-gradient(180deg, #0f172a 0%, #1e3a8a 65%, #e2e8f0 100%); --tg-fest-accent: #fde68a; --tg-fest-badge-bg: #1e3a8a; --tg-fest-badge-fg: #fde68a; }
+    .anim-t5 .bk-split-row { border-radius: 18px; background: rgba(15,23,42,.75); border-color: #fde68a; }
     .anim-t5 .tg-mcard-img img, .anim-t5 .tg-lcard-img img { animation: imgZoom 3.8s ease-in-out infinite; }
-    .anim-t6 { --tg-fest-accent: #fde047; --tg-fest-badge-bg: #14532d; --tg-fest-badge-fg: #fde047; }
+
+    .anim-t6  { --tg-hero-bg: linear-gradient(180deg, #14532d 0%, #166534 65%, #e2e8f0 100%); --tg-fest-accent: #fde047; --tg-fest-badge-bg: #14532d; --tg-fest-badge-fg: #fde047; }
+    .anim-t6 .bk-wing-right { border-radius: 999px; }
     .anim-t6 .tg-mcard, .anim-t6 .tg-lcard { animation: cardHop 2.4s ease-in-out infinite; }
-    .anim-t6 .tg-btn-add { animation: btnBeat 1.9s ease-in-out infinite; }
-    .anim-t7 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fff; }
+
+    .anim-t7  { --tg-hero-bg: linear-gradient(180deg, #7c2d12 0%, #ea580c 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fff; }
+    .anim-t7 .bk-split-row { border-radius: 20px; background: rgba(124,45,18,.72); border-color: #ffe500; }
     .anim-t7 .bk-deal-card, .anim-t7 .bk-mini-tile { animation: cardHop 2.2s ease-in-out infinite; }
-    .anim-t7 .tg-btn-add { animation: btnBeat 1.8s ease-in-out infinite; }
-    .anim-t8 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #db2777; --tg-fest-badge-fg: #fff; }
+
+    .anim-t8  { --tg-hero-bg: linear-gradient(180deg, #831843 0%, #db2777 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #db2777; --tg-fest-badge-fg: #fff; }
+    .anim-t8 .bk-split-row { border-radius: 999px; background: rgba(131,24,67,.72); border-color: #fef08a; }
     .anim-t8 .tg-mcard, .anim-t8 .tg-lcard, .anim-t8 .bk-mini-tile { animation: cardHop 2.2s ease-in-out infinite; }
-    .anim-t9 { --tg-fest-accent: #fde047; --tg-fest-badge-bg: #c2410c; --tg-fest-badge-fg: #fde047; }
+
+    .anim-t9  { --tg-hero-bg: linear-gradient(180deg, #7c2d12 0%, #c2410c 65%, #e2e8f0 100%); --tg-fest-accent: #fde047; --tg-fest-badge-bg: #c2410c; --tg-fest-badge-fg: #fde047; }
+    .anim-t9 .bk-wing-left { color: #fde047; }
     .anim-t9 .tg-mcard, .anim-t9 .tg-lcard { animation: cardSway 2.1s ease-in-out infinite; }
-    .anim-t9 .bk-mini-tile { animation: cardHop 2.3s ease-in-out infinite; }
-    .anim-t10 { --tg-fest-accent: #ffedd5; --tg-fest-badge-bg: #dc2626; --tg-fest-badge-fg: #fff; }
+
+    .anim-t10 { --tg-hero-bg: linear-gradient(180deg, #7f1d1d 0%, #dc2626 65%, #e2e8f0 100%); --tg-fest-accent: #ffedd5; --tg-fest-badge-bg: #dc2626; --tg-fest-badge-fg: #fff; }
+    .anim-t10 .bk-split-row { border-radius: 12px; background: rgba(127,29,29,.75); border-color: #ffedd5; }
     .anim-t10 .tg-mcard, .anim-t10 .tg-lcard { animation: cardFloat 2.7s ease-in-out infinite; }
-    .anim-t11 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #0284c7; --tg-fest-badge-fg: #fff; }
+
+    .anim-t11 { --tg-hero-bg: linear-gradient(180deg, #0c4a6e 0%, #0284c7 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #0284c7; --tg-fest-badge-fg: #fff; }
     .anim-t11 .tg-mcard, .anim-t11 .tg-lcard, .anim-t11 .bk-deal-card { animation: cardFloat 2.5s ease-in-out infinite; }
-    .anim-t12 { --tg-fest-accent: #fde047; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fef08a; }
+
+    .anim-t12 { --tg-hero-bg: linear-gradient(180deg, #9a3412 0%, #ea580c 65%, #e2e8f0 100%); --tg-fest-accent: #fde047; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fef08a; }
     .anim-t12 .tg-mcard, .anim-t12 .tg-lcard { animation: cardHop 2.4s ease-in-out infinite; }
-    .anim-t12 .tg-btn-add { animation: btnBeat 2s ease-in-out infinite; }
-    .anim-t13 { --tg-fest-accent: #fbcfe8; --tg-fest-badge-bg: #e11d48; --tg-fest-badge-fg: #fff; }
+
+    .anim-t13 { --tg-hero-bg: linear-gradient(180deg, #881337 0%, #e11d48 65%, #e2e8f0 100%); --tg-fest-accent: #fbcfe8; --tg-fest-badge-bg: #e11d48; --tg-fest-badge-fg: #fff; }
     .anim-t13 .bk-mini-tile, .anim-t13 .bk-deal-card { animation: cardFloat 2.6s ease-in-out infinite; }
-    .anim-t14 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #1d4ed8; --tg-fest-badge-fg: #fef08a; }
+
+    .anim-t14 { --tg-hero-bg: linear-gradient(180deg, #172554 0%, #1d4ed8 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #1d4ed8; --tg-fest-badge-fg: #fef08a; }
     .anim-t14 .tg-mcard, .anim-t14 .tg-lcard { animation: cardSway 2.7s ease-in-out infinite; }
-    .anim-t15 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #fb641b; --tg-fest-badge-fg: #fff; }
+
+    .anim-t15 { --tg-hero-bg: linear-gradient(180deg, #1e3a8a 0%, #2563eb 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #fb641b; --tg-fest-badge-fg: #fff; }
     .anim-t15 .tg-btn-add, .anim-t15 .bk-surge-pill { animation: btnBeat 1.8s ease-in-out infinite; }
-    .anim-t16 { --tg-fest-accent: #ffd700; --tg-fest-badge-bg: #b45309; --tg-fest-badge-fg: #fef08a; }
+
+    /* T16: Gold Dhamaka — Rich Metallic 3D Gold Slab */
+    .anim-t16 { --tg-hero-bg: linear-gradient(180deg, #451a03 0%, #b45309 65%, #e2e8f0 100%); --tg-fest-accent: #ffd700; --tg-fest-badge-bg: #b45309; --tg-fest-badge-fg: #fef08a; }
+    .anim-t16 .bk-split-row { background: linear-gradient(135deg, rgba(120,53,15,.85), rgba(217,119,6,.75)); border: 1.5px solid #ffd700; border-radius: 14px; box-shadow: 0 6px 0 #78350f, 0 10px 22px rgba(0,0,0,.35); }
+    .anim-t16 .bk-wing-left { color: #ffd700; font-style: normal; letter-spacing: .5px; }
+    .anim-t16 .bk-wing-right { background: #fffbeb; color: #78350f; }
     .anim-t16 .tg-mcard, .anim-t16 .tg-lcard { animation: cardHop 2.4s ease-in-out infinite; }
-    .anim-t17 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #d97706; --tg-fest-badge-fg: #fff; }
+
+    .anim-t17 { --tg-hero-bg: linear-gradient(180deg, #78350f 0%, #d97706 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #d97706; --tg-fest-badge-fg: #fff; }
     .anim-t17 .bk-surge-pill { animation: pillShift 1.6s ease-in-out infinite; }
     .anim-t17 .tg-mcard, .anim-t17 .tg-lcard { animation: cardHop 2.2s ease-in-out infinite; }
-    .anim-t18 { --tg-fest-accent: #bae6fd; --tg-fest-badge-bg: #0369a1; --tg-fest-badge-fg: #fff; }
+
+    .anim-t18 { --tg-hero-bg: linear-gradient(180deg, #0c4a6e 0%, #0369a1 65%, #e2e8f0 100%); --tg-fest-accent: #bae6fd; --tg-fest-badge-bg: #0369a1; --tg-fest-badge-fg: #fff; }
     .anim-t18 .tg-mcard, .anim-t18 .tg-lcard { animation: cardFloat 3.4s ease-in-out infinite; }
-    .anim-t19 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #0d9488; --tg-fest-badge-fg: #fff; }
+
+    .anim-t19 { --tg-hero-bg: linear-gradient(180deg, #115e59 0%, #0d9488 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #0d9488; --tg-fest-badge-fg: #fff; }
     .anim-t19 .tg-mcard-img img, .anim-t19 .tg-lcard-img img { animation: imgZoom 3.8s ease-in-out infinite; }
-    .anim-t20 { --tg-fest-accent: #a5f3fc; --tg-fest-badge-bg: #0284c7; --tg-fest-badge-fg: #fff; }
+
+    /* T20: Monsoon Splash — Rainy Storm Blue + Rain Animation */
+    .anim-t20 { --tg-hero-bg: linear-gradient(180deg, #0f172a 0%, #1d4ed8 65%, #e2e8f0 100%); --tg-fest-accent: #a5f3fc; --tg-fest-badge-bg: #0284c7; --tg-fest-badge-fg: #fff; }
+    .anim-t20 .bk-split-row { border-radius: 18px; background: rgba(15,23,42,.72); border-color: #67e8f9; }
     .anim-t20 .bk-mini-tile, .anim-t20 .tg-mcard, .anim-t20 .tg-lcard { animation: cardHop 2.5s ease-in-out infinite; }
-    .anim-t21 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #7c3aed; --tg-fest-badge-fg: #fff; }
+
+    /* T21: New Year Gold Drop — Midnight Galaxy + Falling Stars */
+    .anim-t21 { --tg-hero-bg: linear-gradient(180deg, #2e1065 0%, #6d28d9 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #7c3aed; --tg-fest-badge-fg: #fff; }
     .anim-t21 .bk-deal-card { animation: cardFloat 2.4s ease-in-out infinite; }
-    .anim-t22 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #15803d; --tg-fest-badge-fg: #fff; }
+
+    .anim-t22 { --tg-hero-bg: linear-gradient(180deg, #14532d 0%, #15803d 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #15803d; --tg-fest-badge-fg: #fff; }
     .anim-t22 .tg-mcard, .anim-t22 .tg-lcard { animation: cardSway 2.5s ease-in-out infinite; }
-    .anim-t23 { --tg-fest-accent: #fed7aa; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fff; }
+
+    .anim-t23 { --tg-hero-bg: linear-gradient(180deg, #7c2d12 0%, #ea580c 65%, #e2e8f0 100%); --tg-fest-accent: #fed7aa; --tg-fest-badge-bg: #ea580c; --tg-fest-badge-fg: #fff; }
     .anim-t23 .tg-mcard, .anim-t23 .tg-lcard { animation: cardFloat 2.5s ease-in-out infinite; }
-    .anim-t24 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #dc2626; --tg-fest-badge-fg: #fff; }
+
+    .anim-t24 { --tg-hero-bg: linear-gradient(180deg, #450a0a 0%, #b91c1c 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #dc2626; --tg-fest-badge-fg: #fff; }
     .anim-t24 .tg-btn-add { animation: btnBeat 1.8s ease-in-out infinite; }
-    .anim-t25 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #9333ea; --tg-fest-badge-fg: #fff; }
+
+    .anim-t25 { --tg-hero-bg: linear-gradient(180deg, #3b0764 0%, #9333ea 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #9333ea; --tg-fest-badge-fg: #fff; }
     .anim-t25 .tg-mcard, .anim-t25 .tg-lcard { animation: cardHop 2.4s ease-in-out infinite; }
-    .anim-t26 { --tg-fest-accent: #fde68a; --tg-fest-badge-bg: #6d28d9; --tg-fest-badge-fg: #fde68a; }
+
+    .anim-t26 { --tg-hero-bg: linear-gradient(180deg, #311042 0%, #6d28d9 65%, #e2e8f0 100%); --tg-fest-accent: #fde68a; --tg-fest-badge-bg: #6d28d9; --tg-fest-badge-fg: #fde68a; }
     .anim-t26 .tg-mcard, .anim-t26 .tg-lcard { animation: cardFloat 3.2s ease-in-out infinite; }
-    .anim-t27 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #fb641b; --tg-fest-badge-fg: #fff; }
+
+    .anim-t27 { --tg-hero-bg: linear-gradient(180deg, #1e293b 0%, #334155 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #fb641b; --tg-fest-badge-fg: #fff; }
     .anim-t27 .bk-mini-tile { animation: cardFloat 2.4s ease-in-out infinite; }
-    .anim-t28 { --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #059669; --tg-fest-badge-fg: #fff; }
+
+    .anim-t28 { --tg-hero-bg: linear-gradient(180deg, #064e3b 0%, #059669 65%, #e2e8f0 100%); --tg-fest-accent: #fef08a; --tg-fest-badge-bg: #059669; --tg-fest-badge-fg: #fff; }
     .anim-t28 .tg-mcard, .anim-t28 .tg-lcard, .anim-t28 .bk-deal-card { animation: cardSway 2.6s ease-in-out infinite; }
-    .anim-t29 { --tg-fest-accent: #86efac; --tg-fest-badge-bg: #16a34a; --tg-fest-badge-fg: #fff; }
+
+    .anim-t29 { --tg-hero-bg: linear-gradient(180deg, #14532d 0%, #16a34a 65%, #e2e8f0 100%); --tg-fest-accent: #86efac; --tg-fest-badge-bg: #16a34a; --tg-fest-badge-fg: #fff; }
     .anim-t29 .tg-mcard, .anim-t29 .tg-lcard { animation: cardFloat 2.5s ease-in-out infinite; }
-    .anim-t30 { --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #e11d48; --tg-fest-badge-fg: #ffe500; }
+
+    .anim-t30 { --tg-hero-bg: linear-gradient(180deg, #4c0519 0%, #be123c 65%, #e2e8f0 100%); --tg-fest-accent: #ffe500; --tg-fest-badge-bg: #e11d48; --tg-fest-badge-fg: #ffe500; }
     .anim-t30 .tg-mcard, .anim-t30 .tg-lcard, .anim-t30 .bk-deal-card { animation: cardHop 2.3s ease-in-out infinite; }
     .anim-t30 .tg-btn-add { animation: btnBeat 1.9s ease-in-out infinite; }
   </style>
 </head>
 <style>
-    /* ── LOCKED CARD, IMAGE, NOTIFICATION & BANNER STYLES ── */
+    /* ── ADMIN MODAL, BENTO, SECTIONS, BANNERS & LOCKED PRODUCT CARDS ── */
     .tg-admin-modal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 14px; }
     .tg-admin-modal.show { display: flex; }
     .tg-admin-sheet { width: 100%; max-width: 480px; background: #ffffff; border-radius: 18px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.35); max-height: 85vh; overflow-y: auto; }
@@ -386,7 +434,6 @@
     .tg-tpl-opt strong { font-size: 11.5px; font-weight: 900; color: #0f172a; }
     .tg-tpl-opt span { font-size: 10px; color: #64748b; font-weight: 600; }
 
-    /* Bento Grid (Locked inside bk-bento-wrap) */
     .bk-bento-wrap { max-width: 1200px; margin: 4px auto 0; padding: 0 12px; position: relative; z-index: 5; }
     .bk-bento { display: grid; grid-template-columns: 1.05fr 1.65fr; gap: 9px; align-items: stretch; }
     @media (min-width: 769px) { .bk-bento { grid-template-columns: 1fr 2fr; gap: 14px; } }
@@ -425,7 +472,6 @@
     #tg-meesho .bk-tile-title { font-size: 10.5px; font-weight: 800; color: #0f172a; line-height: 1.2; margin-bottom: 5px; }
     #tg-meesho .bk-tile-img { width: 46px; height: 46px; border-radius: 10px; overflow: hidden; background: #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 22px; }
 
-    /* Sections & Banners */
     .tg-mmain { max-width: 1200px; margin: 0 auto; padding: 10px 12px; width: 100%; }
     .tg-mabanner-card { background: #fff; border-radius: 16px; margin: 4px 0 12px; overflow: hidden; box-shadow: 0 4px 14px rgba(15,23,42,.08); }
     .tg-mabanner { position: relative; width: 100%; aspect-ratio: 16/7.2; max-height: 340px; min-height: 150px; overflow: hidden; background: #14181f; touch-action: pan-y; user-select: none; }
@@ -455,7 +501,6 @@
     .tg-mchip { padding: 7px 14px; background: #fff; border: 1px solid #dbe2ec; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer; color: #0f172a; }
     .tg-mchip.active { background: var(--tg-primary); color: #fff; border-color: var(--tg-primary); }
 
-    /* Strictly Locked Grids & Product Cards */
     .tg-mgrid.scroll { display: flex; overflow-x: auto; padding: 10px 12px 12px; gap: 10px; scrollbar-width: none; }
     .tg-mgrid.scroll::-webkit-scrollbar { display: none; }
     #tg-meesho .tg-mgrid.scroll > * { flex: 0 0 156px; width: 156px; min-width: 156px; max-width: 156px; }
@@ -525,7 +570,6 @@
 
     .tg-mcard.out-of-stock, .tg-lcard.out-of-stock, .tg-mini.out-of-stock { filter: grayscale(1); opacity: .55; pointer-events: none; }
 
-    /* Fixed Floating View Cart Pill */
     .bk-float-cart {
       position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(120px);
       z-index: 9990; background: linear-gradient(135deg, var(--tg-primary), var(--tg-primary-dark));
@@ -591,7 +635,6 @@
     .tg-sp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .tg-sp-chip { padding: 6px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 999px; font-size: 12px; font-weight: 700; color: #0f172a; }
 
-    /* Fixed Styled Notification Banner */
     .tg-notif-banner {
       position: fixed; bottom: 76px; left: 12px; right: 12px; max-width: 400px; margin: 0 auto;
       background: linear-gradient(135deg, var(--tg-primary-dark), var(--tg-primary)); color: #ffffff;
@@ -659,122 +702,126 @@
 
   <div id="tg-meesho">
 
-    <!-- BLINKIT-STYLE HERO ZONE (TOEGO THEME + CHROME HEADER MATCH) -->
+    <!-- DYNAMIC HERO ZONE + LIVE WEATHER/STAR/RAIN CANVAS -->
     <section class="bk-hero-zone" id="bkHeroZone">
-      <div class="bk-top-bar" id="bkTopBar">
-        <div class="bk-loc-col">
-          <div class="bk-brand-mini">TOEGO EXPRESS</div>
-          <div class="bk-eta-row">
-            <span class="bk-eta-time">Fast Delivery</span>
-            <span class="bk-surge-pill">⚡ COD Available</span>
+      <canvas id="bkWeatherCanvas"></canvas>
+
+      <div class="bk-hero-content">
+        <div class="bk-top-bar" id="bkTopBar">
+          <div class="bk-loc-col">
+            <div class="bk-brand-mini">TOEGO EXPRESS</div>
+            <div class="bk-eta-row">
+              <span class="bk-eta-time">Fast Delivery</span>
+              <span class="bk-surge-pill">⚡ COD Available</span>
+            </div>
+            <div class="bk-sub-tagline">Slippers, Genuine Leather Wallets, Shoes & Watches</div>
           </div>
-          <div class="bk-sub-tagline">Slippers, Genuine Leather Wallets, Shoes & Watches</div>
-        </div>
 
-        <div class="bk-top-actions">
-          <button type="button" class="tg-admin-tpl-btn" id="tgAdminTplBtn" onclick="tgOpenAdminTplModal()">🎨 Theme Template</button>
-          <button type="button" class="bk-circle-btn tg-mbell" id="tg-mbell" onclick="tgMToggleBell(event)" aria-label="Notifications">
-            <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
-          </button>
-          <a href="wishlist.html" class="bk-circle-btn" aria-label="Wishlist">
-            <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"></path></svg>
-            <span class="bk-badge-dot" id="tg-wishlist-badge" style="display:none;">0</span>
-          </a>
-          <a href="account.html" class="bk-circle-btn" id="tg-mlogin-btn" aria-label="Account">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg>
-          </a>
-        </div>
-      </div>
-
-      <!-- Sticky Search Bar: Only this stays pinned & visible on scroll -->
-      <div class="bk-search-sticky" id="bkSearchSticky">
-        <div class="bk-search-box" onclick="tgOpenSearchModal()" role="button" tabindex="0" aria-label="Search products">
-          <span class="bk-search-ic">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <circle cx="11" cy="11" r="7"></circle>
-              <path d="m21 21-4.3-4.3"></path>
-            </svg>
-          </span>
-          <span class="bk-search-text">
-            Search "<span id="bkTypeWord">slippers</span>"<span class="bk-cursor"></span>
-          </span>
-          <span class="bk-search-div"></span>
-          <button type="button" class="bk-search-mic" onclick="event.stopPropagation(); tgStartVoiceDirect();" aria-label="Voice search">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="9" y="2" width="6" height="12" rx="3"></rect>
-              <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
-              <path d="M12 19v3"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3D Pop-Out Category Cards: 4 full + <0.5 peek on mobile -->
-      <div class="tg-3dcat-wrap" id="tg3dCatWrap">
-        <div class="tg-3dcat-scroll" id="tg3dCatRow">
-          <button type="button" class="tg-3dcat-card active" data-cat="all" onclick="tgMSelectCategory('all')">
-            <div class="tg-3dcat-pop"><span class="tg-3dcat-emoji">🛍️</span></div>
-            <span class="tg-3dcat-name">All</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Blinkit Left & Right Split Reveal Stage -->
-      <div class="bk-sale-stage" id="bkSaleStage">
-        <div class="bk-stage-slide active" id="bkStage1">
-          <div class="bk-split-row">
-            <span class="bk-wing-left" id="bkFestLeft">RAMZAN</span>
-            <span class="bk-wing-right" id="bkFestRight">MUBARAK</span>
-          </div>
-          <div class="bk-fest-subline" id="bkFestSubline">🌙 Ramzan Kareem Special Offers</div>
-        </div>
-        <div class="bk-stage-slide" id="bkStage2">
-          <div class="bk-powered-label">TOEGO ASSURED</div>
-          <div class="bk-powered-badges">
-            <span class="bk-pbadge">⭐ Best Prices</span>
-            <span class="bk-pbadge">🚚 Free Delivery</span>
-            <span class="bk-pbadge">↩️ 7-Day Return</span>
+          <div class="bk-top-actions">
+            <button type="button" class="tg-admin-tpl-btn" id="tgAdminTplBtn" onclick="tgOpenAdminTplModal()">🎨 Theme Template</button>
+            <button type="button" class="bk-circle-btn tg-mbell" id="tg-mbell" onclick="tgMToggleBell(event)" aria-label="Notifications">
+              <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+            </button>
+            <a href="wishlist.html" class="bk-circle-btn" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"></path></svg>
+              <span class="bk-badge-dot" id="tg-wishlist-badge" style="display:none;">0</span>
+            </a>
+            <a href="account.html" class="bk-circle-btn" id="tg-mlogin-btn" aria-label="Account">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg>
+            </a>
           </div>
         </div>
-      </div>
 
-      <!-- Blinkit Hero Bento Grid -->
-      <div class="bk-bento-wrap">
-        <div class="bk-bento">
-          <div class="bk-deal-card" id="bkDealCard" onclick="bkOpenCurrentDeal()">
-            <div class="bk-deal-ribbon" id="bkFestDealRibbon">🌙 RAMZAN DEAL</div>
-            <div class="bk-deal-stage" id="bkDealStage">
-              <div class="bk-deal-img">
-                <img id="bkDealImg" src="https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png" alt="Deal">
+        <!-- Sticky Search Bar: Only this stays pinned & visible on scroll -->
+        <div class="bk-search-sticky" id="bkSearchSticky">
+          <div class="bk-search-box" onclick="tgOpenSearchModal()" role="button" tabindex="0" aria-label="Search products">
+            <span class="bk-search-ic">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <span class="bk-search-text">
+              Search "<span id="bkTypeWord">slippers</span>"<span class="bk-cursor"></span>
+            </span>
+            <span class="bk-search-div"></span>
+            <button type="button" class="bk-search-mic" onclick="event.stopPropagation(); tgStartVoiceDirect();" aria-label="Voice search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+                <path d="M12 19v3"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Pop-Out Category Cards: 4 full + <0.5 peek on mobile -->
+        <div class="tg-3dcat-wrap" id="tg3dCatWrap">
+          <div class="tg-3dcat-scroll" id="tg3dCatRow">
+            <button type="button" class="tg-3dcat-card active" data-cat="all" onclick="tgMSelectCategory('all')">
+              <div class="tg-3dcat-pop"><span class="tg-3dcat-emoji">🛍️</span></div>
+              <span class="tg-3dcat-name">All</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Left & Right Split Reveal 3D Stage -->
+        <div class="bk-sale-stage" id="bkSaleStage">
+          <div class="bk-stage-slide active" id="bkStage1">
+            <div class="bk-split-row">
+              <span class="bk-wing-left" id="bkFestLeft">RAMZAN</span>
+              <span class="bk-wing-right" id="bkFestRight">MUBARAK</span>
+            </div>
+            <div class="bk-fest-subline" id="bkFestSubline">🌙 Ramzan Kareem Special Offers</div>
+          </div>
+          <div class="bk-stage-slide" id="bkStage2">
+            <div class="bk-powered-label">TOEGO ASSURED</div>
+            <div class="bk-powered-badges">
+              <span class="bk-pbadge">⭐ Best Prices</span>
+              <span class="bk-pbadge">🚚 Free Delivery</span>
+              <span class="bk-pbadge">↩️ 7-Day Return</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blinkit Hero Bento Grid -->
+        <div class="bk-bento-wrap">
+          <div class="bk-bento">
+            <div class="bk-deal-card" id="bkDealCard" onclick="bkOpenCurrentDeal()">
+              <div class="bk-deal-ribbon" id="bkFestDealRibbon">🌙 RAMZAN DEAL</div>
+              <div class="bk-deal-stage" id="bkDealStage">
+                <div class="bk-deal-img">
+                  <img id="bkDealImg" src="https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png" alt="Deal">
+                </div>
+                <div class="bk-deal-name" id="bkDealName">Loading top deals…</div>
+                <div class="bk-deal-prices">
+                  <span class="bk-deal-mrp" id="bkDealMrp"></span>
+                  <span class="bk-deal-price" id="bkDealPrice">₹--</span>
+                </div>
               </div>
-              <div class="bk-deal-name" id="bkDealName">Loading top deals…</div>
-              <div class="bk-deal-prices">
-                <span class="bk-deal-mrp" id="bkDealMrp"></span>
-                <span class="bk-deal-price" id="bkDealPrice">₹--</span>
-              </div>
             </div>
-          </div>
 
-          <div class="bk-mini-grid">
-            <div class="bk-mini-tile" onclick="tgMSelectCategory('slippers')">
-              <span class="bk-tile-badge">UP TO 60% OFF</span>
-              <div class="bk-tile-title">Comfort Slippers</div>
-              <div class="bk-tile-img">🩴</div>
-            </div>
-            <div class="bk-mini-tile" onclick="tgMSelectCategory('leather wallet')">
-              <span class="bk-tile-badge">GENUINE LEATHER</span>
-              <div class="bk-tile-title">Leather Wallets</div>
-              <div class="bk-tile-img">👛</div>
-            </div>
-            <div class="bk-mini-tile" onclick="tgMSelectCategory('shoes')">
-              <span class="bk-tile-badge">BESTSELLER</span>
-              <div class="bk-tile-title">Trendy Shoes</div>
-              <div class="bk-tile-img">👟</div>
-            </div>
-            <div class="bk-mini-tile" onclick="location.href='https://toego.in/products.html?sale=50'">
-              <span class="bk-tile-badge">FLASH DEAL</span>
-              <div class="bk-tile-title">Under ₹499</div>
-              <div class="bk-tile-img">⚡</div>
+            <div class="bk-mini-grid">
+              <div class="bk-mini-tile" onclick="tgMSelectCategory('slippers')">
+                <span class="bk-tile-badge">UP TO 60% OFF</span>
+                <div class="bk-tile-title">Comfort Slippers</div>
+                <div class="bk-tile-img">🩴</div>
+              </div>
+              <div class="bk-mini-tile" onclick="tgMSelectCategory('leather wallet')">
+                <span class="bk-tile-badge">GENUINE LEATHER</span>
+                <div class="bk-tile-title">Leather Wallets</div>
+                <div class="bk-tile-img">👛</div>
+              </div>
+              <div class="bk-mini-tile" onclick="tgMSelectCategory('shoes')">
+                <span class="bk-tile-badge">BESTSELLER</span>
+                <div class="bk-tile-title">Trendy Shoes</div>
+                <div class="bk-tile-img">👟</div>
+              </div>
+              <div class="bk-mini-tile" onclick="location.href='https://toego.in/products.html?sale=50'">
+                <span class="bk-tile-badge">FLASH DEAL</span>
+                <div class="bk-tile-title">Under ₹499</div>
+                <div class="bk-tile-img">⚡</div>
+              </div>
             </div>
           </div>
         </div>
@@ -942,10 +989,10 @@
   <div class="tg-admin-modal" id="tgAdminTplModal" onclick="if(event.target.id==='tgAdminTplModal') tgCloseAdminTplModal()">
     <div class="tg-admin-sheet">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">🎨 Admin: 30 Festival & Offer Templates</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">🎨 Admin: 30 Festival, 3D & Weather Templates</h3>
         <button type="button" onclick="tgCloseAdminTplModal()" style="font-size:15px;font-weight:800;color:#64748b;">✕</button>
       </div>
-      <div style="font-size:11.5px;color:#64748b;margin-top:2px;">Left & Right split reveal + 30 Muslim, Hindu & Festive templates</div>
+      <div style="font-size:11.5px;color:#64748b;margin-top:2px;">Unique 3D festival UI + live rain/shooting stars/sparks background</div>
       <div class="tg-tpl-grid" id="tgTplGrid"></div>
     </div>
   </div>
@@ -1111,38 +1158,192 @@ document.addEventListener('DOMContentLoaded', function() {
     }, { passive: true });
   })();
 
-  /* 4. 30 Animation Templates (Muslim, Hindu & Festive/Offer) + Left/Right Split Reveal */
+  /* 4. Live Hero Weather / Rain / Shooting Stars / Sparks Canvas */
+  var _weatherMode = 'stars';
+  (function initWeatherCanvas() {
+    var canvas = document.getElementById('bkWeatherCanvas');
+    var hero = document.getElementById('bkHeroZone');
+    if (!canvas || !hero) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var w = 0, h = 0, particles = [], meteors = [];
+    function resize() {
+      w = canvas.width = hero.clientWidth || window.innerWidth || 360;
+      h = canvas.height = hero.clientHeight || 360;
+      seedParticles();
+    }
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    function seedParticles() {
+      particles = [];
+      meteors = [];
+      var count = Math.min(48, Math.max(22, Math.floor(w / 14)));
+      for (var i = 0; i < count; i++) {
+        particles.push({
+          x: rand(0, w),
+          y: rand(0, h),
+          len: rand(10, 22),
+          r: rand(1.5, 3.8),
+          vx: rand(-0.6, 0.6),
+          vy: rand(1.2, 3.2),
+          alpha: rand(0.35, 0.9),
+          color: ['#fde047', '#ffffff', '#fb7185', '#38bdf8', '#a7f3d0'][i % 5]
+        });
+      }
+      for (var m = 0; m < 4; m++) {
+        meteors.push({
+          x: rand(w * 0.2, w),
+          y: rand(0, h * 0.5),
+          vx: rand(-4.5, -2.5),
+          vy: rand(2.2, 4.2),
+          life: rand(0, 100)
+        });
+      }
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(resize).observe(hero); } catch(e) {}
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, w, h);
+      if (document.hidden) { requestAnimationFrame(drawFrame); return; }
+
+      if (_weatherMode === 'rain') {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.58)';
+        ctx.lineWidth = 1.4;
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 2.2, p.y + p.len);
+          ctx.stroke();
+          p.x -= 2.2;
+          p.y += p.vy * 2.6;
+          if (p.y > h) { p.y = -20; p.x = rand(0, w + 40); }
+          if (p.x < -20) p.x = w + 20;
+        }
+      } else if (_weatherMode === 'snow') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        for (var s = 0; s < particles.length; s++) {
+          var sn = particles[s];
+          ctx.beginPath();
+          ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2);
+          ctx.fill();
+          sn.x += Math.sin(sn.y * 0.03) * 0.7;
+          sn.y += sn.vy * 0.65;
+          if (sn.y > h) { sn.y = -10; sn.x = rand(0, w); }
+        }
+      } else if (_weatherMode === 'gulal') {
+        for (var g = 0; g < particles.length; g++) {
+          var gl = particles[g];
+          ctx.globalAlpha = gl.alpha * 0.85;
+          ctx.fillStyle = gl.color;
+          ctx.beginPath();
+          ctx.arc(gl.x, gl.y, gl.r + 1.2, 0, Math.PI * 2);
+          ctx.fill();
+          gl.x += Math.sin(gl.y * 0.04 + g) * 1.1;
+          gl.y += gl.vy * 0.85;
+          if (gl.y > h) { gl.y = -10; gl.x = rand(0, w); }
+        }
+        ctx.globalAlpha = 1;
+      } else if (_weatherMode === 'sun') {
+        var grad = ctx.createLinearGradient(0, 0, w * 0.75, h);
+        grad.addColorStop(0, 'rgba(254, 240, 138, 0.24)');
+        grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        for (var u = 0; u < particles.length; u++) {
+          var ray = particles[u];
+          ctx.globalAlpha = ray.alpha * 0.7;
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(ray.x, ray.y, ray.r * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+          ray.y -= ray.vy * 0.45;
+          if (ray.y < 0) { ray.y = h; ray.x = rand(0, w); }
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        /* Default & Festive: Twinkling + Falling / Shooting Stars */
+        for (var k = 0; k < particles.length; k++) {
+          var st = particles[k];
+          ctx.globalAlpha = st.alpha;
+          ctx.fillStyle = k % 3 === 0 ? '#fde047' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          st.y += st.vy * 0.45;
+          if (st.y > h) { st.y = -6; st.x = rand(0, w); }
+        }
+        ctx.globalAlpha = 1;
+        for (var idx = 0; idx < meteors.length; idx++) {
+          var mt = meteors[idx];
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(mt.x, mt.y);
+          ctx.lineTo(mt.x - mt.vx * 5.5, mt.y - mt.vy * 5.5);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(mt.x, mt.y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          mt.x += mt.vx;
+          mt.y += mt.vy;
+          mt.life--;
+          if (mt.life <= 0 || mt.x < -30 || mt.y > h + 20) {
+            mt.x = rand(w * 0.25, w + 40);
+            mt.y = rand(-10, h * 0.45);
+            mt.vx = rand(-4.8, -2.6);
+            mt.vy = rand(2.2, 4.4);
+            mt.life = rand(45, 95);
+          }
+        }
+      }
+
+      requestAnimationFrame(drawFrame);
+    }
+    requestAnimationFrame(drawFrame);
+  })();
+
+  /* 5. 30 Animation Templates (Muslim, Hindu & Festive/Offer + Weather/3D Style) */
   var ANIM_TEMPLATES_30 = [
-    { id: 1, cls: 'anim-t1', left: 'RAMZAN', right: 'MUBARAK', sub: '🌙 Ramzan Kareem Special Offers', ribbon: '🌙 RAMZAN DEAL', desc: 'Muslim • Ramzan Kareem Noor' },
-    { id: 2, cls: 'anim-t2', left: 'EID MUBARAK', right: 'FESTIVAL', sub: '🕌 Chand Mubarak Festive Sale', ribbon: '🕌 EID SPECIAL', desc: 'Muslim • Eid Mubarak Bounce' },
-    { id: 3, cls: 'anim-t3', left: 'CHAND RAAT', right: 'NIGHT SALE', sub: '✨ Lantern & Festive Shopping Deals', ribbon: '✨ CHAND RAAT', desc: 'Muslim • Chand Raat Lantern Glow' },
-    { id: 4, cls: 'anim-t4', left: 'JUMMA', right: 'BLESSINGS', sub: '🕌 Friday Special Store Offers', ribbon: '🕌 JUMMA DEAL', desc: 'Muslim • Jumma Blessings Calm' },
-    { id: 5, cls: 'anim-t5', left: 'SHAB-E-BARAT', right: 'NOOR SALE', sub: '🕯️ Festive Night Deals & Offers', ribbon: '🕯️ NOOR DEAL', desc: 'Muslim • Shab-e-Barat Light' },
-    { id: 6, cls: 'anim-t6', left: 'EID-UL-ADHA', right: 'ROYAL', sub: '🐑 Bakrid Festive Mega Offers', ribbon: '🐑 EID ROYAL', desc: 'Muslim • Eid-ul-Adha Royal' },
-    { id: 7, cls: 'anim-t7', left: 'DIWALI', right: 'DHAMAKA', sub: '🪔 Deepawali Festive Mega Sale', ribbon: '🪔 DIWALI DEAL', desc: 'Hindu • Diwali Deepawali Spark' },
-    { id: 8, cls: 'anim-t8', left: 'HOLI', right: 'RANGOTSAV', sub: '🎨 Holi Color Pop Special Deals', ribbon: '🎨 HOLI OFFER', desc: 'Hindu • Holi Gulal Pop' },
-    { id: 9, cls: 'anim-t9', left: 'NAVRATRI', right: 'UTSAV', sub: '💃 Navratri Festive Shopping Sale', ribbon: '💃 NAVRATRI', desc: 'Hindu • Navratri Garba Rhythm' },
-    { id: 10, cls: 'anim-t10', left: 'DUSSEHRA', right: 'VIJAY SALE', sub: '🏹 Vijayadashami Special Offers', ribbon: '🏹 VIJAY DEAL', desc: 'Hindu • Dussehra Vijay Glow' },
-    { id: 11, cls: 'anim-t11', left: 'SANKRANTI', right: 'FESTIVAL', sub: '🪁 Makar Sankranti Kite Sale', ribbon: '🪁 SANKRANTI', desc: 'Hindu • Makar Sankranti Kite' },
-    { id: 12, cls: 'anim-t12', left: 'GANESH', right: 'CHATURTHI', sub: '🐘 Bappa Festive Special Deals', ribbon: '🐘 GANESH DEAL', desc: 'Hindu • Ganesh Chaturthi Aura' },
-    { id: 13, cls: 'anim-t13', left: 'RAKHI', right: 'SPECIAL', sub: '🎀 Raksha Bandhan Gift & Deals', ribbon: '🎀 RAKHI OFFER', desc: 'Hindu • Raksha Bandhan Bond' },
-    { id: 14, cls: 'anim-t14', left: 'JANMASHTAMI', right: 'UTSAV', sub: '🪈 Janmashtami Festive Offers', ribbon: '🪈 UTSAV DEAL', desc: 'Hindu • Janmashtami Flute Wave' },
-    { id: 15, cls: 'anim-t15', left: 'MEGA SALE', right: 'FLASH', sub: '⚡ Biggest Blinkit-Style Flash Deals', ribbon: '⚡ FLASH DEAL', desc: 'Offer • Mega Sale Flash' },
-    { id: 16, cls: 'anim-t16', left: 'GOLD', right: 'DHAMAKA', sub: '🏆 Golden Hour Mega Savings', ribbon: '🏆 GOLD DEAL', desc: 'Offer • Gold Dhamaka' },
-    { id: 17, cls: 'anim-t17', left: 'RUSH 4HR', right: 'EXPRESS', sub: '🚀 Fast Dispatch Turbo Offers', ribbon: '🚀 RUSH DEAL', desc: 'Offer • Rush 4HR Turbo' },
-    { id: 18, cls: 'anim-t18', left: 'WINTER', right: 'COZY SALE', sub: '❄️ Winter Comfort Footwear Deals', ribbon: '❄️ WINTER DEAL', desc: 'Season • Winter Cozy Float' },
-    { id: 19, cls: 'anim-t19', left: 'SUMMER', right: 'BREEZE', sub: '☀️ Light & Cool Summer Picks', ribbon: '☀️ SUMMER DEAL', desc: 'Season • Summer Breeze Zoom' },
-    { id: 20, cls: 'anim-t20', left: 'MONSOON', right: 'SPLASH', sub: '🌧️ Rain-Ready Slippers & Deals', ribbon: '🌧️ MONSOON', desc: 'Season • Monsoon Splash Bounce' },
-    { id: 21, cls: 'anim-t21', left: 'NEW YEAR', right: 'GOLD SALE', sub: '🎉 Happy New Year Festive Deals', ribbon: '🎉 NEW YEAR', desc: 'Festive • New Year Gold Drop' },
-    { id: 22, cls: 'anim-t22', left: 'TIRANGA', right: 'FREEDOM', sub: '🇮🇳 Independence Day Special Sale', ribbon: '🇮🇳 FREEDOM', desc: 'India • Independence Tiranga Wave' },
-    { id: 23, cls: 'anim-t23', left: 'REPUBLIC', right: 'PRIDE SALE', sub: '🇮🇳 Republic Day Festive Offers', ribbon: '🇮🇳 REPUBLIC', desc: 'India • Republic Pride Pulse' },
-    { id: 24, cls: 'anim-t24', left: 'LOOT SALE', right: 'CLEARANCE', sub: '🔥 Heavy Discount Clearance Deals', ribbon: '🔥 LOOT DEAL', desc: 'Offer • Clearance Loot Pop' },
-    { id: 25, cls: 'anim-t25', left: 'WEEKEND', right: 'DHAMAKA', sub: '🎊 Weekend Special Super Deals', ribbon: '🎊 WEEKEND', desc: 'Offer • Weekend Dhamaka' },
-    { id: 26, cls: 'anim-t26', left: 'ROYAL', right: 'COLLECTION', sub: '👑 Premium Style Festive Offers', ribbon: '👑 ROYAL DEAL', desc: 'Festive • Royal Velvet Glide' },
-    { id: 27, cls: 'anim-t27', left: 'STREET', right: 'STYLE SALE', sub: '👟 Everyday Streetwear & Footwear', ribbon: '👟 STREET DEAL', desc: 'Urban • Street Snap Lift' },
-    { id: 28, cls: 'anim-t28', left: 'FESTIVE', right: 'COMBO', sub: '🎁 Combined Festive Offers & Deals', ribbon: '🎁 FESTIVE', desc: 'All • Festive Combo Sway' },
-    { id: 29, cls: 'anim-t29', left: 'SUPER', right: 'SAVER', sub: '💚 Best Value Everyday Deals', ribbon: '💚 SUPER SAVER', desc: 'Offer • Super Saver Pulse' },
-    { id: 30, cls: 'anim-t30', left: 'GRAND UTSAV', right: 'MEGA FEST', sub: '✨ Grand Festival Sale On TOEGO', ribbon: '✨ GRAND UTSAV', desc: 'All • Grand Utsav Combo' }
+    { id: 1, cls: 'anim-t1', weather: 'stars', left: 'RAMZAN', right: 'MUBARAK', sub: '🌙 Ramzan Kareem • Starry Night Deals', ribbon: '🌙 RAMZAN DEAL', desc: 'Muslim • Crescent 3D & Stars' },
+    { id: 2, cls: 'anim-t2', weather: 'stars', left: 'EID MUBARAK', right: 'FESTIVAL', sub: '🕌 Chand Mubarak • Festive Extrusion', ribbon: '🕌 EID SPECIAL', desc: 'Muslim • Eid 3D Slab & Stars' },
+    { id: 3, cls: 'anim-t3', weather: 'stars', left: 'CHAND RAAT', right: 'NIGHT SALE', sub: '✨ Chand Raat • Shooting Stars Offer', ribbon: '✨ CHAND RAAT', desc: 'Muslim • Lantern Pill & Meteors' },
+    { id: 4, cls: 'anim-t4', weather: 'rain', left: 'JUMMA', right: 'BLESSINGS', sub: '🌧️ Jumma Mubarak • Fresh Rain Deals', ribbon: '🕌 JUMMA DEAL', desc: 'Muslim • Teal 3D & Gentle Rain' },
+    { id: 5, cls: 'anim-t5', weather: 'stars', left: 'SHAB-E-BARAT', right: 'NOOR SALE', sub: '🕯️ Shab-e-Barat • Starlight Offers', ribbon: '🕯️ NOOR DEAL', desc: 'Muslim • Night Glow & Stars' },
+    { id: 6, cls: 'anim-t6', weather: 'stars', left: 'EID-UL-ADHA', right: 'ROYAL', sub: '🐑 Bakrid Royal • Festive Savings', ribbon: '🐑 EID ROYAL', desc: 'Muslim • Royal Pill & Stars' },
+    { id: 7, cls: 'anim-t7', weather: 'stars', left: 'DIWALI', right: 'DHAMAKA', sub: '🪔 Deepawali Spark • Diwali Dhamaka', ribbon: '🪔 DIWALI DEAL', desc: 'Hindu • Diya 3D & Sparkles' },
+    { id: 8, cls: 'anim-t8', weather: 'gulal', left: 'HOLI', right: 'RANGOTSAV', sub: '🎨 Holi Rangotsav • Gulal Color Pop', ribbon: '🎨 HOLI OFFER', desc: 'Hindu • Gulal Colors & Pop 3D' },
+    { id: 9, cls: 'anim-t9', weather: 'gulal', left: 'NAVRATRI', right: 'UTSAV', sub: '💃 Navratri Utsav • Garba Festive Deals', ribbon: '💃 NAVRATRI', desc: 'Hindu • Garba Glow & Color Dust' },
+    { id: 10, cls: 'anim-t10', weather: 'stars', left: 'DUSSEHRA', right: 'VIJAY SALE', sub: '🏹 Dussehra Vijay • Festive Mega Sale', ribbon: '🏹 VIJAY DEAL', desc: 'Hindu • Crimson 3D & Sparks' },
+    { id: 11, cls: 'anim-t11', weather: 'sun', left: 'SANKRANTI', right: 'FESTIVAL', sub: '🪁 Makar Sankranti • Sunny Kite Sale', ribbon: '🪁 SANKRANTI', desc: 'Hindu • Sky Blue & Sun Rays' },
+    { id: 12, cls: 'anim-t12', weather: 'gulal', left: 'GANESH', right: 'CHATURTHI', sub: '🐘 Ganesh Chaturthi • Festive Offers', ribbon: '🐘 GANESH DEAL', desc: 'Hindu • Saffron 3D & Festive Dust' },
+    { id: 13, cls: 'anim-t13', weather: 'stars', left: 'RAKHI', right: 'SPECIAL', sub: '🎀 Raksha Bandhan • Special Gift Deals', ribbon: '🎀 RAKHI OFFER', desc: 'Hindu • Rose 3D & Star Glow' },
+    { id: 14, cls: 'anim-t14', weather: 'stars', left: 'JANMASHTAMI', right: 'UTSAV', sub: '🪈 Janmashtami • Starry Festive Sale', ribbon: '🪈 UTSAV DEAL', desc: 'Hindu • Royal Blue & Meteors' },
+    { id: 15, cls: 'anim-t15', weather: 'stars', left: 'MEGA SALE', right: 'FLASH', sub: '⚡ Mega Sale Flash • Top Deals Live', ribbon: '⚡ FLASH DEAL', desc: 'Offer • TOEGO Blue & Stars' },
+    { id: 16, cls: 'anim-t16', weather: 'stars', left: 'GOLD', right: 'DHAMAKA', sub: '🏆 Gold Dhamaka • Metallic 3D Offers', ribbon: '🏆 GOLD DEAL', desc: 'Offer • 3D Gold Slab & Stars' },
+    { id: 17, cls: 'anim-t17', weather: 'sun', left: 'RUSH 4HR', right: 'EXPRESS', sub: '🚀 Rush 4HR • Fast Express Deals', ribbon: '🚀 RUSH DEAL', desc: 'Offer • Amber 3D & Sun Rays' },
+    { id: 18, cls: 'anim-t18', weather: 'snow', left: 'WINTER', right: 'COZY SALE', sub: '❄️ Winter Cozy • Snowfall Comfort Sale', ribbon: '❄️ WINTER DEAL', desc: 'Weather • Winter Snowfall' },
+    { id: 19, cls: 'anim-t19', weather: 'sun', left: 'SUMMER', right: 'BREEZE', sub: '☀️ Summer Breeze • Bright Sun Sale', ribbon: '☀️ SUMMER DEAL', desc: 'Weather • Summer Sun Rays' },
+    { id: 20, cls: 'anim-t20', weather: 'rain', left: 'MONSOON', right: 'SPLASH', sub: '🌧️ Monsoon Splash • Rainy Day Deals', ribbon: '🌧️ MONSOON', desc: 'Weather • Heavy Monsoon Rain' },
+    { id: 21, cls: 'anim-t21', weather: 'stars', left: 'NEW YEAR', right: 'GOLD SALE', sub: '🎉 New Year Gold • Shooting Stars Sale', ribbon: '🎉 NEW YEAR', desc: 'Festive • Galaxy & Falling Stars' },
+    { id: 22, cls: 'anim-t22', weather: 'sun', left: 'TIRANGA', right: 'FREEDOM', sub: '🇮🇳 Independence Day • Special Sale', ribbon: '🇮🇳 FREEDOM', desc: 'India • Green & Sun Glow' },
+    { id: 23, cls: 'anim-t23', weather: 'sun', left: 'REPUBLIC', right: 'PRIDE SALE', sub: '🇮🇳 Republic Day • Festive Offers', ribbon: '🇮🇳 REPUBLIC', desc: 'India • Saffron & Sun Rays' },
+    { id: 24, cls: 'anim-t24', weather: 'stars', left: 'LOOT SALE', right: 'CLEARANCE', sub: '🔥 Loot Sale • Heavy Discount Deals', ribbon: '🔥 LOOT DEAL', desc: 'Offer • Crimson Clearance 3D' },
+    { id: 25, cls: 'anim-t25', weather: 'gulal', left: 'WEEKEND', right: 'DHAMAKA', sub: '🎊 Weekend Dhamaka • Party Pop Deals', ribbon: '🎊 WEEKEND', desc: 'Offer • Violet Pop & Confetti' },
+    { id: 26, cls: 'anim-t26', weather: 'stars', left: 'ROYAL', right: 'COLLECTION', sub: '👑 Royal Collection • Velvet 3D Sale', ribbon: '👑 ROYAL DEAL', desc: 'Festive • Royal Plum & Stars' },
+    { id: 27, cls: 'anim-t27', weather: 'stars', left: 'STREET', right: 'STYLE SALE', sub: '👟 Street Style • Everyday Deals', ribbon: '👟 STREET DEAL', desc: 'Urban • Slate 3D & Stars' },
+    { id: 28, cls: 'anim-t28', weather: 'rain', left: 'FESTIVE', right: 'COMBO', sub: '🎁 Festive Combo • Rain & Shine Deals', ribbon: '🎁 FESTIVE', desc: 'All • Emerald & Rain Drops' },
+    { id: 29, cls: 'anim-t29', weather: 'sun', left: 'SUPER', right: 'SAVER', sub: '💚 Super Saver • Best Value Deals', ribbon: '💚 SUPER SAVER', desc: 'Offer • Green Saver & Sun' },
+    { id: 30, cls: 'anim-t30', weather: 'gulal', left: 'GRAND UTSAV', right: 'MEGA FEST', sub: '✨ Grand Utsav • Full Festive Combo', ribbon: '✨ GRAND UTSAV', desc: 'All • Rose 3D & Festive Dust' }
   ];
 
   var _activeAnimId = 1;
@@ -1165,6 +1366,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!shell) return;
     for (var i = 1; i <= 30; i++) shell.classList.remove('anim-t' + i);
     shell.classList.add(tpl.cls);
+    _weatherMode = tpl.weather || 'stars';
 
     var leftEl = document.getElementById('bkFestLeft');
     var rightEl = document.getElementById('bkFestRight');
@@ -1183,7 +1385,7 @@ document.addEventListener('DOMContentLoaded', function() {
     try { localStorage.setItem('toego_anim_template_30', String(tpl.id)); } catch(e) {}
     if (_activeAnimId !== tpl.id) {
       _activeAnimId = tpl.id;
-      if (showToast) toast('Festival: ' + tpl.left + ' ' + tpl.right, 'info');
+      if (showToast) toast(tpl.left + ' ' + tpl.right + ' (' + tpl.weather + ')', 'info');
     }
     renderAdminTplGrid();
   }
@@ -1214,7 +1416,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('tgAdminTplModal')?.classList.remove('show');
   };
 
-  /* 5. Safe Firebase Init & Listeners */
+  /* 6. Safe Firebase Init & Listeners */
   var auth = null, db = null, FV = null, _messaging = null;
   var VAPID_KEY = "BAn0Fb7ff1ZDDrvbE-IFvBNWAZTD1tUb7XE3bYxv1p8wo-C4v7AeIlwDGMwX-DuKVPx5ZuOmxrhM_pxnHc3_QUY";
 
@@ -1353,10 +1555,10 @@ document.addEventListener('DOMContentLoaded', function() {
   var _dealList = [], _dealIdx = 0, _dealTimer = null, _currentDealId = '';
 
   var GUEST_CART = 'toego_cart_guest';
-  var CFG_CACHE = 'toego_home_cfg_v36';
-  var PROD_CACHE = 'toego_home_prod_v36';
-  var CATS_CACHE = 'toego_home_cats_v36';
-  var BANNER_CACHE = 'toego_home_banners_v36';
+  var CFG_CACHE = 'toego_home_cfg_v37';
+  var PROD_CACHE = 'toego_home_prod_v37';
+  var CATS_CACHE = 'toego_home_cats_v37';
+  var BANNER_CACHE = 'toego_home_banners_v37';
   var CFG_TTL = 86400000, PROD_TTL = 1800000, CATS_TTL = 3600000;
 
   var DEFAULT_CATEGORIES = [
