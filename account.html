@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>My Account — TOEGO</title>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="preconnect" href="https://securetoken.googleapis.com">
@@ -15,13 +15,88 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js">
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js">
 
-<meta name="theme-color" content="#2874f0" id="tg-theme-meta">
+<meta name="theme-color" content="#064e3b" id="tg-theme-meta">
+
+<script>
+(function() {
+  var TPL_THEMES = {
+    1:  { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#047857', fg:'#ffffff' },
+    2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a' },
+    3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff' },
+    4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff' },
+    5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde68a' },
+    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde047' },
+    7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff' },
+    8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff' },
+    9:  { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#c2410c', fg:'#fde047' },
+    10: { top:'#7f1d1d', mid:'#dc2626', tint:'#fee2e2', accent:'#ffedd5', badge:'#dc2626', fg:'#ffffff' },
+    11: { top:'#0c4a6e', mid:'#0284c7', tint:'#e0f2fe', accent:'#fef08a', badge:'#0284c7', fg:'#ffffff' },
+    12: { top:'#9a3412', mid:'#ea580c', tint:'#ffedd5', accent:'#fde047', badge:'#ea580c', fg:'#fde047' },
+    13: { top:'#881337', mid:'#e11d48', tint:'#ffe4e6', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff' },
+    14: { top:'#172554', mid:'#1d4ed8', tint:'#dbeafe', accent:'#fef08a', badge:'#1d4ed8', fg:'#fef08a' },
+    15: { top:'#1e3a8a', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    16: { top:'#451a03', mid:'#b45309', tint:'#fef3c7', accent:'#ffd700', badge:'#b45309', fg:'#fef08a' },
+    17: { top:'#78350f', mid:'#d97706', tint:'#fef3c7', accent:'#fef08a', badge:'#d97706', fg:'#ffffff' },
+    18: { top:'#0c4a6e', mid:'#0369a1', tint:'#e0f2fe', accent:'#bae6fd', badge:'#0369a1', fg:'#ffffff' },
+    19: { top:'#115e59', mid:'#0d9488', tint:'#ccfbf1', accent:'#fef08a', badge:'#0d9488', fg:'#ffffff' },
+    20: { top:'#0f172a', mid:'#1d4ed8', tint:'#dbeafe', accent:'#a5f3fc', badge:'#0284c7', fg:'#ffffff' },
+    21: { top:'#2e1065', mid:'#6d28d9', tint:'#ede9fe', accent:'#ffe500', badge:'#7c3aed', fg:'#ffffff' },
+    22: { top:'#14532d', mid:'#15803d', tint:'#dcfce7', accent:'#ffe500', badge:'#15803d', fg:'#ffffff' },
+    23: { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#fed7aa', badge:'#ea580c', fg:'#ffffff' },
+    24: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#dc2626', fg:'#ffffff' },
+    25: { top:'#3b0764', mid:'#9333ea', tint:'#f3e8ff', accent:'#ffe500', badge:'#9333ea', fg:'#ffffff' },
+    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde68a' },
+    27: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    28: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#059669', fg:'#ffffff' },
+    29: { top:'#14532d', mid:'#16a34a', tint:'#dcfce7', accent:'#86efac', badge:'#16a34a', fg:'#ffffff' },
+    30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffe500' }
+  };
+  window.__TOEGO_TPL_THEMES__ = TPL_THEMES;
+  var tid = 1;
+  try {
+    var raw = localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '1';
+    var m = String(raw).match(/(\d+)/);
+    if (m) { var n = parseInt(m[1], 10); if (n >= 1 && n <= 30) tid = n; }
+  } catch(e) {}
+  var th = TPL_THEMES[tid] || TPL_THEMES[1];
+  var r = document.documentElement;
+  r.style.setProperty('--tg-primary', th.mid);
+  r.style.setProperty('--tg-primary-dark', th.top);
+  r.style.setProperty('--tg-hero-top', th.top);
+  r.style.setProperty('--tg-hero-mid', th.mid);
+  r.style.setProperty('--tg-page-tint', th.tint);
+  r.style.setProperty('--tg-fest-accent', th.accent);
+  r.style.setProperty('--tg-fest-badge-bg', th.badge);
+  r.style.setProperty('--tg-fest-badge-fg', th.fg);
+  var meta = document.getElementById('tg-theme-meta');
+  if (meta) meta.setAttribute('content', th.top);
+})();
+</script>
 
 <style>
-:root { --tg-primary: #2874f0; --tg-primary-dark: #1a5dc7; }
+:root {
+  --tg-primary: #047857;
+  --tg-primary-dark: #064e3b;
+  --tg-hero-top: #064e3b;
+  --tg-hero-mid: #047857;
+  --tg-page-tint: #ecfdf5;
+  --tg-fest-accent: #fde047;
+  --tg-fest-badge-bg: #fb641b;
+  --tg-fest-badge-fg: #ffffff;
+}
 
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100vw; overflow-x: hidden; background: #f1f3f6; font-family: 'Roboto', Arial, sans-serif; color: #212121; -webkit-font-smoothing: antialiased; }
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: #f5f6f8;
+  font-family: 'Inter', 'Roboto', Arial, sans-serif;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
 img { max-width: 100%; display: block; }
 button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 input, select, textarea { font: inherit; }
@@ -29,329 +104,345 @@ a { color: inherit; text-decoration: none; }
 
 header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_footer, #footer, .o_footer_copyright, .o_breadcrumb, .breadcrumb, .o_website_edit_toolbar, .o_notification_manager, .o_editor_banner, .o_loading_indicator { display: none !important; visibility: hidden !important; height: 0 !important; width: 0 !important; overflow: hidden !important; }
 
-.tg-hd { background: var(--tg-primary); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 1px 4px rgba(0,0,0,0.15); width: 100%; }
-.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 56px; }
-.tg-hd-back { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; flex-shrink: 0; }
-.tg-hd-back:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-back svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-title { flex: 1; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; }
-.tg-hd-actions { display: flex; gap: 2px; }
-.tg-hd-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; position: relative; }
-.tg-hd-btn:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-badge { position: absolute; top: 4px; right: 4px; background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid var(--tg-primary); }
-
-.tg-menu { position: fixed; top: 62px; right: 12px; background: #fff; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.20), 0 2px 8px rgba(0,0,0,0.08); min-width: 220px; padding: 6px 0; z-index: 1100; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97); transform-origin: top right; transition: opacity .18s, transform .18s, visibility .18s; will-change: transform, opacity; }
-.tg-menu.show { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
-.tg-menu-item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-size: 14px; color: #212121; cursor: pointer; transition: background .15s; }
-.tg-menu-item:hover { background: #f1f3f6; }
-.tg-menu-item svg { width: 18px; height: 18px; stroke: #555; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-.tg-menu-item.danger { color: #d32f2f; }
-.tg-menu-item.danger svg { stroke: #d32f2f; }
-.tg-menu-divider { height: 1px; background: #e5e7eb; margin: 6px 0; }
-
-.tg-wrap { min-height: 100vh; padding-top: 56px; padding-bottom: 76px; }
-.tg-container { max-width: 720px; margin: 0 auto; padding: 12px; }
-
-.tg-profile { background: linear-gradient(135deg, var(--tg-primary) 0%, var(--tg-primary-dark) 100%); border-radius: 12px; padding: 20px; color: #fff; display: flex; align-items: center; gap: 16px; margin-bottom: 12px; position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(40,116,240,0.25); }
-.tg-profile::after { content: ''; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(255,229,0,0.18), transparent 70%); border-radius: 50%; }
-.tg-avatar { width: 68px; height: 68px; border-radius: 50%; background: #fff; color: var(--tg-primary); font-size: 28px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 3px solid rgba(255,255,255,0.35); position: relative; z-index: 2; overflow: hidden; }
-.tg-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.tg-profile-body { flex: 1; min-width: 0; position: relative; z-index: 2; }
-.tg-profile-name { font-size: 18px; font-weight: 800; margin-bottom: 3px; letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tg-profile-email { font-size: 12.5px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tg-profile-phone { font-size: 12.5px; opacity: 0.85; margin-top: 2px; }
-.tg-profile-badge { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,229,0,0.9); color: #212121; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; margin-top: 6px; letter-spacing: 0.4px; text-transform: uppercase; }
-.tg-profile-badge svg { width: 11px; height: 11px; fill: currentColor; }
-.tg-profile-badge.seller { background: #ffe500; color: #212121; }
-.tg-profile-badge.admin { background: #fff; color: #d32f2f; }
-.tg-profile-badge.superadmin { background: #fff; color: #7c3aed; }
-.tg-profile-edit { position: relative; z-index: 2; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; flex-shrink: 0; transition: background .15s; }
-.tg-profile-edit:hover { background: rgba(255,255,255,0.25); }
-.tg-profile-edit svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-.tg-profile-mini-actions { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; position: relative; z-index: 2; align-items: center; }
-.tg-profile-mini-actions.show { display: flex; }
-.tg-mini-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; text-decoration: none; line-height: 1.4; transition: all .15s; white-space: nowrap; border: 1px solid transparent; }
-.tg-mini-pill svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-.tg-mini-pill.seller { background: rgba(255,229,0,0.9); color: #212121; border-color: rgba(255,229,0,1); }
-.tg-mini-pill.admin { background: rgba(255,255,255,0.95); color: #d32f2f; border-color: #fff; }
-.tg-mini-pill.pending { background: rgba(255,255,255,0.25); color: #fff; border-color: rgba(255,255,255,0.35); cursor: default; }
-.tg-mini-pill.rejected { background: rgba(255,255,255,0.25); color: #fff; border-color: rgba(255,255,255,0.35); }
-
-.tg-seller-banner { display: none !important; }
-
-.tg-stats { background: #fff; border-radius: 12px; padding: 16px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-.tg-stat { text-align: center; padding: 8px 4px; cursor: pointer; border-radius: 8px; transition: background .15s; }
-.tg-stat:hover { background: #f1f3f6; }
-.tg-stat-num { font-size: 20px; font-weight: 800; color: var(--tg-primary); margin-bottom: 2px; }
-.tg-stat-label { font-size: 11px; color: #666; font-weight: 600; }
-
-/* 💰 WALLET CARD */
-#tg-wallet-card { display: none; background: linear-gradient(135deg, #1a5dc7 0%, #2874f0 50%, #1565c0 100%); border-radius: 14px; padding: 18px; margin-bottom: 12px; color: #fff; box-shadow: 0 6px 20px rgba(40,116,240,.28); position: relative; overflow: hidden; }
-#tg-wallet-card::after { content: ''; position: absolute; top: -80px; right: -80px; width: 220px; height: 220px; background: radial-gradient(circle, rgba(255,229,0,.22), transparent 70%); border-radius: 50%; pointer-events: none; }
-#tg-wallet-card::before { content: ''; position: absolute; bottom: -100px; left: -100px; width: 240px; height: 240px; background: radial-gradient(circle, rgba(251,100,27,.16), transparent 70%); border-radius: 50%; pointer-events: none; }
-.tg-wc-inner { position: relative; z-index: 2; }
-.tg-wc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-.tg-wc-title-row { display: flex; align-items: center; gap: 10px; }
-.tg-wc-icon { width: 40px; height: 40px; background: rgba(255,255,255,.22); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 21px; border: 1px solid rgba(255,255,255,.25); }
-.tg-wc-title { font-size: 14.5px; font-weight: 800; letter-spacing: -.2px; }
-.tg-wc-sub { font-size: 10.5px; opacity: .88; font-weight: 500; }
-.tg-wc-history-btn { background: rgba(255,255,255,.22); color: #fff; padding: 6px 12px; border-radius: 6px; font-size: 10.5px; font-weight: 800; text-decoration: none; border: 1px solid rgba(255,255,255,.25); letter-spacing: .3px; }
-.tg-wc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: rgba(255,255,255,.22); border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
-.tg-wc-cell { background: rgba(26,93,199,.85); padding: 13px 6px; text-align: center; }
-.tg-wc-val { font-size: 19px; font-weight: 900; letter-spacing: -.4px; line-height: 1.1; }
-.tg-wc-val.pending { color: #ffe500; }
-.tg-wc-val.total { color: #86efac; }
-.tg-wc-label { font-size: 9.5px; opacity: .9; font-weight: 700; margin-top: 3px; letter-spacing: .3px; text-transform: uppercase; }
-
-/* ═══ CIRCLE ACTION BUTTONS ═══ */
-.tg-wc-actions {
-  display: flex;
-  justify-content: center;
-  gap: 28px;
-  padding: 6px 0 2px;
-  margin-top: 4px;
+/* Blinkit-Style Top Header over Soft Gradient Hero */
+.tg-hd {
+  background: transparent;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  width: 100%;
+  transition: background .2s ease, box-shadow .2s ease;
 }
-.tg-wc-circle-action {
+.tg-hd.scrolled {
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(8px);
+}
+.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 56px; max-width: 720px; margin: 0 auto; }
+.tg-hd-back {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  color: #111827; background: rgba(255,255,255,0.75); border-radius: 50%; flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.tg-hd-back svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-title { flex: 1; color: #111827; font-size: 16px; font-weight: 800; letter-spacing: -0.2px; opacity: 0; transition: opacity .2s ease; }
+.tg-hd.scrolled .tg-hd-title { opacity: 1; }
+.tg-hd-actions { display: flex; gap: 6px; align-items: center; }
+.tg-hd-btn {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  color: #111827; background: rgba(255,255,255,0.75); border-radius: 50%; position: relative;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+}
+.tg-hd-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-badge {
+  position: absolute; top: -2px; right: -2px;
+  background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg);
+  font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; padding: 0 3px; border: 1.5px solid #fff;
+}
+
+.tg-menu {
+  position: fixed; top: 60px; right: 14px; background: #fff; border-radius: 14px;
+  box-shadow: 0 12px 36px rgba(15,23,42,0.18), 0 2px 8px rgba(0,0,0,0.06);
+  min-width: 220px; padding: 6px 0; z-index: 1100;
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97);
+  transform-origin: top right; transition: opacity .18s, transform .18s, visibility .18s;
+}
+.tg-menu.show { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+.tg-menu-item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; font-size: 13.5px; font-weight: 500; color: #1f2937; cursor: pointer; transition: background .15s; }
+.tg-menu-item:hover { background: #f3f4f6; }
+.tg-menu-item svg { width: 17px; height: 17px; stroke: #4b5563; fill: none; stroke-width: 2; flex-shrink: 0; }
+.tg-menu-item.danger { color: #dc2626; }
+.tg-menu-item.danger svg { stroke: #dc2626; }
+.tg-menu-divider { height: 1px; background: #e5e7eb; margin: 5px 0; }
+
+/* Blinkit Top Soft-Tinted Hero Header */
+.tg-wrap { min-height: 100vh; padding-top: 0; padding-bottom: 76px; background: #f5f6f8; }
+.tg-hero-band {
+  background: linear-gradient(180deg, var(--tg-page-tint) 0%, rgba(255,255,255,0.92) 72%, #f5f6f8 100%);
+  padding: 62px 14px 12px;
+  border-bottom: 1px solid rgba(15,23,42,0.04);
+}
+.tg-container { max-width: 720px; margin: 0 auto; padding: 0 12px; }
+.tg-hero-inner { max-width: 720px; margin: 0 auto; }
+
+/* Blinkit Centered Avatar + Title + Subtitle Profile Card */
+.tg-profile {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: #fff;
-  font-size: 11.5px;
-  font-weight: 800;
-  text-decoration: none;
-  cursor: pointer;
-  letter-spacing: .3px;
-  transition: transform .15s;
+  text-align: center;
+  padding: 6px 8px 10px;
+  position: relative;
 }
-.tg-wc-circle-icon {
-  width: 56px;
-  height: 56px;
+.tg-avatar-ring {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  margin-bottom: 10px;
+}
+.tg-avatar {
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.22);
-  border: 2px solid rgba(255,255,255,0.35);
+  background: #ffffff;
+  color: #374151;
+  font-size: 32px;
+  font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
-  position: relative;
+  box-shadow: 0 6px 20px rgba(15,23,42,0.12);
+  border: 2.5px solid #ffffff;
   overflow: hidden;
 }
-.tg-wc-circle-icon::before {
-  content: '';
+.tg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.tg-avatar-edit-dot {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(255,255,255,0.4), transparent 70%);
-  opacity: 0;
-  transition: opacity .2s;
+  bottom: 0; right: 0;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--tg-primary);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
-.tg-wc-circle-icon svg {
-  width: 24px;
-  height: 24px;
-  stroke: #fff;
-  fill: none;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  position: relative;
-  z-index: 2;
+.tg-avatar-edit-dot svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.4; }
+
+.tg-profile-name {
+  font-size: 24px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
 }
-.tg-wc-circle-action.primary .tg-wc-circle-icon {
-  background: #fff;
-  border-color: #fff;
-  box-shadow: 0 6px 22px rgba(255,255,255,0.35), 0 0 0 4px rgba(255,255,255,0.15);
+.tg-profile-email {
+  font-size: 13px;
+  font-weight: 500;
+  color: #4b5563;
+  margin-top: 3px;
 }
-.tg-wc-circle-action.primary .tg-wc-circle-icon svg {
-  stroke: #1a5dc7;
+.tg-profile-phone {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #374151;
+  margin-top: 2px;
 }
-.tg-wc-circle-action:hover .tg-wc-circle-icon {
-  transform: translateY(-3px) scale(1.06);
-  box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+.tg-profile-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: var(--tg-fest-accent); color: #0f172a;
+  font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+  margin-top: 7px; letter-spacing: 0.4px; text-transform: uppercase;
 }
-.tg-wc-circle-action:hover .tg-wc-circle-icon::before {
-  opacity: 1;
+.tg-profile-badge svg { width: 11px; height: 11px; fill: currentColor; }
+.tg-profile-badge.seller { background: #fde047; color: #0f172a; }
+.tg-profile-badge.admin { background: #dc2626; color: #ffffff; }
+.tg-profile-badge.superadmin { background: #7c3aed; color: #ffffff; }
+
+.tg-profile-edit {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111827;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.06);
 }
-.tg-wc-circle-action:active .tg-wc-circle-icon {
-  transform: scale(0.94);
+.tg-profile-edit svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+.tg-profile-mini-actions { display: none; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.tg-profile-mini-actions.show { display: flex; }
+.tg-mini-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase;
+  white-space: nowrap; border: 1px solid transparent;
+}
+.tg-mini-pill svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+.tg-mini-pill.seller { background: var(--tg-fest-accent); color: #0f172a; }
+.tg-mini-pill.admin { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.tg-mini-pill.pending { background: #ffffff; color: #374151; border-color: #e5e7eb; }
+.tg-mini-pill.rejected { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.tg-seller-banner { display: none !important; }
+
+/* Blinkit Warm Birthday / Offer Nudge Banner */
+.tg-bday-nudge {
+  background: linear-gradient(90deg, #fef3c7 0%, #fde68a 55%, #fef9c3 100%);
+  border: 1px solid #fcd34d;
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+}
+.tg-bday-title { font-size: 13.5px; font-weight: 800; color: #111827; }
+.tg-bday-cta { font-size: 12px; font-weight: 700; color: #15803d; margin-top: 2px; display: inline-flex; align-items: center; gap: 3px; }
+.tg-bday-cake { font-size: 28px; line-height: 1; flex-shrink: 0; }
+
+/* Blinkit 3-Tile Top Quick Grid */
+.tg-quick-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.tg-q3-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  border: 1px solid #f0f1f4;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.tg-q3-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.08); }
+.tg-q3-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: #111827; }
+.tg-q3-icon svg { width: 26px; height: 26px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tg-q3-label { font-size: 12px; font-weight: 700; color: #111827; line-height: 1.2; }
+.tg-q3-sub { font-size: 10px; font-weight: 800; color: var(--tg-primary); }
+
+.tg-stats {
+  background: #fff; border-radius: 14px; padding: 12px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.05); border: 1px solid #f0f1f4;
+}
+.tg-stat { text-align: center; padding: 6px 4px; cursor: pointer; border-radius: 10px; transition: background .15s; }
+.tg-stat:hover { background: #f9fafb; }
+.tg-stat-num { font-size: 19px; font-weight: 900; color: var(--tg-primary); margin-bottom: 2px; }
+.tg-stat-label { font-size: 11px; color: #6b7280; font-weight: 700; }
+
+/* 💰 WALLET CARD */
+#tg-wallet-card {
+  display: none;
+  background: linear-gradient(135deg, var(--tg-primary-dark) 0%, var(--tg-primary) 100%);
+  border-radius: 16px; padding: 18px; margin-bottom: 12px; color: #fff;
+  box-shadow: 0 6px 20px rgba(15,23,42,.18); position: relative; overflow: hidden;
+}
+.tg-wc-inner { position: relative; z-index: 2; }
+.tg-wc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.tg-wc-title-row { display: flex; align-items: center; gap: 10px; }
+.tg-wc-icon { width: 38px; height: 38px; background: rgba(255,255,255,.2); border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.tg-wc-title { font-size: 14.5px; font-weight: 800; }
+.tg-wc-sub { font-size: 10.5px; opacity: .88; }
+.tg-wc-history-btn { background: rgba(255,255,255,.22); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 10.5px; font-weight: 800; text-decoration: none; }
+.tg-wc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: rgba(255,255,255,.2); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+.tg-wc-cell { background: rgba(15,23,42,0.22); padding: 12px 6px; text-align: center; }
+.tg-wc-val { font-size: 18px; font-weight: 900; line-height: 1.1; }
+.tg-wc-val.pending { color: var(--tg-fest-accent); }
+.tg-wc-val.total { color: #86efac; }
+.tg-wc-label { font-size: 9.5px; opacity: .9; font-weight: 700; margin-top: 3px; text-transform: uppercase; }
+
+.tg-wc-actions { display: flex; justify-content: center; gap: 28px; padding: 4px 0 2px; }
+.tg-wc-circle-action { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; font-size: 11.5px; font-weight: 800; }
+.tg-wc-circle-icon { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 2px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; }
+.tg-wc-circle-icon svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 2.2; }
+.tg-wc-circle-action.primary .tg-wc-circle-icon { background: #ffffff; border-color: #ffffff; }
+.tg-wc-circle-action.primary .tg-wc-circle-icon svg { stroke: var(--tg-primary-dark); }
+
+/* Blinkit Clean White Section Cards */
+.tg-sec {
+  background: #ffffff;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  border: 1px solid #f0f1f4;
+}
+.tg-sec-title {
+  padding: 14px 16px 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #374151;
+  letter-spacing: -0.1px;
 }
 
-.tg-sec { background: #fff; border-radius: 12px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); content-visibility: auto; contain-intrinsic-size: auto 300px; }
-.tg-sec-title { padding: 14px 18px 6px; font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; }
+.tg-orders { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 14px; gap: 2px; }
+.tg-order-tile { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 4px; cursor: pointer; border-radius: 10px; transition: background .15s; text-align: center; }
+.tg-order-tile:hover { background: #f9fafb; }
+.tg-order-tile-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--tg-page-tint); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tg-order-tile-icon svg { width: 20px; height: 20px; stroke: var(--tg-primary); fill: none; stroke-width: 2; }
+.tg-order-tile-label { font-size: 11px; font-weight: 600; color: #1f2937; line-height: 1.25; }
 
-.tg-orders { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 8px 16px; gap: 4px; }
-.tg-order-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 4px; cursor: pointer; border-radius: 10px; transition: background .15s; text-align: center; }
-.tg-order-tile:hover { background: #f1f3f6; }
-.tg-order-tile-icon { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg,#eef3ff,#e0eaff); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.tg-order-tile-icon svg { width: 22px; height: 22px; stroke: var(--tg-primary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-order-tile-label { font-size: 11px; font-weight: 600; color: #212121; line-height: 1.25; }
-
-.tg-list { padding: 4px 0 8px; }
-.tg-list-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; cursor: pointer; transition: background .15s; position: relative; }
-.tg-list-item:hover { background: #f8f9fb; }
-.tg-list-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg,#eef3ff,#e0eaff); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.tg-list-icon svg { width: 20px; height: 20px; stroke: var(--tg-primary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-list-icon.blue { background: linear-gradient(135deg,#eef3ff,#e0eaff); } .tg-list-icon.blue svg { stroke: var(--tg-primary); }
-.tg-list-icon.green { background: linear-gradient(135deg,#e6f7ec,#d1f0dd); } .tg-list-icon.green svg { stroke: #1b8a3a; }
-.tg-list-icon.orange { background: linear-gradient(135deg,#fff3e0,#ffe0b2); } .tg-list-icon.orange svg { stroke: #fb641b; }
-.tg-list-icon.pink { background: linear-gradient(135deg,#fce4ec,#f8bbd0); } .tg-list-icon.pink svg { stroke: #f43397; }
-.tg-list-icon.purple { background: linear-gradient(135deg,#ede7f6,#d1c4e9); } .tg-list-icon.purple svg { stroke: #7e57c2; }
+.tg-list { padding: 2px 0 6px; }
+.tg-list-item { display: flex; align-items: center; gap: 13px; padding: 13px 16px; cursor: pointer; transition: background .15s; border-bottom: 1px solid #f5f6f8; }
+.tg-list-item:last-child { border-bottom: none; }
+.tg-list-item:hover { background: #f9fafb; }
+.tg-list-icon { width: 34px; height: 34px; border-radius: 10px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tg-list-icon svg { width: 18px; height: 18px; stroke: #374151; fill: none; stroke-width: 1.9; }
 .tg-list-body { flex: 1; min-width: 0; }
-.tg-list-title { font-size: 14.5px; font-weight: 600; color: #212121; margin-bottom: 2px; }
-.tg-list-desc { font-size: 12px; color: #888; line-height: 1.35; }
+.tg-list-title { font-size: 14px; font-weight: 600; color: #111827; }
+.tg-list-desc { font-size: 11.5px; color: #6b7280; margin-top: 1px; }
 .tg-list-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.tg-list-badge { background: #ff6161; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
-.tg-list-badge.blue { background: var(--tg-primary); }
-.tg-list-arrow { width: 16px; height: 16px; stroke: #c5cad3; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-list-badge { background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.tg-list-badge.blue { background: var(--tg-primary); color: #fff; }
+.tg-list-arrow { width: 16px; height: 16px; stroke: #9ca3af; fill: none; stroke-width: 2.2; }
 
-.tg-switch { position: relative; width: 42px; height: 24px; background: #ccc; border-radius: 999px; transition: background .2s; flex-shrink: 0; }
+.tg-switch { position: relative; width: 42px; height: 24px; background: #d1d5db; border-radius: 999px; transition: background .2s; flex-shrink: 0; }
 .tg-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform .2s; }
 .tg-switch.on { background: var(--tg-primary); }
 .tg-switch.on::after { transform: translateX(18px); }
 
-.tg-logout { width: 100%; padding: 14px; border-radius: 12px; background: #fff; border: 1.5px solid #ffcdd2; color: #d32f2f; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; transition: background .15s, border-color .15s; }
-.tg-logout:hover { background: #ffebee; border-color: #ef5350; }
-.tg-logout svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-logout {
+  width: 100%; padding: 13px; border-radius: 12px; background: #ffffff;
+  border: 1px solid #fecaca; color: #dc2626; font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px;
+}
+.tg-logout svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-.tg-delete { text-align: center; padding: 6px 0 8px; font-size: 12.5px; color: #999; }
-.tg-delete a { color: #d32f2f; font-weight: 600; }
+.tg-delete { text-align: center; padding: 4px 0 6px; font-size: 12px; color: #9ca3af; }
+.tg-delete a { color: #dc2626; font-weight: 600; }
+.tg-version { text-align: center; padding: 6px 0 16px; font-size: 11px; color: #9ca3af; }
 
-.tg-version { text-align: center; padding: 8px 0 20px; font-size: 11px; color: #aaa; letter-spacing: 0.3px; }
+.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e5e7eb; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
+.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 9.5px; font-weight: 700; color: #6b7280; position: relative; }
+.tg-bnav-item.active { color: var(--tg-primary); font-weight: 900; }
+.tg-bnav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+.tg-bnav-badge { position: absolute; top: 3px; right: calc(50% - 17px); background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 8px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
 
-.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e0e0e0; display: flex; z-index: 9999; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); padding-bottom: env(safe-area-inset-bottom, 0); }
-.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 10px; color: #666; font-weight: 600; position: relative; transition: color .15s; }
-.tg-bnav-item.active { color: var(--tg-primary); }
-.tg-bnav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tg-bnav-badge { position: absolute; top: 4px; right: calc(50% - 20px); background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
-
-.tg-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99999; display: none; align-items: flex-end; justify-content: center; animation: tgFadeIn .2s ease; will-change: opacity; }
+.tg-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 99999; display: none; align-items: flex-end; justify-content: center; }
 .tg-modal.show { display: flex; }
-@keyframes tgFadeIn { from { opacity: 0; } to { opacity: 1; } }
-.tg-modal-card { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 0 0; padding: 24px 22px 26px; animation: tgSlideUp .3s cubic-bezier(.34,1.2,.64,1); max-height: 88vh; overflow-y: auto; will-change: transform; }
-@keyframes tgSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.tg-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.tg-modal-title { font-size: 18px; font-weight: 800; }
-.tg-modal-close { width: 32px; height: 32px; border-radius: 50%; background: #f1f3f6; color: #666; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-.tg-modal-field { margin-bottom: 16px; position: relative; }
-.tg-modal-field label { display: block; font-size: 12px; color: #666; font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
-.tg-modal-field input, .tg-modal-field select { width: 100%; height: 46px; border: 1.5px solid #e0e0e0; border-radius: 10px; padding: 0 14px; font-size: 14.5px; color: #212121; outline: none; background: #fff; transition: border-color .15s; }
-.tg-modal-field input:focus, .tg-modal-field select:focus { border-color: var(--tg-primary); box-shadow: 0 0 0 3px rgba(40,116,240,0.10); }
-.tg-modal-save { width: 100%; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, var(--tg-primary), var(--tg-primary-dark)); color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 18px rgba(40,116,240,0.3); }
-.tg-modal-save:disabled { opacity: 0.75; cursor: not-allowed; }
+.tg-modal-card { width: 100%; max-width: 520px; background: #fff; border-radius: 18px 18px 0 0; padding: 22px 20px 24px; max-height: 88vh; overflow-y: auto; }
+.tg-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.tg-modal-title { font-size: 17px; font-weight: 800; color: #111827; }
+.tg-modal-close { width: 32px; height: 32px; border-radius: 50%; background: #f3f4f6; color: #4b5563; display: flex; align-items: center; justify-content: center; }
+.tg-modal-field { margin-bottom: 14px; }
+.tg-modal-field label { display: block; font-size: 11.5px; color: #4b5563; font-weight: 700; margin-bottom: 5px; text-transform: uppercase; }
+.tg-modal-field input, .tg-modal-field select { width: 100%; height: 44px; border: 1.5px solid #e5e7eb; border-radius: 10px; padding: 0 12px; font-size: 14px; color: #111827; outline: none; background: #fff; }
+.tg-modal-field input:focus, .tg-modal-field select:focus { border-color: var(--tg-primary); }
+.tg-modal-save { width: 100%; padding: 13px; border-radius: 10px; background: linear-gradient(135deg, var(--tg-primary-dark), var(--tg-primary)); color: #fff; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
 
-.tg-toasts { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px); pointer-events: none; }
-.tg-toast { padding: 12px 20px; background: #212121; color: #fff; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); pointer-events: auto; font-weight: 500; animation: tgToastIn .3s; }
-@keyframes tgToastIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
-.tg-toast.success { background: #388e3c; }
-.tg-toast.error { background: #d32f2f; }
+.tg-toasts { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.tg-toast { padding: 11px 18px; background: #111827; color: #fff; font-size: 12.5px; border-radius: 999px; font-weight: 600; pointer-events: auto; }
+.tg-toast.success { background: #15803d; }
+.tg-toast.error { background: #dc2626; }
 .tg-toast.info { background: var(--tg-primary); }
 
-/* WITHDRAW MODAL */
-.tg-wd-balance-box { background: #f0f5ff; border-radius: 10px; padding: 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; border: 1.5px solid #d0e2ff; }
-.tg-wd-balance-label { font-size: 12px; color: #1a5dc7; font-weight: 700; }
-.tg-wd-balance-val { font-size: 20px; font-weight: 900; color: #1a5dc7; }
-
-/* ═══ CIRCLE METHOD PICKER ═══ */
-.tg-wd-method-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.tg-wd-method-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
-  padding: 18px 8px 14px;
-  border: 2px solid #e8ebf0;
-  border-radius: 16px;
-  background: #fff;
-  color: #666;
-  font-size: 12px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: all .2s cubic-bezier(.34,1.56,.64,1);
-  position: relative;
-}
-.tg-wd-method-btn .tg-wd-method-circle {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg,#f0f5ff,#e0eaff);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  transition: all .25s cubic-bezier(.34,1.56,.64,1);
-  box-shadow: inset 0 0 0 2px rgba(40,116,240,0.05);
-}
-.tg-wd-method-btn span {
-  color: #888;
-  font-weight: 700;
-  letter-spacing: .2px;
-  transition: color .15s;
-}
-.tg-wd-method-btn:hover {
-  border-color: #c5d8fa;
-  transform: translateY(-2px);
-}
-.tg-wd-method-btn.active {
-  border-color: #2874f0;
-  background: linear-gradient(135deg,#f5f9ff,#e8f0fe);
-  box-shadow: 0 8px 24px rgba(40,116,240,0.15), 0 0 0 3px rgba(40,116,240,0.08);
-}
-.tg-wd-method-btn.active .tg-wd-method-circle {
-  background: linear-gradient(135deg,#2874f0,#1a5dc7);
-  box-shadow: 0 6px 18px rgba(40,116,240,0.45);
-  transform: scale(1.08);
-}
-.tg-wd-method-btn.active span {
-  color: #1a5dc7;
-}
-
-@media (max-width: 520px) {
-  .tg-container { padding: 10px; }
-  .tg-profile { padding: 16px; gap: 12px; }
-  .tg-avatar { width: 58px; height: 58px; font-size: 24px; }
-  .tg-profile-name { font-size: 16px; }
-  .tg-profile-edit { padding: 7px 10px; font-size: 11.5px; }
-  .tg-mini-pill { padding: 3px 8px; font-size: 9.5px; }
-  .tg-mini-pill svg { width: 9px; height: 9px; }
-  .tg-order-tile-icon { width: 42px; height: 42px; }
-  .tg-order-tile-icon svg { width: 20px; height: 20px; }
-  .tg-list-icon { width: 36px; height: 36px; }
-  .tg-list-icon svg { width: 18px; height: 18px; }
-  .tg-list-item { padding: 12px 14px; gap: 12px; }
-  .tg-list-title { font-size: 14px; }
-  .tg-modal-card { padding: 20px 18px 22px; }
-  .tg-wc-val { font-size: 17px; }
-  .tg-wc-cell { padding: 11px 4px; }
-  .tg-wc-actions { gap: 22px; }
-  .tg-wc-circle-icon { width: 50px; height: 50px; }
-  .tg-wc-circle-icon svg { width: 22px; height: 22px; }
-}
+.tg-wd-balance-box { background: var(--tg-page-tint); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; border: 1px solid #d1d5db; }
+.tg-wd-balance-label { font-size: 12px; font-weight: 800; color: #111827; }
+.tg-wd-balance-val { font-size: 19px; font-weight: 900; color: var(--tg-primary-dark); }
+.tg-wd-method-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.tg-wd-method-btn { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 8px; border: 2px solid #e5e7eb; border-radius: 14px; background: #fff; font-size: 12px; font-weight: 800; }
+.tg-wd-method-btn.active { border-color: var(--tg-primary); background: var(--tg-page-tint); }
+.tg-wd-method-circle { width: 42px; height: 42px; border-radius: 50%; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 20px; }
 </style>
-
-<script>
-(function() {
-  try {
-    var c = localStorage.getItem('toego_theme_colors') || sessionStorage.getItem('toego_theme_colors');
-    if (!c) return;
-    var t = JSON.parse(c);
-    if (t && t.primary) {
-      document.documentElement.style.setProperty('--tg-primary', t.primary);
-      document.documentElement.style.setProperty('--tg-primary-dark', t.dark || t.primary);
-      var m = document.getElementById('tg-theme-meta');
-      if (m) m.setAttribute('content', t.primary);
-    }
-  } catch(e) {}
-})();
-</script>
 </head>
 <body>
 
@@ -360,10 +451,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     <a href="shop-home.html" class="tg-hd-back" aria-label="Back">
       <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </a>
-    <div class="tg-hd-title">My Account</div>
+    <div class="tg-hd-title">Your account</div>
     <div class="tg-hd-actions">
       <a href="cart.html" class="tg-hd-btn" aria-label="Cart">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"></circle><circle cx="18" cy="21" r="1.5"></circle><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"></path></svg>
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
         <span class="tg-hd-badge" id="tg-cart-badge" style="display:none;">0</span>
       </a>
       <button class="tg-hd-btn" id="tg-3dot-btn" aria-label="More options">
@@ -408,31 +499,58 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 </div>
 
 <div class="tg-wrap">
-  <div class="tg-container">
+  <div class="tg-hero-band">
+    <div class="tg-hero-inner">
+      <div class="tg-profile" id="tg-profile">
+        <button class="tg-profile-edit" onclick="tgEditProfile()">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
 
-    <div class="tg-profile" id="tg-profile">
-      <div class="tg-avatar" id="tg-avatar">T</div>
-      <div class="tg-profile-body">
-        <div class="tg-profile-name" id="tg-p-name">Loading…</div>
-        <div class="tg-profile-email" id="tg-p-email">Please wait…</div>
-        <div class="tg-profile-phone" id="tg-p-phone" style="display:none;"></div>
-        <div id="tg-p-badge-wrap"></div>
-        <div class="tg-profile-mini-actions" id="tg-profile-mini-actions"></div>
+        <div class="tg-avatar-ring" onclick="tgEditProfile()">
+          <div class="tg-avatar" id="tg-avatar">T</div>
+          <div class="tg-avatar-edit-dot" aria-label="Edit photo">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </div>
+        </div>
+
+        <div class="tg-profile-body">
+          <div class="tg-profile-name" id="tg-p-name">Your account</div>
+          <div class="tg-profile-email" id="tg-p-email" style="display:none;"></div>
+          <div class="tg-profile-phone" id="tg-p-phone" style="display:none;"></div>
+          <div id="tg-p-badge-wrap"></div>
+          <div class="tg-profile-mini-actions" id="tg-profile-mini-actions"></div>
+        </div>
       </div>
-      <button class="tg-profile-edit" onclick="tgEditProfile()">
-        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        Edit
-      </button>
+    </div>
+  </div>
+
+  <div class="tg-container">
+    <div class="tg-seller-banner" id="tg-seller-banner" style="display:none;"></div>
+
+    <!-- Blinkit Birthday / Details Nudge -->
+    <div class="tg-bday-nudge" onclick="tgEditProfile()">
+      <div>
+        <div class="tg-bday-title">Add your birthday</div>
+        <div class="tg-bday-cta">Enter details ▸</div>
+      </div>
+      <div class="tg-bday-cake">🎂</div>
     </div>
 
-    <div class="tg-seller-banner" id="tg-seller-banner" style="display:none;">
-      <div class="tg-seller-icon" id="tg-seller-icon"></div>
-      <div class="tg-seller-body">
-        <div class="tg-seller-title" id="tg-seller-title"></div>
-        <div class="tg-seller-desc" id="tg-seller-desc"></div>
-        <div id="tg-seller-pill-wrap"></div>
+    <!-- Blinkit 3-Tile Top Grid -->
+    <div class="tg-quick-3">
+      <div class="tg-q3-card" onclick="location.href='my-orders.html'">
+        <div class="tg-q3-icon"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"/><path d="M4 8v12h16V8"/><path d="M10 12h4"/></svg></div>
+        <div class="tg-q3-label">Your orders</div>
       </div>
-      <div class="tg-seller-arrow" id="tg-seller-arrow"></div>
+      <div class="tg-q3-card" onclick="location.href='commission.html'">
+        <div class="tg-q3-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/><circle cx="16" cy="12" r="1"/></svg></div>
+        <div class="tg-q3-label">TOEGO Wallet</div>
+      </div>
+      <div class="tg-q3-card" onclick="tgOpenHelp()">
+        <div class="tg-q3-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="tg-q3-label">Need help?</div>
+      </div>
     </div>
 
     <div class="tg-stats">
@@ -447,6 +565,67 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="tg-stat" onclick="location.href='cart.html'">
         <div class="tg-stat-num" id="tg-stat-cart">0</div>
         <div class="tg-stat-label">Cart</div>
+      </div>
+    </div>
+    <div class="tg-sec">
+      <div class="tg-sec-title">Your information</div>
+      <div class="tg-list">
+        <div class="tg-list-item" onclick="location.href='addresses.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">Address book</div>
+            <div class="tg-list-desc">Manage delivery addresses</div>
+          </div>
+          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="tg-list-item" onclick="location.href='wishlist.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">Your wishlist</div>
+            <div class="tg-list-desc">Saved products</div>
+          </div>
+          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="tg-list-item" onclick="location.href='commission.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">My Commission</div>
+            <div class="tg-list-desc">Earnings & withdrawal history</div>
+          </div>
+          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="tg-list-item" onclick="location.href='payments.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">Payment methods</div>
+            <div class="tg-list-desc">Cards, UPI, wallets & more</div>
+          </div>
+          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
+
+        <div class="tg-list-item" onclick="location.href='coupons.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">My coupons</div>
+            <div class="tg-list-desc">View and apply available coupons</div>
+          </div>
+          <div class="tg-list-right">
+            <span class="tg-list-badge blue" id="tg-coupon-count">0</span>
+            <svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
+        </div>
+
+        <div class="tg-list-item" onclick="location.href='notifications.html'">
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div class="tg-list-body">
+            <div class="tg-list-title">Notifications</div>
+            <div class="tg-list-desc">Deals, offers & order updates</div>
+          </div>
+          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+        </div>
       </div>
     </div>
 
@@ -495,7 +674,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     </div>
 
     <div class="tg-sec">
-      <div class="tg-sec-title">My Orders</div>
+      <div class="tg-sec-title">Order status & history</div>
       <div class="tg-orders">
         <div class="tg-order-tile" onclick="location.href='my-orders.html?tab=all'">
           <div class="tg-order-tile-icon"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"/><path d="M4 8v12h16V8"/><path d="M10 12h4"/></svg></div>
@@ -533,61 +712,13 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     </div>
 
     <div class="tg-sec">
-      <div class="tg-sec-title">Account Settings</div>
+      <div class="tg-sec-title">Preferences & rewards</div>
       <div class="tg-list">
-        <div class="tg-list-item" onclick="location.href='commission.html'">
-          <div class="tg-list-icon green"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-          <div class="tg-list-body">
-            <div class="tg-list-title">My Commission</div>
-            <div class="tg-list-desc">Earnings & withdrawal history</div>
-          </div>
-          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
-        </div>
-
-        <div class="tg-list-item" onclick="location.href='addresses.html'">
-          <div class="tg-list-icon blue"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
-          <div class="tg-list-body">
-            <div class="tg-list-title">Saved Addresses</div>
-            <div class="tg-list-desc">Manage delivery addresses</div>
-          </div>
-          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
-        </div>
-
-        <div class="tg-list-item" onclick="location.href='payments.html'">
-          <div class="tg-list-icon green"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-          <div class="tg-list-body">
-            <div class="tg-list-title">Payment Methods</div>
-            <div class="tg-list-desc">Cards, UPI, wallets & more</div>
-          </div>
-          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
-        </div>
-
-        <div class="tg-list-item" onclick="location.href='coupons.html'">
-          <div class="tg-list-icon orange"><svg viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div>
-          <div class="tg-list-body">
-            <div class="tg-list-title">My Coupons</div>
-            <div class="tg-list-desc">View and apply available coupons</div>
-          </div>
-          <div class="tg-list-right">
-            <span class="tg-list-badge blue" id="tg-coupon-count">0</span>
-            <svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
-        </div>
-
-        <div class="tg-list-item" onclick="location.href='notifications.html'">
-          <div class="tg-list-icon pink"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-          <div class="tg-list-body">
-            <div class="tg-list-title">Notifications</div>
-            <div class="tg-list-desc">Deals, offers & order updates</div>
-          </div>
-          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
-        </div>
-
         <div class="tg-list-item" onclick="tgToggleDarkMode(this)">
-          <div class="tg-list-icon purple"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></div>
           <div class="tg-list-body">
-            <div class="tg-list-title">Dark Mode</div>
-            <div class="tg-list-desc">Easier on the eyes at night</div>
+            <div class="tg-list-title">Appearance</div>
+            <div class="tg-list-desc" id="tg-appear-desc">LIGHT</div>
           </div>
           <div class="tg-list-right">
             <div class="tg-switch" id="tg-dark-switch"></div>
@@ -595,20 +726,19 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
 
         <div class="tg-list-item" onclick="tgSelectLanguage()">
-          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="18" y2="18"/></svg></div>
           <div class="tg-list-body">
-            <div class="tg-list-title">Language</div>
+            <div class="tg-list-title">Content preferences</div>
             <div class="tg-list-desc" id="tg-lang-desc">English</div>
           </div>
-          <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
+          <div class="tg-list-right">
+            <span class="tg-list-badge" style="background:#16a34a;color:#fff;">NEW</span>
+            <svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <div class="tg-sec">
-      <div class="tg-list" style="padding-top:6px;">
         <div class="tg-list-item" onclick="tgReferEarn()">
-          <div class="tg-list-icon pink"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Refer & Earn</div>
             <div class="tg-list-desc">Get ₹100 for every friend you refer</div>
@@ -622,10 +752,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     </div>
 
     <div class="tg-sec">
-      <div class="tg-sec-title">Help & Support</div>
+      <div class="tg-sec-title">Help & about</div>
       <div class="tg-list">
         <div class="tg-list-item" onclick="tgOpenHelp()">
-          <div class="tg-list-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Help Center</div>
             <div class="tg-list-desc">FAQs, guides and support</div>
@@ -634,7 +764,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
 
         <div class="tg-list-item" onclick="location.href='contact.html'">
-          <div class="tg-list-icon green"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Contact Us</div>
             <div class="tg-list-desc">Chat, email or call support</div>
@@ -643,7 +773,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
 
         <div class="tg-list-item" onclick="location.href='shipping.html'">
-          <div class="tg-list-icon orange"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Shipping Info</div>
             <div class="tg-list-desc">Delivery times & charges</div>
@@ -652,19 +782,14 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
 
         <div class="tg-list-item" onclick="location.href='returns.html'">
-          <div class="tg-list-icon pink"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Returns & Refunds</div>
             <div class="tg-list-desc">Easy returns within 7 days</div>
           </div>
           <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
         </div>
-      </div>
-    </div>
 
-    <div class="tg-sec">
-      <div class="tg-sec-title">About</div>
-      <div class="tg-list">
         <div class="tg-list-item" onclick="location.href='about.html'">
           <div class="tg-list-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div>
           <div class="tg-list-body">
@@ -675,7 +800,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
 
         <div class="tg-list-item" onclick="location.href='terms.html'">
-          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Terms of Use</div>
             <div class="tg-list-desc">Rules & conditions</div>
@@ -698,7 +823,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="tg-sec-title">Admin Panel</div>
       <div class="tg-list">
         <div class="tg-list-item" onclick="location.href='admin.html'">
-          <div class="tg-list-icon pink"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Admin Dashboard</div>
             <div class="tg-list-desc">Full site control panel</div>
@@ -706,7 +831,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
           <div class="tg-list-right"><svg class="tg-list-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></div>
         </div>
         <div class="tg-list-item" onclick="location.href='admin-commissions.html'">
-          <div class="tg-list-icon green"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div class="tg-list-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
           <div class="tg-list-body">
             <div class="tg-list-title">Commission Control</div>
             <div class="tg-list-desc">Referrals & withdrawals</div>
@@ -767,27 +892,23 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   </div>
 </div>
 
-<!-- 💸 WITHDRAW MODAL -->
 <div class="tg-modal" id="tg-acc-withdraw-modal">
   <div class="tg-modal-card">
     <div class="tg-modal-head">
       <div class="tg-modal-title">💸 Withdraw Commission</div>
       <button class="tg-modal-close" onclick="tgAccCloseWithdraw()">✕</button>
     </div>
-
     <div class="tg-wd-balance-box">
       <div>
         <div class="tg-wd-balance-label">Available Balance</div>
-        <div style="font-size:10.5px;color:#666;margin-top:3px;">Min withdraw: <span id="tg-acc-wd-min">₹100</span></div>
+        <div style="font-size:10.5px;color:#6b7280;margin-top:2px;">Min withdraw: <span id="tg-acc-wd-min">₹100</span></div>
       </div>
       <div class="tg-wd-balance-val" id="tg-acc-wd-available">₹0</div>
     </div>
-
     <div class="tg-modal-field">
       <label>Amount *</label>
       <input type="number" id="tg-acc-wd-amount" placeholder="Enter amount" inputmode="numeric">
     </div>
-
     <div class="tg-modal-field">
       <label>Payment Method *</label>
       <div class="tg-wd-method-row">
@@ -801,14 +922,12 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </button>
       </div>
     </div>
-
     <div id="tg-acc-upi-fields">
       <div class="tg-modal-field">
         <label>UPI ID *</label>
-        <input type="text" id="tg-acc-wd-upi" placeholder="yourname@upi" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input type="text" id="tg-acc-wd-upi" placeholder="yourname@upi" autocomplete="off">
       </div>
     </div>
-
     <div id="tg-acc-bank-fields" style="display:none;">
       <div class="tg-modal-field">
         <label>Account Holder Name *</label>
@@ -820,20 +939,18 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       </div>
       <div class="tg-modal-field">
         <label>IFSC Code *</label>
-        <input type="text" id="tg-acc-wd-ifsc" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase;" autocomplete="off" spellcheck="false">
+        <input type="text" id="tg-acc-wd-ifsc" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase;">
       </div>
     </div>
-
-    <button class="tg-modal-save" id="tg-acc-wd-submit" onclick="tgAccSubmitWithdraw()" style="background:linear-gradient(135deg,#388e3c,#2e7d32);">
-      Request Withdraw
-    </button>
+    <button class="tg-modal-save" id="tg-acc-wd-submit" onclick="tgAccSubmitWithdraw()">Request Withdraw</button>
   </div>
 </div>
 
+<!-- Bottom Navigation: Wishlist Removed & Cart Centered -->
 <nav class="tg-bnav">
   <a href="shop-home.html" class="tg-bnav-item"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
   <a href="categories.html" class="tg-bnav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Categories</span></a>
-  <a href="cart.html" class="tg-bnav-item"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg><span>Cart</span><span class="tg-bnav-badge" id="tg-cart-badge-m" style="display:none;">0</span></a>
+  <a href="cart.html" class="tg-bnav-item"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>Cart</span><span class="tg-bnav-badge" id="tg-cart-badge-m" style="display:none;">0</span></a>
   <a href="my-orders.html" class="tg-bnav-item"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"/><path d="M4 8v12h16V8"/><path d="M10 12h4"/></svg><span>Orders</span></a>
   <a href="account.html" class="tg-bnav-item active"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg><span>Account</span></a>
 </nav>
@@ -892,14 +1009,16 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     d = d || {};
     userLike = userLike || {};
 
-    const name = d.name || userLike.displayName || (userLike.email ? userLike.email.split('@')[0] : 'User');
+    const name = d.name || userLike.displayName || (userLike.email ? userLike.email.split('@')[0] : 'Your account');
     const email = userLike.email || d.email || '';
     const phone = d.phone || userLike.phoneNumber || '';
     const photo = d.photoURL || userLike.photoURL || '';
     const role = (d.role || 'customer').toLowerCase();
 
     $name.textContent = name;
-    $email.textContent = email || phone || 'TOEGO User';
+    if (email) { $email.textContent = email; $email.style.display = 'block'; }
+    else { $email.style.display = 'none'; }
+
     if (phone) { $phone.textContent = phone; $phone.style.display = 'block'; }
     else { $phone.style.display = 'none'; }
 
@@ -944,10 +1063,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
   }
 
-  function renderSellerPills(status, data) {
+  function renderSellerPills(status) {
     if (!$miniActions) return;
-    data = data || {};
-
     if (status === 'admin') {
       $miniActions.innerHTML = '<a href="admin.html" class="tg-mini-pill admin"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"/></svg>Admin</a>';
       $miniActions.classList.add('show');
@@ -1057,11 +1174,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     const db = firebase.firestore();
     const FV = firebase.firestore.FieldValue;
 
-    // ⚡ Force LOCAL persistence so session survives redirects
     try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch(e) {}
 
     let LAST_INIT_UID = null;
-    let USER_DOC = null;
     let _authFirstResolve = false;
     let _redirected = false;
 
@@ -1076,29 +1191,63 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
       } catch(e) { return hex; }
     }
+
+    function applyTemplateSync(rawVal) {
+      var m = String(rawVal || '1').match(/(\d+)/);
+      var tid = m ? parseInt(m[1], 10) : 1;
+      if (tid < 1 || tid > 30) tid = 1;
+      try {
+        localStorage.setItem('toego_anim_template_30', String(tid));
+        localStorage.setItem('toego_active_tpl', String(tid));
+      } catch(e) {}
+      var th = (window.__TOEGO_TPL_THEMES__ && window.__TOEGO_TPL_THEMES__[tid]) || null;
+      if (!th) return;
+      var r = document.documentElement;
+      r.style.setProperty('--tg-primary', th.mid);
+      r.style.setProperty('--tg-primary-dark', th.top);
+      r.style.setProperty('--tg-hero-top', th.top);
+      r.style.setProperty('--tg-hero-mid', th.mid);
+      r.style.setProperty('--tg-page-tint', th.tint);
+      r.style.setProperty('--tg-fest-accent', th.accent);
+      r.style.setProperty('--tg-fest-badge-bg', th.badge);
+      r.style.setProperty('--tg-fest-badge-fg', th.fg);
+      if (themeMeta) themeMeta.setAttribute('content', th.top);
+    }
+
     function applyTheme(primary, dark) {
-      primary = primary || '#2874f0';
+      primary = primary || '#047857';
       dark = dark || adjustColor(primary, -30);
       document.documentElement.style.setProperty('--tg-primary', primary);
       document.documentElement.style.setProperty('--tg-primary-dark', dark);
-      if (themeMeta) themeMeta.setAttribute('content', primary);
-      const hd = document.getElementById('tg-hd');
-      if (hd) hd.style.background = primary;
-      document.querySelectorAll('.tg-bnav-item.active').forEach(el => el.style.color = primary);
+      if (themeMeta) themeMeta.setAttribute('content', dark);
       T.safeSet('toego_theme_colors', JSON.stringify({ primary, dark }));
     }
-    (function() {
-      try { const c = T.safeGet('toego_theme_colors'); if (c) { const d = JSON.parse(c); applyTheme(d.primary, d.dark); } } catch(e) {}
-    })();
-    (async function() {
-      try {
-        const snap = await db.collection('siteSettings').doc('theme').get();
-        if (!snap.exists) return;
-        const d = snap.data();
-        const primary = d.themeColor || (d.tokens && d.tokens['--tg-primary']) || '#2874f0';
-        applyTheme(primary, adjustColor(primary, -30));
-      } catch(e) {}
-    })();
+
+    try {
+      db.collection('siteSettings').doc('theme').onSnapshot(snap => {
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+        if (tpl != null) {
+          applyTemplateSync(tpl);
+        } else if (d.themeColor) {
+          applyTheme(d.themeColor, adjustColor(d.themeColor, -30));
+        }
+      }, () => {});
+
+      db.collection('siteSettings').doc('shopHome').onSnapshot(snap => {
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+        if (tpl != null) applyTemplateSync(tpl);
+      }, () => {});
+    } catch(e) {}
+
+    window.addEventListener('scroll', function() {
+      var hd = document.getElementById('tg-hd');
+      if (!hd) return;
+      hd.classList.toggle('scrolled', (window.pageYOffset || document.documentElement.scrollTop || 0) > 24);
+    }, { passive: true });
 
     function toast(msg, type) {
       type = type || 'info';
@@ -1110,7 +1259,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       w.appendChild(el);
       setTimeout(() => el.remove(), 2400);
     }
-    window.__accToast = toast;
 
     const menuBtn = document.getElementById('tg-3dot-btn');
     const menu = document.getElementById('tg-3dot-menu');
@@ -1245,12 +1393,14 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       });
     };
 
-    window.tgToggleDarkMode = function(el) {
+    window.tgToggleDarkMode = function() {
       const sw = document.getElementById('tg-dark-switch');
       sw.classList.toggle('on');
       const on = sw.classList.contains('on');
+      var desc = document.getElementById('tg-appear-desc');
+      if (desc) desc.textContent = on ? 'DARK' : 'LIGHT';
       try { localStorage.setItem('toego_dark_mode', on ? '1' : '0'); } catch(e) {}
-      toast(on ? 'Dark mode enabled' : 'Dark mode disabled');
+      toast(on ? 'Dark mode enabled' : 'Light mode enabled');
     };
 
     window.tgSelectLanguage = function() {
@@ -1278,7 +1428,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     };
 
-    /* ═══════════ 💰 COMMISSION WALLET ═══════════ */
     let _accWalletData = null;
     let _accWalletUnsub = null;
     let _accWalletConfig = { defaultPercent: 5, minWithdraw: 100 };
@@ -1323,7 +1472,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       if (t) t.textContent = '₹' + Number(d.totalEarned || 0).toLocaleString('en-IN');
     }
 
-    // ✅ Withdraw opens even if wallet not loaded yet — fetches fresh data
     window.tgAccOpenWithdraw = async function() {
       const u = auth.currentUser;
       if (!u) { toast('Please log in first', 'error'); return; }
@@ -1338,18 +1486,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         }
       }
 
-      if (!_accWalletConfig || !_accWalletConfig.minWithdraw) {
-        try {
-          const cfgSnap = await db.collection('siteSettings').doc('commission').get();
-          if (cfgSnap.exists) _accWalletConfig = { defaultPercent: 5, minWithdraw: 100, ...cfgSnap.data() };
-        } catch(e) {}
-        const wdMin = document.getElementById('tg-acc-wd-min');
-        if (wdMin) wdMin.textContent = '₹' + (_accWalletConfig.minWithdraw || 100);
-      }
-
       const avail = Number(_accWalletData?.available || 0);
       const min = Number(_accWalletConfig?.minWithdraw || 100);
-
       if (avail < min) {
         toast('Minimum ₹' + min + ' required. Your balance: ₹' + avail.toLocaleString('en-IN'), 'error');
         return;
@@ -1357,17 +1495,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
       document.getElementById('tg-acc-wd-available').textContent = '₹' + avail.toLocaleString('en-IN');
       document.getElementById('tg-acc-wd-amount').value = avail;
-      document.getElementById('tg-acc-wd-upi').value = '';
-      document.getElementById('tg-acc-wd-holder').value = '';
-      document.getElementById('tg-acc-wd-accno').value = '';
-      document.getElementById('tg-acc-wd-ifsc').value = '';
-      _accSelectedMethod = 'upi';
-      document.querySelectorAll('.tg-wd-method-btn').forEach(b => {
-        const isUpi = b.dataset.method === 'upi';
-        b.classList.toggle('active', isUpi);
-      });
-      document.getElementById('tg-acc-upi-fields').style.display = 'block';
-      document.getElementById('tg-acc-bank-fields').style.display = 'none';
       document.getElementById('tg-acc-withdraw-modal').classList.add('show');
       document.body.style.overflow = 'hidden';
     };
@@ -1379,9 +1506,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     window.tgAccPickPayMethod = function(method, el) {
       _accSelectedMethod = method;
-      document.querySelectorAll('.tg-wd-method-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.method === method);
-      });
+      document.querySelectorAll('.tg-wd-method-btn').forEach(b => b.classList.toggle('active', b.dataset.method === method));
       document.getElementById('tg-acc-upi-fields').style.display = method === 'upi' ? 'block' : 'none';
       document.getElementById('tg-acc-bank-fields').style.display = method === 'bank' ? 'block' : 'none';
     };
@@ -1452,14 +1577,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     };
 
-    function ensureWalletLoaded(uid) {
-      if (!uid) return;
-      try { tgAccLoadWallet(uid); } catch(e) { console.warn('[wallet]', e); }
-    }
-    window.__accEnsureWallet = ensureWalletLoaded;
-
-    /* ═══════════ DATA LOADERS ═══════════ */
-
     async function loadStatsParallel(user) {
       const uid = user.uid;
       const ordersP = (async () => {
@@ -1511,67 +1628,40 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       const role = (userData.role || 'customer').toLowerCase();
       const isSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
       const isAdmin = role === 'admin' || role === 'superadmin';
-
-      if (isSuperAdmin || isAdmin) {
-        return { status: 'admin', data: null };
-      }
-      if (role === 'seller') {
-        return { status: 'approved', data: null };
-      }
-      if (!sellerSnap || !sellerSnap.exists) {
-        return { status: 'none', data: null };
-      }
+      if (isSuperAdmin || isAdmin) return { status: 'admin', data: null };
+      if (role === 'seller') return { status: 'approved', data: null };
+      if (!sellerSnap || !sellerSnap.exists) return { status: 'none', data: null };
       const sd = sellerSnap.data();
       const st = (sd.status || '').toLowerCase();
-      if (st === 'approved' || sd.approved === true) {
-        return { status: 'approved', data: sd };
-      } else if (st === 'rejected') {
-        return { status: 'rejected', data: sd };
-      } else {
-        return { status: 'pending', data: sd };
-      }
+      if (st === 'approved' || sd.approved === true) return { status: 'approved', data: sd };
+      if (st === 'rejected') return { status: 'rejected', data: sd };
+      return { status: 'pending', data: sd };
     }
 
     async function initFast(user) {
       if (!user) return;
       if (LAST_INIT_UID === user.uid) return;
       LAST_INIT_UID = user.uid;
-
       T.safeSet(LAST_UID_KEY, user.uid);
 
       const cachedProfile = T.cacheGet(PROFILE_CACHE_PREFIX + user.uid);
       const cachedStats = T.cacheGet(STATS_CACHE_PREFIX + user.uid);
       const cachedSeller = T.cacheGet(SELLER_CACHE_PREFIX + user.uid);
 
-      const photo = (cachedProfile && (cachedProfile.photoURL || cachedProfile._photoURL)) || user.photoURL;
-      if (photo) { const pre = new Image(); pre.src = photo; }
-
       T.renderProfileUI(user, cachedProfile || {});
       if (cachedStats) T.renderStatsUI(cachedStats);
-      if (cachedSeller && cachedSeller.status) {
-        T.renderSellerPills(cachedSeller.status, cachedSeller.data);
-        if (cachedSeller.status === 'admin') {
-          const adminSec = document.getElementById('tg-admin-sec');
-          if (adminSec) adminSec.style.display = 'block';
-        }
-      }
+      if (cachedSeller && cachedSeller.status) T.renderSellerPills(cachedSeller.status, cachedSeller.data);
 
-      ensureWalletLoaded(user.uid);
+      tgAccLoadWallet(user.uid);
 
-      const profileP = db.collection('users').doc(user.uid).get().catch(() => null);
-      const sellerP = db.collection('sellers').doc(user.uid).get().catch(() => null);
-      const statsP = loadStatsParallel(user).catch(() => null);
+      const [profileSnap, sellerSnap] = await Promise.all([
+        db.collection('users').doc(user.uid).get().catch(() => null),
+        db.collection('sellers').doc(user.uid).get().catch(() => null)
+      ]);
+      loadStatsParallel(user).catch(() => {});
 
-      const [profileSnap, sellerSnap] = await Promise.all([profileP, sellerP]);
-
-      let userData = {};
-      if (profileSnap && profileSnap.exists) {
-        userData = profileSnap.data();
-        USER_DOC = userData;
-      }
-
+      const userData = (profileSnap && profileSnap.exists) ? profileSnap.data() : {};
       T.renderProfileUI(user, userData);
-
       T.cacheSet(PROFILE_CACHE_PREFIX + user.uid, {
         ...userData,
         _displayName: user.displayName || '',
@@ -1582,28 +1672,16 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       const sellerStatus = resolveSellerStatusFromSnap(user, userData, sellerSnap);
       T.renderSellerPills(sellerStatus.status, sellerStatus.data);
       T.cacheSet(SELLER_CACHE_PREFIX + user.uid, { status: sellerStatus.status, data: sellerStatus.data });
-
-      const role = (userData.role || 'customer').toLowerCase();
-      const isSuperAdmin = user.email === SUPER_ADMIN_EMAIL;
-      if (isSuperAdmin || role === 'admin' || role === 'superadmin') {
-        document.getElementById('tg-admin-sec').style.display = 'block';
-      }
-
-      if (sellerStatus.status === 'approved' && role !== 'seller') {
-        db.collection('users').doc(user.uid).set({
-          role: 'seller', updatedAt: FV.serverTimestamp()
-        }, { merge: true }).catch(() => {});
-        userData.role = 'seller';
-        T.renderProfileUI(user, userData);
-      }
-
-      statsP.catch(() => {});
     }
 
     (function() {
       try {
         const dm = localStorage.getItem('toego_dark_mode') === '1';
-        if (dm) document.getElementById('tg-dark-switch').classList.add('on');
+        if (dm) {
+          document.getElementById('tg-dark-switch').classList.add('on');
+          var desc = document.getElementById('tg-appear-desc');
+          if (desc) desc.textContent = 'DARK';
+        }
       } catch(e) {}
       try {
         const lang = localStorage.getItem('toego_lang');
@@ -1611,25 +1689,11 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       } catch(e) {}
     })();
 
-    /* ═══════════ ⚡ INSTANT AUTH FLOW — NO LOADING, NO SPLASH ═══════════ */
-    /*
-     * Fast path:
-     *   1. No boot overlay, no splash. Page shows instantly.
-     *   2. Sync check: if auth.currentUser exists → init immediately
-     *   3. Listener fires:
-     *      - user → init + refresh wallet
-     *      - null on first fire → give Firebase just 300ms to restore from LOCAL storage
-     *        → then redirect to login (only if STILL null)
-     */
-
     auth.onAuthStateChanged((user) => {
       if (user) {
         _authFirstResolve = true;
-        if (user.uid !== LAST_INIT_UID) {
-          initFast(user);
-        } else {
-          ensureWalletLoaded(user.uid);
-        }
+        if (user.uid !== LAST_INIT_UID) initFast(user);
+        else tgAccLoadWallet(user.uid);
       } else {
         if (!_authFirstResolve) {
           _authFirstResolve = true;
@@ -1640,19 +1704,16 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
               window.location.replace('log-in.html?redirect=' + encodeURIComponent('account.html'));
             }
           }, 300);
-        } else {
-          if (!_redirected) {
-            _redirected = true;
-            window.location.replace('log-in.html?redirect=' + encodeURIComponent('account.html'));
-          }
+        } else if (!_redirected) {
+          _redirected = true;
+          window.location.replace('log-in.html?redirect=' + encodeURIComponent('account.html'));
         }
       }
     });
 
-    // ⚡ SYNC CHECK — if user is already in auth.currentUser, init instantly (no delay)
     if (auth.currentUser) {
       initFast(auth.currentUser);
-      ensureWalletLoaded(auth.currentUser.uid);
+      tgAccLoadWallet(auth.currentUser.uid);
     }
   }
 
