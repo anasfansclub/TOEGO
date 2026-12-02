@@ -154,26 +154,26 @@
     .tg-glass-sheen.is-loading::after {
       content: '';
       position: absolute;
-      top: -35%;
-      bottom: -35%;
+      top: -40%;
+      bottom: -40%;
       right: -85%;
-      width: 58%;
+      width: 62%;
       background: linear-gradient(
         112deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.14) 32%,
-        rgba(255, 255, 255, 0.72) 50%,
-        rgba(255, 255, 255, 0.14) 68%,
+        rgba(255, 255, 255, 0.16) 30%,
+        rgba(255, 255, 255, 0.78) 50%,
+        rgba(255, 255, 255, 0.16) 70%,
         rgba(255, 255, 255, 0) 100%
       );
       backdrop-filter: blur(2px);
       transform: skewX(-24deg);
-      animation: tgGlassTirchiRightToLeft 1.25s cubic-bezier(.4, 0, .2, 1) infinite;
+      animation: tgGlassTirchiRightToLeft 1.2s cubic-bezier(.4, 0, .2, 1) infinite;
       pointer-events: none;
       z-index: 4;
     }
     @keyframes tgGlassTirchiRightToLeft {
-      0% { right: -75%; opacity: 0.2; }
+      0% { right: -75%; opacity: 0.25; }
       18% { opacity: 1; }
       85% { opacity: 1; }
       100% { right: 125%; opacity: 0.15; }
@@ -360,7 +360,7 @@
       transition: transform .18s ease;
     }
     .tg-float-reel-card:hover { transform: scale(1.04) translateY(-2px); }
-    .tg-float-reel-card video, .tg-float-reel-card iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: none; }
+    .tg-float-reel-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .tg-float-reel-close {
       position: absolute; top: 5px; right: 5px; z-index: 20;
       width: 22px; height: 22px; border-radius: 50%;
@@ -380,6 +380,7 @@
       color: #fff; font-size: 9.5px; font-weight: 800; pointer-events: none;
     }
 
+    /* Fast Instagram-style Reels Player */
     .tg-reels-modal {
       position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 100000; background: #000;
       display: none; flex-direction: column; overflow: hidden;
@@ -388,13 +389,13 @@
     .tg-reels-top {
       position: fixed; top: 0; left: 0; right: 0; z-index: 100020;
       padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.82) 0%, transparent 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.78) 0%, transparent 100%);
       color: #fff;
     }
     .tg-reels-top-title { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
     .tg-reels-top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
     .tg-reels-pill-btn {
-      background: rgba(255,255,255,0.22); backdrop-filter: blur(8px);
+      background: rgba(255,255,255,0.22);
       color: #fff; padding: 6px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
     }
     .tg-reels-close {
@@ -403,22 +404,45 @@
     }
     .tg-reels-feed {
       flex: 1; height: 100dvh; width: 100%; overflow-y: scroll;
-      scroll-snap-type: y mandatory; scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
       -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
     .tg-reels-feed::-webkit-scrollbar { display: none; }
     .tg-reel-slide {
       position: relative; width: 100%; height: 100dvh; scroll-snap-align: start;
-      scroll-snap-stop: always; overflow: hidden; background: #050505;
+      scroll-snap-stop: always; overflow: hidden; background: #000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tg-reel-media-layer {
+      position: relative; width: 100%; height: 100%;
       display: flex; align-items: center; justify-content: center;
     }
     .tg-reel-slide video, .tg-reel-slide iframe {
       width: 100%; height: 100%; max-width: 100vw; max-height: 100dvh;
       object-fit: cover; border: none; display: block;
     }
+    .tg-reel-mute-pill {
+      position: fixed; top: 54px; right: 12px; z-index: 100025;
+      background: rgba(0, 0, 0, 0.65); color: #fff; font-size: 11px; font-weight: 800;
+      padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25);
+    }
+    .tg-reel-pause-badge {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,0.62);
+      color: #fff; font-size: 22px; display: none; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 9;
+    }
+    .tg-reel-slide.is-paused .tg-reel-pause-badge { display: flex; }
+    .tg-reel-progress-wrap {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: rgba(255,255,255,0.25); z-index: 12; pointer-events: none;
+    }
+    .tg-reel-progress-bar {
+      height: 100%; width: 0%; background: var(--tg-fest-accent); transition: width .12s linear;
+    }
     .tg-reel-overlay {
       position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 32%, rgba(0,0,0,0.9) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, transparent 32%, rgba(0,0,0,0.88) 100%);
     }
     .tg-reel-right {
       position: absolute; right: 10px; bottom: 118px; z-index: 10;
@@ -431,12 +455,12 @@
     }
     .tg-reel-act-circle {
       width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(15,23,42,0.65); backdrop-filter: blur(8px);
+      background: rgba(15,23,42,0.65);
       display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
     .tg-reel-act-btn.liked .tg-reel-act-circle { background: #e11d48; }
     .tg-reel-bottom {
-      position: absolute; left: 12px; right: 64px; bottom: 18px; z-index: 10; color: #fff;
+      position: absolute; left: 12px; right: 64px; bottom: 20px; z-index: 10; color: #fff;
     }
     .tg-reel-creator { font-size: 12.5px; font-weight: 900; margin-bottom: 3px; }
     .tg-reel-caption { font-size: 12px; line-height: 1.35; opacity: 0.94; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -877,12 +901,12 @@
       <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg><span>Account</span></a>
     </nav>
 
-    <!-- Fullscreen Instagram Reels Modal -->
+    <!-- Fullscreen Instagram-Style Reels Player Modal -->
     <div class="tg-reels-modal" id="tg-reels-modal">
       <div class="tg-reels-top">
         <div class="tg-reels-top-title">
           <span>🎬 TOEGO Reels</span>
-          <span id="tg-reels-mode-tag" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">Fast Feed</span>
+          <span id="tg-reels-mode-tag" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">IG Player</span>
         </div>
         <div class="tg-reels-top-actions">
           <button type="button" class="tg-reels-pill-btn" id="tg-open-upload-btn" onclick="tgOpenUploadSheet()">+ Add Reel</button>
@@ -890,6 +914,7 @@
           <button type="button" class="tg-reels-close" onclick="tgCloseReels()" aria-label="Close Reels">✕</button>
         </div>
       </div>
+      <button type="button" class="tg-reel-mute-pill" id="tg-reel-mute-btn" onclick="tgToggleGlobalReelMute()">🔊 Sound On</button>
       <div class="tg-reels-feed" id="tg-reels-feed"></div>
     </div>
 
@@ -917,7 +942,7 @@
         </div>
 
         <div id="tg-rupload-notice" style="background:#fff7ed;border:1px solid #fb923c;color:#9a3412;padding:8px 11px;border-radius:10px;font-size:11px;font-weight:700;margin-bottom:9px;">
-          ✨ Admin upload karega to <b>direct live show</b> hoga. User upload/link bhejega to <b>Admin Panel</b> mein request jayegi aur <b>Approve</b> karne par live show hoga.
+          ✨ Admin upload karega to <b>direct live show</b> hoga. User upload ya YouTube/Instagram link bhejega to <b>Admin Panel</b> mein request jayegi aur <b>Approve</b> karne par player mein show hoga.
         </div>
 
         <div id="tg-video-file-lock-box" style="border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;margin-bottom:9px;background:#f8fafc;">
@@ -931,7 +956,7 @@
 
         <form id="tg-reel-upload-form" onsubmit="tgSubmitReel(event)">
           <div class="tg-rfield">
-            <label>Instagram or YouTube Video Link (Reel / Shorts / Watch)</label>
+            <label>Instagram or YouTube Video Link (Plays Inside Reels Player)</label>
             <input type="url" id="tg-reel-link" placeholder="https://www.instagram.com/reel/... or https://youtu.be/...">
           </div>
           <div id="tg-convert-status" style="font-size:11.5px;font-weight:800;color:var(--tg-hero-top);margin-bottom:6px;"></div>
@@ -2269,7 +2294,7 @@
 
   function miniCard(p) {
     var price = getProductPrice(p), old = getProductMrp(p), disc = getDiscountPct(p), img = getProductImage(p);
-    return '<div class="tg-mini' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img tg-glass-sheen is-loading"><img src="' + esc(cardImgUrl(img)) + '" loading="eager" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
+    return '<div class="tg-mini tg-glass-sheen is-loading' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img tg-glass-sheen is-loading"><img src="' + esc(cardImgUrl(img)) + '" loading="eager" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\');this.closest(\'.tg-mini\')?.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.closest(\'.tg-mini\')?.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
   }
 
   function buildCard(p, cls) {
@@ -2278,10 +2303,10 @@
     var title = p.name || p.title || 'Product';
     var pnameEsc = esc(title.replace(/'/g, ''));
     var commPct = getCommissionPct(p.id);
-    return '<div class="' + cls + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'">' +
+    return '<div class="' + cls + ' tg-glass-sheen is-loading' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'">' +
       '<div class="' + cls + '-img tg-glass-sheen is-loading">' +
         (p.saleTag ? '<div class="tg-mcard-badges"><span class="tg-mcard-badge">' + esc(p.saleTag) + '</span></div>' : '') +
-        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'">' +
+        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\');this.closest(\'.' + cls + '\')?.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.closest(\'.' + cls + '\')?.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'">' +
         '<button type="button" class="' + cls + '-wish" data-pid="' + esc(p.id) + '" onclick="tgMToggleWish(event,\'' + p.id + '\',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>' +
       '</div><div class="' + cls + '-body">' +
         '<div class="' + cls + '-rating" data-rating-pid="' + esc(p.id) + '">' + (r.hasRating ? (r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')') : ('New ' + starSvg())) + '</div>' +
@@ -2440,12 +2465,12 @@
   };
   window.tgMHideTopNotif = function() { document.getElementById('tg-mtopnotif')?.classList.remove('show'); };
 
-  /* ================= REELS + FLOAT VIDEO CARD + YT/IG LINKS + ₹1 WALLET COMMISSION ================= */
-  var REELS_CACHE_KEY = 'toego_reels_cache_v2';
+  /* ================= FAST INSTAGRAM-STYLE REELS PLAYER + YT/IG IN-PLAYER + ADMIN/USER FLOW ================= */
+  var REELS_CACHE_KEY = 'toego_reels_cache_v3';
   var DELETED_REELS_KEY = 'toego_deleted_reel_ids_v1';
   var REEL_LIKES_KEY = 'toego_reel_likes_v1';
   var REEL_COMMENTS_KEY = 'toego_reel_comments_v1';
-  var REEL_REQ_KEY = 'toego_reel_requests_v2';
+  var REEL_REQ_KEY = 'toego_reel_requests_v3';
   var UPLOAD_ACCESS_REQ_KEY = 'toego_reel_upload_access_reqs_v1';
   var FLOAT_REEL_CLOSED_KEY = 'toego_float_reel_closed_v1';
 
@@ -2455,7 +2480,7 @@
       creator: 'TOEGO Official',
       creatorUid: '',
       caption: 'Feather-light daily comfort slippers & anti-slip sole demo',
-      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/dog.mp4',
+      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_480/dog.mp4',
       sourceType: 'video',
       productId: TARGET_REEL_PRODUCT_ID,
       productName: 'TOEGO Signature Comfort Footwear & Leather Essentials',
@@ -2470,7 +2495,7 @@
       creator: 'TOEGO Leather Studio',
       creatorUid: '',
       caption: 'RFID protected genuine Oil Flup leather wallet showcase',
-      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/elephants.mp4',
+      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_480/elephants.mp4',
       sourceType: 'video',
       productId: TARGET_REEL_PRODUCT_ID,
       productName: 'TOEGO Signature Comfort Footwear & Leather Essentials',
@@ -2490,6 +2515,8 @@
   var _reelCommentsMap = new Map();
   var _activeCommentReelId = null;
   var _reelObserver = null;
+  var _reelProgressTimer = null;
+  var _reelMuted = false;
   var _pushedReelState = false;
   var _activeAdminTab = 'reels';
 
@@ -2526,28 +2553,37 @@
     } catch(e) {}
   })();
 
+  /* Parse YouTube / Instagram / Direct Video Link -> Plays Inside Player */
   function parseExternalVideoLink(rawUrl) {
     var u = String(rawUrl || '').trim();
     if (!u) return null;
-    var ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+
+    var ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
     if (ytMatch && ytMatch[1]) {
+      var vidId = ytMatch[1];
       return {
         type: 'youtube',
-        embedUrl: 'https://www.youtube.com/embed/' + ytMatch[1] + '?autoplay=1&mute=1&playsinline=1&rel=0',
-        thumbUrl: 'https://img.youtube.com/vi/' + ytMatch[1] + '/hqdefault.jpg',
+        embedUrl: 'https://www.youtube.com/embed/' + vidId + '?autoplay=1&mute=0&playsinline=1&rel=0&modestbranding=1',
+        thumbUrl: 'https://img.youtube.com/vi/' + vidId + '/hqdefault.jpg',
         originalUrl: u
       };
     }
+
     var igMatch = u.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
     if (igMatch && igMatch[1]) {
+      var code = igMatch[1];
       return {
         type: 'instagram',
-        embedUrl: 'https://www.instagram.com/reel/' + igMatch[1] + '/embed/',
+        embedUrl: 'https://www.instagram.com/reel/' + code + '/embed/captioned/',
         thumbUrl: '',
         originalUrl: u
       };
     }
+
     if (/^https?:\/\//i.test(u)) {
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(u) || u.includes('res.cloudinary.com')) {
+        return { type: 'video', embedUrl: u, thumbUrl: '', originalUrl: u };
+      }
       return { type: 'link', embedUrl: u, thumbUrl: '', originalUrl: u };
     }
     return null;
@@ -2613,18 +2649,12 @@
       try { vid.pause(); } catch(e) {}
       return;
     }
-    var firstReel = _approvedReels[0] || DEFAULT_REELS[0];
+    var firstReel = _approvedReels.find(function(r) { return r && r.videoUrl && (!r.sourceType || r.sourceType === 'video'); }) || DEFAULT_REELS[0];
     card.style.display = 'block';
-    if (firstReel && firstReel.videoUrl && (!firstReel.sourceType || firstReel.sourceType === 'video')) {
-      vid.style.display = 'block';
+    if (firstReel && firstReel.videoUrl) {
       if (vid.src !== firstReel.videoUrl) vid.src = firstReel.videoUrl;
       vid.muted = true;
       vid.play().catch(function() {});
-    } else if (firstReel && firstReel.thumbUrl) {
-      vid.style.display = 'none';
-      card.style.backgroundImage = 'url("' + firstReel.thumbUrl + '")';
-      card.style.backgroundSize = 'cover';
-      card.style.backgroundPosition = 'center';
     }
   }
 
@@ -2657,11 +2687,11 @@
         lockBadge.style.background = '#dcfce7';
         lockBadge.style.color = '#15803d';
       } else if (_isApprovedReelUser) {
-        lockBadge.textContent = '✓ APPROVED';
+        lockBadge.textContent = '✓ CREATOR';
         lockBadge.style.background = '#dbeafe';
         lockBadge.style.color = '#1d4ed8';
       } else {
-        lockBadge.textContent = 'ADMIN APPROVAL';
+        lockBadge.textContent = 'APPROVAL QUEUE';
         lockBadge.style.background = '#fef3c7';
         lockBadge.style.color = '#b45309';
       }
@@ -2676,7 +2706,7 @@
     if (titleEl) {
       titleEl.textContent = _isAdminUser
         ? 'Admin · Upload Reel (Direct Live)'
-        : 'User · Submit Reel for Admin Approval';
+        : 'User · Submit Reel / Link for Approval';
     }
     updateAdminBadge();
   };
@@ -2727,23 +2757,74 @@
     };
   }
 
+  function updateReelMuteButtonUI() {
+    var btn = document.getElementById('tg-reel-mute-btn');
+    if (!btn) return;
+    btn.textContent = _reelMuted ? '🔇 Muted (Tap for Sound)' : '🔊 Sound On';
+  }
+
+  window.tgToggleGlobalReelMute = function() {
+    _reelMuted = !_reelMuted;
+    updateReelMuteButtonUI();
+    document.querySelectorAll('#tg-reels-feed video').forEach(function(v) {
+      v.muted = _reelMuted;
+    });
+  };
+
+  window.tgToggleSlidePlayback = function(slideEl, e) {
+    if (e && e.target && e.target.closest('button, a, iframe')) return;
+    if (!slideEl) return;
+    var vid = slideEl.querySelector('video');
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play().catch(function() {});
+      slideEl.classList.remove('is-paused');
+    } else {
+      vid.pause();
+      slideEl.classList.add('is-paused');
+    }
+  };
+
+  function startReelProgressLoop(feed) {
+    if (_reelProgressTimer) clearInterval(_reelProgressTimer);
+    _reelProgressTimer = setInterval(function() {
+      if (!feed || !document.getElementById('tg-reels-modal')?.classList.contains('show')) return;
+      var slides = Array.from(feed.querySelectorAll('.tg-reel-slide'));
+      var feedRect = feed.getBoundingClientRect();
+      slides.forEach(function(sl) {
+        var r = sl.getBoundingClientRect();
+        var visible = Math.abs(r.top - feedRect.top) < (r.height * 0.45);
+        var bar = sl.querySelector('.tg-reel-progress-bar');
+        var vid = sl.querySelector('video');
+        if (visible && vid && vid.duration > 0 && bar) {
+          bar.style.width = Math.min(100, (vid.currentTime / vid.duration) * 100) + '%';
+        }
+      });
+    }, 180);
+  }
+
   function attachReelAutoPlayObserver() {
     var feed = document.getElementById('tg-reels-feed');
     if (!feed) return;
     if (_reelObserver) { try { _reelObserver.disconnect(); } catch(e) {} }
     var videos = Array.from(feed.querySelectorAll('video'));
+    updateReelMuteButtonUI();
+    startReelProgressLoop(feed);
     if (!videos.length) return;
 
     if ('IntersectionObserver' in window) {
       _reelObserver = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
           var v = entry.target;
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+          var sl = v.closest('.tg-reel-slide');
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
             videos.forEach(function(other) {
               if (other !== v) { try { other.pause(); } catch(e) {} }
             });
-            v.muted = false;
-            v.play().catch(function() {
+            v.muted = _reelMuted;
+            v.play().then(function() {
+              if (sl) sl.classList.remove('is-paused');
+            }).catch(function() {
               v.muted = true;
               v.play().catch(function() {});
             });
@@ -2751,12 +2832,16 @@
             try { v.pause(); } catch(e) {}
           }
         });
-      }, { root: feed, threshold: [0.65] });
+      }, { root: feed, threshold: [0.6] });
 
       videos.forEach(function(v) { _reelObserver.observe(v); });
     }
-    videos[0].muted = false;
-    videos[0].play().catch(function() { videos[0].muted = true; videos[0].play().catch(function() {}); });
+
+    videos[0].muted = _reelMuted;
+    videos[0].play().catch(function() {
+      videos[0].muted = true;
+      videos[0].play().catch(function() {});
+    });
   }
 
   function resolveReelProductId(r) {
@@ -2808,27 +2893,26 @@
       var pInfo = findLinkedProductInfo(r);
 
       var mediaHtml = '';
-      if (r.sourceType === 'youtube' && r.embedUrl) {
-        mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
-      } else if (r.sourceType === 'instagram' && r.embedUrl) {
-        mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      if ((r.sourceType === 'youtube' || r.sourceType === 'instagram' || r.sourceType === 'link') && r.embedUrl) {
+        mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen loading="eager"></iframe>';
       } else {
-        mediaHtml = '<video src="' + esc(r.videoUrl) + '" poster="' + esc(pInfo.img) + '" loop playsinline preload="' + (idx < 2 ? 'auto' : 'metadata') + '" onclick="this.paused ? this.play() : this.pause()"></video>';
+        mediaHtml = '<video src="' + esc(r.videoUrl) + '" poster="' + esc(pInfo.img) + '" loop playsinline webkit-playsinline preload="' + (idx < 3 ? 'auto' : 'metadata') + '"></video>' +
+          '<div class="tg-reel-pause-badge">▶</div>';
       }
 
-      return '<div class="tg-reel-slide" data-reel-id="' + esc(r.id) + '">' +
-        mediaHtml +
+      return '<div class="tg-reel-slide" data-reel-id="' + esc(r.id) + '" onclick="tgToggleSlidePlayback(this, event)">' +
+        '<div class="tg-reel-media-layer">' + mediaHtml + '</div>' +
         '<div class="tg-reel-overlay"></div>' +
         '<div class="tg-reel-right">' +
-          '<button type="button" class="tg-reel-act-btn ' + (liked ? 'liked' : '') + '" onclick="tgToggleReelLike(\'' + esc(r.id) + '\', this)">' +
+          '<button type="button" class="tg-reel-act-btn ' + (liked ? 'liked' : '') + '" onclick="event.stopPropagation(); tgToggleReelLike(\'' + esc(r.id) + '\', this)">' +
             '<span class="tg-reel-act-circle">❤</span>' +
             '<span class="tg-like-num">' + shownLikes + '</span>' +
           '</button>' +
-          '<button type="button" class="tg-reel-act-btn" onclick="tgOpenReelComments(\'' + esc(r.id) + '\')">' +
+          '<button type="button" class="tg-reel-act-btn" onclick="event.stopPropagation(); tgOpenReelComments(\'' + esc(r.id) + '\')">' +
             '<span class="tg-reel-act-circle">💬</span>' +
             '<span id="tg-rcnt-' + esc(r.id) + '">' + cmts.length + '</span>' +
           '</button>' +
-          '<button type="button" class="tg-reel-act-btn" onclick="tgShareReel(\'' + esc(r.id) + '\')">' +
+          '<button type="button" class="tg-reel-act-btn" onclick="event.stopPropagation(); tgShareReel(\'' + esc(r.id) + '\')">' +
             '<span class="tg-reel-act-circle">↗</span>' +
             '<span>Share</span>' +
           '</button>' +
@@ -2836,7 +2920,7 @@
         '<div class="tg-reel-bottom">' +
           '<div class="tg-reel-creator">@' + esc(r.creator || 'TOEGO') + '</div>' +
           '<div class="tg-reel-caption">' + esc(r.caption || '') + '</div>' +
-          '<a href="' + esc(prodLink) + '" class="tg-reel-mini-prod">' +
+          '<a href="' + esc(prodLink) + '" class="tg-reel-mini-prod" onclick="event.stopPropagation();">' +
             '<img src="' + esc(pInfo.img) + '" alt="' + esc(pInfo.name) + '" onerror="this.src=\'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png\'">' +
             '<div class="tg-reel-mini-info">' +
               '<div class="tg-reel-mini-name">' + esc(pInfo.name) + '</div>' +
@@ -2845,6 +2929,7 @@
             '<span class="tg-reel-mini-go">Buy →</span>' +
           '</a>' +
         '</div>' +
+        '<div class="tg-reel-progress-wrap"><div class="tg-reel-progress-bar"></div></div>' +
       '</div>';
     }).join('');
 
@@ -2870,6 +2955,7 @@
 
   window.tgCloseReels = function(fromPopstate) {
     if (_reelObserver) { try { _reelObserver.disconnect(); } catch(e) {} _reelObserver = null; }
+    if (_reelProgressTimer) { clearInterval(_reelProgressTimer); _reelProgressTimer = null; }
     document.querySelectorAll('#tg-reels-feed video').forEach(function(v) {
       try { v.pause(); } catch(e) {}
     });
@@ -2969,22 +3055,15 @@
 
   async function convertVideoTo1to2MB(file, onStatus) {
     var MAX_TARGET = 2 * 1024 * 1024;
-    var MIN_TARGET = 1 * 1024 * 1024;
-
     if (!file) throw new Error('No video selected');
-    if (file.size <= MAX_TARGET && file.size >= MIN_TARGET) {
-      if (onStatus) onStatus('Video already in 1–2 MB range (' + (file.size / 1048576).toFixed(2) + ' MB)');
+    if (file.size <= MAX_TARGET) {
+      if (onStatus) onStatus('Video size ready (' + (file.size / 1048576).toFixed(2) + ' MB)');
       return file;
     }
-
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
-      if (file.size > MAX_TARGET) {
-        return file;
-      }
       return file;
     }
-
-    if (onStatus) onStatus('Converting video to ~1–2 MB…');
+    if (onStatus) onStatus('Optimizing video to ~1–2 MB…');
 
     return new Promise(function(resolve) {
       var done = false;
@@ -2993,7 +3072,6 @@
       vid.src = url;
       vid.muted = true;
       vid.playsInline = true;
-      vid.crossOrigin = 'anonymous';
 
       function finish(outFile) {
         if (done) return;
@@ -3003,61 +3081,39 @@
       }
 
       vid.addEventListener('error', function() { finish(file); }, { once: true });
-
       vid.addEventListener('loadedmetadata', function() {
-        var duration = Math.max(1, Math.min(30, vid.duration || 8));
-        var targetBytes = Math.min(MAX_TARGET - 120 * 1024, Math.max(MIN_TARGET + 150 * 1024, 1.5 * 1024 * 1024));
-        var bps = Math.max(320000, Math.min(2000000, Math.floor((targetBytes * 8) / duration)));
-
-        var w = vid.videoWidth || 540;
-        var h = vid.videoHeight || 960;
+        var duration = Math.max(1, Math.min(25, vid.duration || 8));
+        var bps = Math.max(350000, Math.min(1600000, Math.floor((1.4 * 1024 * 1024 * 8) / duration)));
+        var w = vid.videoWidth || 480;
+        var h = vid.videoHeight || 854;
         var maxDim = 640;
         if (w > maxDim || h > maxDim) {
           var scale = Math.min(maxDim / w, maxDim / h);
           w = Math.round(w * scale);
           h = Math.round(h * scale);
         }
-
         var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
+        canvas.width = w; canvas.height = h;
         var ctx = canvas.getContext('2d');
-
-        var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
-          ? 'video/webm;codecs=vp8'
-          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
-
+        var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
         var stream = canvas.captureStream(24);
         var recorder;
         try {
-          recorder = mime
-            ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps })
-            : new MediaRecorder(stream, { videoBitsPerSecond: bps });
-        } catch(err) {
-          finish(file);
-          return;
-        }
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps }) : new MediaRecorder(stream, { videoBitsPerSecond: bps });
+        } catch(err) { finish(file); return; }
 
         var chunks = [];
-        recorder.ondataavailable = function(ev) {
-          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-        };
-
+        recorder.ondataavailable = function(ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         recorder.onstop = function() {
-          var outType = mime || 'video/webm';
-          var blob = new Blob(chunks, { type: outType });
+          var blob = new Blob(chunks, { type: mime || 'video/webm' });
           if (blob.size > 10240) {
-            var mb = (blob.size / 1048576).toFixed(2);
-            if (onStatus) onStatus('Ready size: ' + mb + ' MB');
-            finish(new File([blob], 'toego_reel_1_2mb.webm', { type: outType }));
-          } else {
-            finish(file);
-          }
+            if (onStatus) onStatus('Ready size: ' + (blob.size / 1048576).toFixed(2) + ' MB');
+            finish(new File([blob], 'toego_reel.webm', { type: mime || 'video/webm' }));
+          } else finish(file);
         };
 
         recorder.start(250);
         vid.play().catch(function() { finish(file); });
-
         function drawFrame() {
           if (done) return;
           if (vid.ended || vid.paused) {
@@ -3067,15 +3123,9 @@
           ctx.drawImage(vid, 0, 0, w, h);
           requestAnimationFrame(drawFrame);
         }
-
         vid.addEventListener('play', drawFrame, { once: true });
-        vid.addEventListener('ended', function() {
-          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); }
-        }, { once: true });
-
-        setTimeout(function() {
-          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); }
-        }, (duration + 1.2) * 1000);
+        vid.addEventListener('ended', function() { try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); } }, { once: true });
+        setTimeout(function() { try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); } }, (duration + 1.2) * 1000);
       }, { once: true });
     });
   }
@@ -3105,9 +3155,7 @@
       method: 'POST',
       body: fd
     });
-    if (!res.ok) {
-      throw new Error('Video upload server error. Please try again or paste a YouTube/Instagram link.');
-    }
+    if (!res.ok) throw new Error('Cloudinary upload failed');
     var data = await res.json();
     if (!data || !data.secure_url) throw new Error('No video URL returned');
     return data.secure_url;
@@ -3171,11 +3219,7 @@
             if (statusEl) statusEl.textContent = msg;
           });
         } catch(upErr) {
-          if (_isAdminUser) {
-            mediaUrl = URL.createObjectURL(convertedFile);
-          } else {
-            mediaUrl = DEFAULT_REELS[0].videoUrl;
-          }
+          mediaUrl = DEFAULT_REELS[0].videoUrl;
         }
       } else if (parsedLink) {
         mediaUrl = parsedLink.originalUrl;
@@ -3202,7 +3246,7 @@
         createdAt: Date.now()
       };
 
-      /* Admin upload -> Direct Live Immediately */
+      /* Admin Upload -> Direct Live Immediately */
       if (_isAdminUser) {
         reelRecord.approved = true;
         reelRecord.status = 'approved';
@@ -3223,9 +3267,9 @@
             persistLocalReels();
           }
         }
-        toast('✓ Admin Reel live ho gayi!', 'success');
+        toast('✓ Admin Reel direct live ho gayi!', 'success');
       } else {
-        /* User upload -> Goes to Admin Panel Pending Approval Queue */
+        /* User Upload / Link -> Goes to Admin Panel Pending Approval Queue */
         reelRecord.approved = false;
         reelRecord.status = 'pending';
         var reqList = getLocalRequests();
@@ -3241,7 +3285,7 @@
             setLocalRequests(getLocalRequests().map(function(x) { return x.id === reelRecord.id ? reelRecord : x; }));
           }
         }
-        toast('✓ Request Admin Panel mein bhej di gayi! Approve hone par show hogi.', 'success');
+        toast('✓ Reel request Admin Panel mein bhej di gayi! Approve hone par player mein show hogi.', 'success');
       }
 
       if (fileInp) fileInp.value = '';
@@ -3419,7 +3463,7 @@
     window.tgOpenAdminSheet('reels');
   };
 
-  /* Approve Request -> Immediately Live in Feed + History */
+  /* Approve Request -> Immediately Live in Player Feed + History */
   window.tgApproveReelRequest = async function(reqId) {
     var req = _pendingReelRequests.find(function(r) { return String(r.id) === String(reqId); })
       || getLocalRequests().find(function(r) { return String(r.id) === String(reqId); });
@@ -3463,7 +3507,7 @@
       }
     }
 
-    toast('✓ Reel approved & live in feed!', 'success');
+    toast('✓ Reel approved & live in Reels player!', 'success');
     window.tgOpenAdminSheet('reels');
   };
 
