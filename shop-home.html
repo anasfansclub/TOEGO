@@ -76,6 +76,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://api.cloudinary.com" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
   <meta name="theme-color" content="#064e3b" id="tg-theme-color-meta">
@@ -88,7 +89,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Instant Pre-Render Template & Chrome Color Sync (Prevents Ramzan Flash) -->
+  <!-- Instant Pre-Render Template & Chrome Color Sync -->
   <script>
   (function() {
     var PRESETS = {
@@ -168,12 +169,12 @@
 
     #tg-splash { position: fixed; inset: 0; background: linear-gradient(145deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 65%, #0f172a 100%); z-index: 999999; display: flex; align-items: center; justify-content: center; flex-direction: column; pointer-events: none; }
     #tg-splash.gone { display: none !important; }
-    #tg-splash.hide { opacity: 0; visibility: hidden; transition: opacity .2s ease, visibility .2s ease; }
+    #tg-splash.hide { opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s ease; }
     .tg-splash-logo { font-weight: 900; font-style: italic; color: #fff; font-size: clamp(46px, 11vw, 92px); letter-spacing: -2px; }
     .tg-splash-logo span { color: var(--tg-gold); }
     .tg-splash-tag { color: var(--tg-gold); font-size: 11px; font-weight: 800; letter-spacing: 3.5px; text-transform: uppercase; margin-top: 6px; }
-    .tg-splash-loader { width: 175px; height: 4px; background: rgba(255,255,255,.2); border-radius: 999px; margin-top: 18px; overflow: hidden; position: relative; }
-    .tg-splash-loader-bar { position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, var(--tg-gold), var(--tg-cta)); border-radius: 999px; animation: tgSplashBar 1s ease-in-out infinite; }
+    .tg-splash-loader { width: 185px; height: 4px; background: rgba(255,255,255,.2); border-radius: 999px; margin-top: 18px; overflow: hidden; position: relative; }
+    .tg-splash-loader-bar { position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, var(--tg-gold), var(--tg-cta)); border-radius: 999px; animation: tgSplashBar 1.1s ease-in-out infinite; }
     @keyframes tgSplashBar { 0% { left: -45%; } 100% { left: 105%; } }
 
     #tg-meesho { background: linear-gradient(180deg, var(--tg-hero-top) 0px, var(--tg-hero-mid) 260px, var(--tg-page-tint) 520px, #f3f5f9 100%); color: #0f172a; min-height: 100vh; padding-bottom: 64px; width: 100%; max-width: 100%; position: relative; }
@@ -349,13 +350,135 @@
     .tg-mini-off { font-size: 9px; color: #16a34a; font-weight: 800; }
     .tg-mcard.out-of-stock, .tg-lcard.out-of-stock, .tg-mini.out-of-stock { filter: grayscale(1); opacity: .55; pointer-events: none; }
 
-    .bk-float-cart { position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 9990; background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #ffffff; border-radius: 999px; padding: 7px 14px 7px 8px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35); transition: transform .3s cubic-bezier(.22,1,.36,1); cursor: pointer; min-width: 195px; }
-    .bk-float-cart.show { transform: translateX(-50%) translateY(0); }
+    /* Cart Popup: Shown ONLY when cart has items */
+    .bk-float-cart { position: fixed; bottom: 66px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 9990; background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #ffffff; border-radius: 999px; padding: 7px 14px 7px 8px; display: none; align-items: center; gap: 10px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35); transition: transform .25s cubic-bezier(.22,1,.36,1); cursor: pointer; min-width: 195px; }
+    .bk-float-cart.show { display: flex; transform: translateX(-50%) translateY(0); }
     .bk-fc-thumbs { display: inline-flex; align-items: center; }
     .bk-fc-info { display: flex; flex-direction: column; line-height: 1.15; }
     .bk-fc-title { font-size: 13px; font-weight: 900; }
     .bk-fc-sub { font-size: 10.5px; color: var(--tg-fest-accent); font-weight: 700; }
     .bk-fc-arrow { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 900; }
+
+    /* Small Bottom-Right Floating Video Card with Cross Button */
+    .tg-float-reel-card {
+      position: fixed; right: 12px; bottom: 126px; z-index: 9991;
+      width: 74px; height: 112px; border-radius: 14px; overflow: hidden;
+      border: 2px solid var(--tg-fest-accent); background: #090d16;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42); cursor: pointer;
+      transition: transform .18s ease;
+    }
+    .tg-float-reel-card:hover { transform: scale(1.04) translateY(-2px); }
+    .tg-float-reel-card video, .tg-float-reel-card iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: none; }
+    .tg-float-reel-close {
+      position: absolute; top: 4px; right: 4px; z-index: 15;
+      width: 19px; height: 19px; border-radius: 50%;
+      background: rgba(0, 0, 0, 0.78); color: #ffffff; font-size: 10px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255, 255, 255, 0.4); line-height: 1;
+    }
+    .tg-float-reel-badge {
+      position: absolute; top: 5px; left: 5px; z-index: 10;
+      background: rgba(225, 29, 72, 0.92); color: #fff;
+      font-size: 7.5px; font-weight: 900; padding: 2px 5px; border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .tg-float-reel-play {
+      position: absolute; inset: 0; z-index: 8; display: flex; align-items: flex-end; justify-content: center;
+      padding: 5px; background: linear-gradient(180deg, transparent 52%, rgba(0,0,0,0.82) 100%);
+      color: #fff; font-size: 9px; font-weight: 800; pointer-events: none;
+    }
+
+    /* Fullscreen Instagram Reels Modal */
+    .tg-reels-modal {
+      position: fixed; inset: 0; z-index: 100000; background: #000;
+      display: none; flex-direction: column;
+    }
+    .tg-reels-modal.show { display: flex; }
+    .tg-reels-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100020;
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.78) 0%, transparent 100%);
+      color: #fff;
+    }
+    .tg-reels-top-title { font-size: 15px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .tg-reels-top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tg-reels-pill-btn {
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+      color: #fff; padding: 6px 11px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+    }
+    .tg-reels-close {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.2);
+      color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center;
+    }
+    .tg-reels-feed {
+      flex: 1; height: 100vh; width: 100%; overflow-y: scroll;
+      scroll-snap-type: y mandatory; scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .tg-reels-feed::-webkit-scrollbar { display: none; }
+    .tg-reel-slide {
+      position: relative; width: 100%; height: 100vh; scroll-snap-align: start;
+      scroll-snap-stop: always; overflow: hidden; background: #050505;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tg-reel-slide video, .tg-reel-slide iframe { width: 100%; height: 100%; object-fit: cover; border: none; }
+    .tg-reel-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, transparent 35%, rgba(0,0,0,0.85) 100%);
+    }
+    .tg-reel-right {
+      position: absolute; right: 12px; bottom: 92px; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; gap: 15px;
+    }
+    .tg-reel-act-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      color: #fff; font-size: 11px; font-weight: 800;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+    }
+    .tg-reel-act-circle {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(15,23,42,0.62); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .tg-reel-act-btn.liked .tg-reel-act-circle { background: #e11d48; }
+    .tg-reel-bottom {
+      position: absolute; left: 14px; right: 72px; bottom: 24px; z-index: 10; color: #fff;
+    }
+    .tg-reel-creator { font-size: 13px; font-weight: 900; margin-bottom: 4px; }
+    .tg-reel-caption { font-size: 12.5px; line-height: 1.4; opacity: 0.94; margin-bottom: 10px; }
+    .tg-reel-prod-chip {
+      pointer-events: auto; display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.96); color: #0f172a; padding: 7px 13px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Reels Sub-Sheets (Comments, Upload/Request, Admin Approval + Templates) */
+    .tg-rsheet-modal {
+      position: fixed; inset: 0; z-index: 100050; background: rgba(0,0,0,0.65);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .tg-rsheet-modal.show { display: flex; }
+    .tg-rsheet-card {
+      width: 100%; max-width: 540px; background: #fff; color: #0f172a;
+      border-radius: 20px 20px 0 0; padding: 18px 16px 24px; max-height: 88vh; overflow-y: auto;
+    }
+    .tg-rsheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .tg-rsheet-title { font-size: 15.5px; font-weight: 900; }
+    .tg-rcmt-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; margin-bottom: 12px; }
+    .tg-rcmt-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+    .tg-rcmt-user { font-weight: 800; color: var(--tg-hero-top); margin-bottom: 2px; }
+    .tg-rcmt-form { display: flex; gap: 8px; }
+    .tg-rcmt-form input { flex: 1; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
+    .tg-rcmt-form button { background: var(--tg-hero-mid); color: #fff; padding: 0 14px; border-radius: 10px; font-size: 12px; font-weight: 800; }
+    .tg-rfield { margin-bottom: 10px; }
+    .tg-rfield label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 4px; }
+    .tg-rfield input, .tg-rfield select { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none; }
+    .tg-rprimary-btn { width: 100%; padding: 11px 14px; border-radius: 12px; background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: #fff; font-size: 13px; font-weight: 800; margin-top: 6px; }
+    .tg-rsecondary-btn { width: 100%; padding: 10px 14px; border-radius: 12px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f; font-size: 12px; font-weight: 800; margin-top: 8px; }
+    .tg-rreq-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .tg-rapprove-btn { background: #16a34a; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 800; }
+    .tg-rreject-btn { background: #dc2626; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; }
 
     .tg-usp-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #fff; border-radius: 16px; padding: 12px; margin: 10px 0; }
     .tg-usp-item { display: flex; align-items: center; gap: 8px; }
@@ -385,7 +508,6 @@
     .tg-mft-bottom { width: 100%; max-width: 100%; margin: 18px auto 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); text-align: center; font-size: 11px; color: #94a3b8; }
     @media (max-width: 768px) { .tg-mft-inner, .tg-mft-seo-links { grid-template-columns: repeat(2, 1fr); } }
 
-    /* Bottom Nav: Wishlist removed, Cart in Center */
     .tg-mbnav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e5e7eb; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
     .tg-mbnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 9.5px; font-weight: 700; color: #64748b; position: relative; }
     .tg-mbnav-item.active { color: var(--tg-hero-mid); font-weight: 900; }
@@ -493,7 +615,10 @@
           </div>
 
           <div class="bk-top-actions">
-            <button type="button" class="tg-admin-tpl-btn" id="tgAdminTplBtn" onclick="tgOpenAdminTplModal()">🎨 Theme Template</button>
+            <button type="button" class="tg-admin-tpl-btn" id="tgAdminTplBtn" onclick="tgOpenAdminTplModal()">👑 Admin</button>
+            <button type="button" class="bk-circle-btn" id="tg-mreels-btn" onclick="tgOpenReels()" aria-label="Reels" title="Reels">
+              <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"></rect><path d="m10 8 6 4-6 4V8z"></path></svg>
+            </button>
             <button type="button" class="bk-circle-btn tg-mbell" id="tg-mbell" onclick="tgMToggleBell(event)" aria-label="Notifications">
               <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
             </button>
@@ -662,7 +787,7 @@
       </div>
     </div>
 
-    <!-- Floating View Cart Pill with Small Circle Product Thumbnails + Exact Count -->
+    <!-- Floating View Cart Pill: Shown ONLY when cart has 1+ products -->
     <div class="bk-float-cart" id="bkFloatCart" onclick="location.href='cart.html'">
       <div class="bk-fc-thumbs" id="bkFcThumbs"></div>
       <div class="bk-fc-info">
@@ -670,6 +795,14 @@
         <span class="bk-fc-sub" id="bkFcCount">0 items</span>
       </div>
       <div class="bk-fc-arrow">›</div>
+    </div>
+
+    <!-- Small Bottom-Right Floating Video Card with Cross Button -->
+    <div class="tg-float-reel-card" id="tg-float-reel-card" onclick="tgOpenReels()">
+      <button type="button" class="tg-float-reel-close" onclick="event.stopPropagation(); tgCloseFloatReelCard();" aria-label="Close video card" title="Close">✕</button>
+      <video id="tg-float-reel-video" autoplay muted loop playsinline preload="metadata"></video>
+      <span class="tg-float-reel-badge">REEL</span>
+      <div class="tg-float-reel-play"><span>▶ Watch</span></div>
     </div>
 
     <footer class="tg-mft" style="padding-bottom:24px;margin-bottom:0;">
@@ -723,25 +856,95 @@
       <a href="my-orders.html" class="tg-mbnav-item"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"></path><path d="M4 8v12h16V8"></path><path d="M10 12h4"></path></svg><span>Orders</span></a>
       <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg><span>Account</span></a>
     </nav>
-
-    <div class="tg-mtopnotif" id="tg-mtopnotif">
-      <div class="tg-mtopnotif-body">
-        <div class="tg-mtopnotif-title" id="tg-mtopnotif-title">TOEGO</div>
-        <div class="tg-mtopnotif-text" id="tg-mtopnotif-text"></div>
+    <!-- Fullscreen Instagram Reels Modal -->
+  <div class="tg-reels-modal" id="tg-reels-modal">
+    <div class="tg-reels-top">
+      <div class="tg-reels-top-title">
+        <span>🎬 TOEGO Reels</span>
+        <span id="tg-reels-mode-tag" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">Fast Feed</span>
       </div>
-      <button type="button" class="tg-mtopnotif-close" onclick="event.stopPropagation(); tgMHideTopNotif();">✕</button>
-    </div>
-
-    <div class="tg-mvoice" id="tg-mvoice">
-      <div class="tg-mvoice-box">
-        <div class="tg-mvoice-mic"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10v1a7 7 0 0 0 14 0v-1"></path><path d="M12 19v3"></path></svg></div>
-        <h3>Listening…</h3>
-        <p id="tg-mvoice-text">Speak now…</p>
-        <button type="button" class="tg-mvoice-cancel" id="tg-mvoice-cancel">Cancel</button>
+      <div class="tg-reels-top-actions">
+        <button type="button" class="tg-reels-pill-btn" id="tg-open-upload-btn" onclick="tgOpenUploadSheet()">+ Add Reel</button>
+        <button type="button" class="tg-reels-pill-btn" id="tg-open-admin-btn" style="display:none;background:#f59e0b;color:#0f172a;" onclick="tgOpenAdminSheet()">👑 Admin (<span id="tg-pending-badge">0</span>)</button>
+        <button type="button" class="tg-reels-close" onclick="tgCloseReels()" aria-label="Close Reels">✕</button>
       </div>
     </div>
+    <div class="tg-reels-feed" id="tg-reels-feed"></div>
+  </div>
 
-    <div class="tg-mtoasts" id="tg-mtoasts"></div>
+  <!-- Reels Comments Bottom Sheet -->
+  <div class="tg-rsheet-modal" id="tg-rcomments-modal" onclick="if(event.target.id==='tg-rcomments-modal') tgCloseComments()">
+    <div class="tg-rsheet-card">
+      <div class="tg-rsheet-head">
+        <div class="tg-rsheet-title">Comments (<span id="tg-rcmt-count">0</span>)</div>
+        <button type="button" onclick="tgCloseComments()" style="font-size:18px;font-weight:900;">✕</button>
+      </div>
+      <div class="tg-rcmt-list" id="tg-rcmt-list"></div>
+      <form class="tg-rcmt-form" id="tg-rcmt-form" onsubmit="tgPostReelComment(event)">
+        <input type="text" id="tg-rcmt-input" placeholder="Add a comment..." maxlength="240" required>
+        <button type="submit">Post</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reel Upload (Locked until Admin Approved) / Request Access / YouTube & Instagram Video Link Sheet -->
+  <div class="tg-rsheet-modal" id="tg-rupload-modal" onclick="if(event.target.id==='tg-rupload-modal') tgCloseUploadSheet()">
+    <div class="tg-rsheet-card">
+      <div class="tg-rsheet-head">
+        <div class="tg-rsheet-title" id="tg-rupload-sheet-title">Add Reel / Video Link</div>
+        <button type="button" onclick="tgCloseUploadSheet()" style="font-size:18px;font-weight:900;">✕</button>
+      </div>
+
+      <div id="tg-rupload-notice" style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:9px 12px;border-radius:10px;font-size:11.5px;font-weight:700;margin-bottom:10px;">
+        🔒 Direct Video Upload admin approval ke bina locked hai. Niche <b>Request Approval</b> button se access maangein, ya <b>Instagram / YouTube Video Link</b> bhejein (admin approve karega tab feed mein aayega).
+      </div>
+
+      <!-- Direct Video File Upload Section (Locked for normal users until approved) -->
+      <div id="tg-video-file-lock-box" style="border:1.5px dashed #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;background:#f8fafc;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+          <span style="font-size:11.5px;font-weight:800;color:#0f172a;">📹 Direct Video File (~1–2 MB → Cloudinary)</span>
+          <span id="tg-upload-lock-badge" style="font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;">🔒 LOCKED</span>
+        </div>
+        <input type="file" id="tg-reel-file" accept="video/*" disabled style="width:100%;font-size:12px;">
+        <button type="button" class="tg-rsecondary-btn" id="tg-request-access-btn" onclick="tgRequestReelUploadAccess()">🔓 Request Upload Approval from Admin</button>
+      </div>
+
+      <form id="tg-reel-upload-form" onsubmit="tgSubmitReel(event)">
+        <div class="tg-rfield">
+          <label>Instagram or YouTube Video Link (Reel / Shorts / Watch)</label>
+          <input type="url" id="tg-reel-link" placeholder="https://www.instagram.com/reel/... or https://youtu.be/...">
+        </div>
+        <div id="tg-convert-status" style="font-size:12px;font-weight:800;color:var(--tg-hero-top);margin-bottom:10px;min-height:18px;"></div>
+        <div class="tg-rfield">
+          <label>Caption</label>
+          <input type="text" id="tg-reel-caption" placeholder="e.g. Comfort slippers & genuine leather wallet" maxlength="160">
+        </div>
+        <div class="tg-rfield">
+          <label>Linked Product (Order se ₹1 Wallet Commission)</label>
+          <select id="tg-reel-product"></select>
+        </div>
+        <button type="submit" class="tg-rprimary-btn" id="tg-reel-submit-btn">Submit Reel / Link</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Combined Admin Modal: Reel Requests + Approved Creators + 30 Theme Templates -->
+  <div class="tg-rsheet-modal" id="tg-radmin-modal" onclick="if(event.target.id==='tg-radmin-modal') tgCloseAdminSheet()">
+    <div class="tg-rsheet-card">
+      <div class="tg-rsheet-head">
+        <div class="tg-rsheet-title">👑 Admin Panel · Reels & Templates</div>
+        <button type="button" onclick="tgCloseAdminSheet()" style="font-size:18px;font-weight:900;">✕</button>
+      </div>
+
+      <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">Pending Reel & Upload Requests</div>
+      <div id="tg-radmin-requests-list"></div>
+
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;">
+        <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">🎨 30 Theme Templates</div>
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap any template to apply across TOEGO & Chrome header</div>
+        <div class="tg-tpl-grid" id="tgTplGrid"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Search Popup: Redirects to https://toego.in/products.html?category=<search> -->
@@ -761,15 +964,15 @@
     </div>
   </div>
 
-  <!-- Admin-Only 30 Templates Switcher Modal -->
+  <!-- Admin-Only 30 Templates Switcher Modal (Shortcut if opened directly) -->
   <div class="tg-admin-modal" id="tgAdminTplModal" onclick="if(event.target.id==='tgAdminTplModal') tgCloseAdminTplModal()">
     <div class="tg-admin-sheet">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">🎨 Admin: 30 Festival, 3D & Weather Templates</h3>
+        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">👑 Admin: 30 Templates & Reel Requests</h3>
         <button type="button" onclick="tgCloseAdminTplModal()" style="font-size:15px;font-weight:800;color:#64748b;">✕</button>
       </div>
-      <div style="font-size:11.5px;color:#64748b;margin-top:2px;">Unique 3D festival UI + live background animation + Chrome theme sync</div>
-      <div class="tg-tpl-grid" id="tgTplGrid"></div>
+      <div style="font-size:11.5px;color:#64748b;margin-top:4px;">Full admin panel with reel approvals & 30 themes is available in the Reels Admin sheet.</div>
+      <button type="button" class="tg-rprimary-btn" onclick="tgCloseAdminTplModal(); tgOpenReels(); setTimeout(tgOpenAdminSheet, 120);">Open Full Admin Panel →</button>
     </div>
   </div>
 
@@ -786,7 +989,7 @@
     if (sessionStorage.getItem('toego_splash_seen') === '1') visited = true;
     else {
       var ts = parseInt(localStorage.getItem('toego_splash_ts') || '0', 10);
-      if (ts && (Date.now() - ts) < 5 * 60 * 1000) visited = true;
+      if (ts && (Date.now() - ts) < 60 * 1000) visited = true;
     }
   } catch(e) {}
   if (visited) { el.classList.add('gone'); return; }
@@ -797,8 +1000,8 @@
   setTimeout(function() {
     if (!el || el.classList.contains('gone')) return;
     el.classList.add('hide');
-    setTimeout(function() { if (el) el.classList.add('gone'); }, 200);
-  }, 450);
+    setTimeout(function() { if (el) el.classList.add('gone'); }, 350);
+  }, 2200);
 })();
 </script>
 
@@ -843,7 +1046,7 @@
         setTimeout(step, 55);
       }
     }
-    setTimeout(step, 500);
+    setTimeout(step, 400);
   })();
 
   /* 2. Flipping Sale Stage */
@@ -968,7 +1171,7 @@
     function seed() {
       items = [];
       meteors = [];
-      var count = Math.min(26, Math.max(14, Math.floor(w / 26)));
+      var count = Math.min(22, Math.max(10, Math.floor(w / 30)));
       for (var i = 0; i < count; i++) {
         items.push({
           x: rand(0, w), y: rand(0, h), len: rand(12, 22), r: rand(2, 4),
@@ -1136,6 +1339,7 @@
 
   var _activeAnimId = 0;
   var _isAdminUser = false;
+  var _isApprovedReelUser = false;
 
   function resolveAnimId(raw) {
     if (typeof raw === 'number' && raw >= 1 && raw <= 30) return raw;
@@ -1192,6 +1396,7 @@
     _isAdminUser = !!flag;
     var btn = document.getElementById('tgAdminTplBtn');
     if (btn) btn.classList.toggle('show', _isAdminUser);
+    if (typeof window.tgSyncReelRoleUI === 'function') window.tgSyncReelRoleUI();
   }
 
   function renderAdminTplGrid() {
@@ -1207,13 +1412,12 @@
 
   window.tgOpenAdminTplModal = function() {
     if (!_isAdminUser) return;
-    renderAdminTplGrid();
-    document.getElementById('tgAdminTplModal')?.classList.add('show');
+    window.tgOpenReels();
+    setTimeout(function() { if (typeof window.tgOpenAdminSheet === 'function') window.tgOpenAdminSheet(); }, 100);
   };
   window.tgCloseAdminTplModal = function() {
     document.getElementById('tgAdminTplModal')?.classList.remove('show');
   };
-
   /* App State */
   var CONFIG = null;
   var COMMISSION_CONFIG = { defaultPercent: 5, productOverrides: {} };
@@ -1230,6 +1434,10 @@
   var _ratingsMap = new Map();
   var _dealList = [], _dealIdx = 0, _dealTimer = null, _currentDealId = '';
 
+  /* First-6 Instant Render + Fast Scroll Batching State */
+  var _visibleProductLimit = 6;
+  var _scrollBatchRaf = null;
+
   var GUEST_CART = 'toego_cart_guest';
   var CFG_CACHE = 'toego_home_cfg_v46';
   var PROD_CACHE = 'toego_home_prod_v46';
@@ -1245,6 +1453,75 @@
 
   var FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23eef3ff'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='14' fill='%232874f0' dominant-baseline='middle' text-anchor='middle'%3ETOEGO%3C/text%3E%3C/svg%3E";
 
+  var INSTANT_STARTER_PRODUCTS = [
+    {
+      id: 'tg_slipper_01',
+      name: 'TOEGO Ultra-Soft Daily Comfort Flip-Flop Slippers',
+      price: 299,
+      mrp: 699,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'slippers',
+      stock: 25,
+      saleTag: 'BESTSELLER',
+      views: 950
+    },
+    {
+      id: 'tg_wallet_02',
+      name: 'TOEGO Genuine Oil Flup Leather Wallet with RFID Protection',
+      price: 499,
+      mrp: 1199,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'leather wallet',
+      stock: 30,
+      saleTag: 'RFID LEATHER',
+      views: 890
+    },
+    {
+      id: 'tg_sandal_03',
+      name: 'TOEGO Anti-Slip Zig-Zag Sole Outdoor Sandals',
+      price: 449,
+      mrp: 999,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'sandals',
+      stock: 18,
+      saleTag: 'TOP PICK',
+      views: 810
+    },
+    {
+      id: 'tg_shoes_04',
+      name: 'TOEGO Lightweight Mesh Walking & Casual Shoes',
+      price: 699,
+      mrp: 1499,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'shoes',
+      stock: 20,
+      saleTag: 'HOT DEAL',
+      views: 760
+    },
+    {
+      id: 'tg_slipper_05',
+      name: 'TOEGO Cloud Cushion EVA Slide Slippers for Men',
+      price: 349,
+      mrp: 799,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'slippers',
+      stock: 22,
+      saleTag: 'NEW',
+      views: 720
+    },
+    {
+      id: 'tg_wallet_06',
+      name: 'TOEGO Classic Tan Bi-Fold Genuine Leather Wallet',
+      price: 459,
+      mrp: 1099,
+      image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
+      category: 'leather wallet',
+      stock: 15,
+      saleTag: 'LIMITED',
+      views: 690
+    }
+  ];
+
   function getCommissionPct(pid) { var o = COMMISSION_CONFIG.productOverrides[pid]; return o != null ? Number(o) : Number(COMMISSION_CONFIG.defaultPercent || 5); }
   function getCache(k, ttl) { try { var c = JSON.parse(localStorage.getItem(k) || 'null'); return (c && c.data && (Date.now() - c.time) <= (ttl || CFG_TTL)) ? c.data : null; } catch(e) { return null; } }
   function setCache(k, d) { try { localStorage.setItem(k, JSON.stringify({ data: d, time: Date.now() })); } catch(e) {} }
@@ -1257,7 +1534,7 @@
       var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : null);
       if (list && list.length) return list;
     }
-    return [];
+    return INSTANT_STARTER_PRODUCTS.slice();
   }
 
   function optimizeImgUrl(url) {
@@ -1390,7 +1667,7 @@
 
     var srcCats = (Array.isArray(ALL_CATS_FROM_DB) && ALL_CATS_FROM_DB.length)
       ? ALL_CATS_FROM_DB
-      : ((CONFIG && Array.isArray(CONFIG.categories) && CONFIG.categories.length) ? CONFIG.categories : (_catsServerConfirmed ? DEFAULT_CATEGORIES : DEFAULT_CATEGORIES));
+      : ((CONFIG && Array.isArray(CONFIG.categories) && CONFIG.categories.length) ? CONFIG.categories : DEFAULT_CATEGORIES);
     if (!srcCats.length) return;
 
     var cleanCats = srcCats.filter(function(c) { return c && c.name && String(c.name).trim().toLowerCase() !== 'all'; });
@@ -1421,7 +1698,7 @@
     renderSearchChips();
   }
 
-  /* Firebase Banners: Auto-Adjust + Touch Swipe + Arrows + Dots */
+  /* Firebase Banners */
   function isBannerInactive(b) {
     if (!b) return true;
     if (b.active === false || b.enabled === false || b.visible === false) return true;
@@ -1593,7 +1870,7 @@
     if (MAB_COUNT > 0) { updateMAB(); adjustBannerSlidesFit(); }
   }, { passive: true });
 
-  /* Config & Search -> https://toego.in/products.html?category=<search> */
+  /* Config & Search */
   var DEFAULT_CONFIG = {
     sections: {
       quickPicks: { title: '⚡ Quick Picks', link: 'https://toego.in/products.html', enabled: true },
@@ -1682,7 +1959,7 @@
   window.tgStartVoiceDirect = runVoiceSearch;
   document.getElementById('tg-search-popup-mic')?.addEventListener('click', runVoiceSearch);
 
-  /* Render Sections & Product Sliders */
+  /* First-6 Instant Product Render + Fast Scroll Batching (No Spinner Delay) */
   function sortChipsHtml() {
     return [{ k:'popular',l:'Popular' },{ k:'newest',l:'Newest' },{ k:'priceLow',l:'Price: Low' },{ k:'priceHigh',l:'Price: High' },{ k:'discount',l:'Discount' }]
       .map(function(c) { return '<div class="tg-mchip ' + (currentSort === c.k ? 'active' : '') + '" onclick="tgMSetSort(\'' + c.k + '\')">' + c.l + '</div>'; }).join('');
@@ -1710,21 +1987,21 @@
     var sig = JSON.stringify(secs);
     if (sig === _renderAllSig && main.children.length > 0 && allProducts.length > 0) return;
     _renderAllSig = sig;
-    var sp = allProducts.length ? '' : '<div class="tg-loading-spinner"><div class="tg-spinner-ring"></div></div>';
 
     var html = '<div id="tg-banner-wrap"></div>';
-    if (secs.quickPicks?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.quickPicks?.title || '⚡ Quick Picks') + '</h3><div class="tg-msec-head-sub">Fast delivery</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mmini" id="tg-mquick">' + sp + '</div></div>';
+    if (secs.quickPicks?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.quickPicks?.title || '⚡ Quick Picks') + '</h3><div class="tg-msec-head-sub">Top 6 instant load</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mmini" id="tg-mquick"></div></div>';
     html += '<div class="tg-mchips" id="tg-mhome-chips">' + sortChipsHtml() + '</div>';
-    if (secs.trending?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.trending?.title || 'Trending Now') + '</h3><div class="tg-msec-head-sub">Swipe to explore</div></div><a href="https://toego.in/products.html?sort=popular" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mtrending">' + sp + '</div></div>';
-    if (secs.bestsellers?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.bestsellers?.title || 'Bestsellers') + '</h3><div class="tg-msec-head-sub">Top picks</div></div><a href="https://toego.in/products.html?sort=best" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mbest">' + sp + '</div></div>';
-    if (secs.newArrivals?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.newArrivals?.title || 'New Arrivals') + '</h3><div class="tg-msec-head-sub">Freshly added</div></div><a href="https://toego.in/products.html?sort=newest" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mnew">' + sp + '</div></div>';
-    if (secs.allProducts?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.allProducts?.title || 'All Products') + '</h3><div class="tg-msec-head-sub">Full catalog</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mgrid-lg" id="tg-mall">' + sp + '</div></div>';
+    if (secs.trending?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.trending?.title || 'Trending Now') + '</h3><div class="tg-msec-head-sub">Swipe to explore</div></div><a href="https://toego.in/products.html?sort=popular" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mtrending"></div></div>';
+    if (secs.bestsellers?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.bestsellers?.title || 'Bestsellers') + '</h3><div class="tg-msec-head-sub">Top picks</div></div><a href="https://toego.in/products.html?sort=best" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mbest"></div></div>';
+    if (secs.newArrivals?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.newArrivals?.title || 'New Arrivals') + '</h3><div class="tg-msec-head-sub">Freshly added</div></div><a href="https://toego.in/products.html?sort=newest" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mnew"></div></div>';
+    if (secs.allProducts?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.allProducts?.title || 'All Products') + '</h3><div class="tg-msec-head-sub">Scroll for more items</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mgrid-lg" id="tg-mall"></div></div>';
 
     main.innerHTML = '<div id="tg-mhome">' + html + '</div>';
     _productsSig = '';
     render3DCategories();
     renderBannerSlider(true);
-    if (allProducts.length) renderProducts(true);
+    if (!allProducts.length) allProducts = readInstantProducts();
+    renderProducts(true);
     if (!skipLoad && window.__TG_DB__) loadProducts(window.__TG_DB__);
   }
 
@@ -1751,16 +2028,24 @@
     renderProducts(true);
     startHeroDealRotation(data);
     updateCartBadge();
-    setTimeout(function() { loadReviewsForProducts(dbRef); }, 1500);
+    setTimeout(function() { loadReviewsForProducts(dbRef); }, 1000);
   }
 
+  /* Ultra-fast first 6 products load first, then remaining in background */
   function loadProducts(dbRef) {
     if (!dbRef || _productsLoading) return;
     _productsLoading = true;
 
-    dbRef.collection('products').limit(48).get().then(function(snap) {
+    dbRef.collection('products').limit(6).get().then(function(firstSnap) {
+      if (firstSnap && firstSnap.docs && firstSnap.docs.length) {
+        applyProductDocs(firstSnap.docs, dbRef);
+      }
+      return dbRef.collection('products').limit(48).get();
+    }).then(function(fullSnap) {
       _productsLoading = false;
-      if (snap && snap.docs && snap.docs.length) applyProductDocs(snap.docs, dbRef);
+      if (fullSnap && fullSnap.docs && fullSnap.docs.length) {
+        applyProductDocs(fullSnap.docs, dbRef);
+      }
     }).catch(function() {
       _productsLoading = false;
     });
@@ -1769,10 +2054,10 @@
       dbRef.collection('products').limit(48).onSnapshot(function(snap) {
         _productsLoading = false;
         if (snap && snap.docs && snap.docs.length) applyProductDocs(snap.docs, dbRef);
-        else if (!allProducts.length) renderProducts(true);
+        else if (!allProducts.length) { allProducts = readInstantProducts(); renderProducts(true); }
       }, function() {
         _productsLoading = false;
-        if (!allProducts.length) renderProducts(true);
+        if (!allProducts.length) { allProducts = readInstantProducts(); renderProducts(true); }
       });
     } catch(e) {
       _productsLoading = false;
@@ -1816,8 +2101,10 @@
 
   function renderProducts(force) {
     if (!document.getElementById('tg-mquick')) return;
+    if (!allProducts.length) allProducts = readInstantProducts();
     var sorted = allProducts.slice().sort(cmpProducts);
-    var sig = currentSort + '|' + sorted.length + '|' + _activeAnimId;
+    var shownAll = sorted.slice(0, Math.max(6, _visibleProductLimit));
+    var sig = currentSort + '|' + sorted.length + '|' + shownAll.length + '|' + _activeAnimId;
     if (!force && sig === _productsSig) return;
     _productsSig = sig;
 
@@ -1828,19 +2115,37 @@
     };
 
     set('tg-mquick', sorted.slice(0, 6), miniCard);
-    set('tg-mtrending', sorted.slice(0, 12), productCard);
-    set('tg-mbest', sorted.slice().sort(function(a, b) { return getDiscountPct(b) - getDiscountPct(a); }).slice(0, 12), productCard);
-    set('tg-mnew', sorted.slice().reverse().slice(0, 12), productCard);
-    set('tg-mall', sorted.slice(0, 36), largeCard);
+    set('tg-mtrending', sorted.slice(0, Math.min(12, sorted.length)), productCard);
+    set('tg-mbest', sorted.slice().sort(function(a, b) { return getDiscountPct(b) - getDiscountPct(a); }).slice(0, Math.min(12, sorted.length)), productCard);
+    set('tg-mnew', sorted.slice().reverse().slice(0, Math.min(12, sorted.length)), productCard);
+    set('tg-mall', shownAll, largeCard);
     updateAllWishStates();
   }
+
+  /* Smooth scroll batching */
+  (function initSmoothScrollBatching() {
+    window.addEventListener('scroll', function() {
+      if (_scrollBatchRaf) return;
+      _scrollBatchRaf = requestAnimationFrame(function() {
+        _scrollBatchRaf = null;
+        if (!allProducts.length || _visibleProductLimit >= allProducts.length) return;
+        var doc = document.documentElement;
+        var scrolledRatio = (window.scrollY + window.innerHeight) / Math.max(1, doc.scrollHeight);
+        if (scrolledRatio > 0.62) {
+          _visibleProductLimit = Math.min(allProducts.length, _visibleProductLimit + 10);
+          _productsSig = '';
+          renderProducts(true);
+        }
+      });
+    }, { passive: true });
+  })();
 
   function starSvg() { return '<svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>'; }
   function assuredSvg() { return '<svg viewBox="0 0 24 24"><path d="m9 12 2 2 4-4"></path><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Z"></path></svg>'; }
 
   function miniCard(p) {
     var price = getProductPrice(p), old = getProductMrp(p), disc = getDiscountPct(p), img = getProductImage(p);
-    return '<div class="tg-mini' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img"><img src="' + esc(cardImgUrl(img)) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
+    return '<div class="tg-mini' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img"><img src="' + esc(cardImgUrl(img)) + '" loading="eager" decoding="async" onerror="this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
   }
 
   function buildCard(p, cls) {
@@ -1852,7 +2157,7 @@
     return '<div class="' + cls + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'">' +
       '<div class="' + cls + '-img">' +
         (p.saleTag ? '<div class="tg-mcard-badges"><span class="tg-mcard-badge">' + esc(p.saleTag) + '</span></div>' : '') +
-        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" decoding="async" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
         '<button type="button" class="' + cls + '-wish" data-pid="' + esc(p.id) + '" onclick="tgMToggleWish(event,\'' + p.id + '\',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>' +
       '</div><div class="' + cls + '-body">' +
         '<div class="' + cls + '-rating" data-rating-pid="' + esc(p.id) + '">' + (r.hasRating ? (r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')') : ('New ' + starSvg())) + '</div>' +
@@ -1868,7 +2173,7 @@
   function productCard(p) { return buildCard(p, 'tg-mcard'); }
   function largeCard(p) { return buildCard(p, 'tg-lcard'); }
 
-  /* Exact Cart Count & Small Circle Thumbnails */
+  /* Cart Popup: Shown ONLY when cart has 1+ products */
   function getGuestCart() { try { return JSON.parse(localStorage.getItem(GUEST_CART) || '[]'); } catch(e) { return []; } }
   function setGuestCart(arr) { try { localStorage.setItem(GUEST_CART, JSON.stringify(arr)); } catch(e) {} }
 
@@ -1924,7 +2229,6 @@
       }
     }
   }
-
   window.tgMSmartAdd = function(pid, name, price, image) {
     var p = allProducts.find(function(x) { return x.id === pid; });
     if (!p) return;
@@ -2014,14 +2318,891 @@
   };
   window.tgMHideTopNotif = function() { document.getElementById('tg-mtopnotif')?.classList.remove('show'); };
 
-  /* Instant Boot + Zero-Reload Back Navigation (bfcache & localStorage) */
+  /* ================= REELS + FLOAT VIDEO CARD + YT/IG LINKS + ₹1 WALLET COMMISSION ================= */
+  var REELS_CACHE_KEY = 'toego_reels_cache_v2';
+  var REEL_LIKES_KEY = 'toego_reel_likes_v1';
+  var REEL_COMMENTS_KEY = 'toego_reel_comments_v1';
+  var REEL_REQ_KEY = 'toego_reel_requests_v2';
+  var UPLOAD_ACCESS_REQ_KEY = 'toego_reel_upload_access_reqs_v1';
+  var FLOAT_REEL_CLOSED_KEY = 'toego_float_reel_closed_v1';
+
+  var DEFAULT_REELS = [
+    {
+      id: 'reel_1',
+      creator: 'TOEGO Official',
+      creatorUid: '',
+      caption: 'Feather-light daily comfort slippers & anti-slip sole demo',
+      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/dog.mp4',
+      sourceType: 'video',
+      productId: '',
+      productName: 'Explore TOEGO Slippers',
+      productPrice: 299,
+      likes: 128,
+      approved: true,
+      status: 'approved'
+    },
+    {
+      id: 'reel_2',
+      creator: 'TOEGO Leather Studio',
+      creatorUid: '',
+      caption: 'RFID protected genuine Oil Flup leather wallet showcase',
+      videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/elephants.mp4',
+      sourceType: 'video',
+      productId: '',
+      productName: 'Explore Leather Wallets',
+      productPrice: 499,
+      likes: 94,
+      approved: true,
+      status: 'approved'
+    }
+  ];
+
+  var _approvedReels = [];
+  var _pendingReelRequests = [];
+  var _uploadAccessRequests = [];
+  var _likedReelIds = new Set();
+  var _reelCommentsMap = new Map();
+  var _activeCommentReelId = null;
+  var _reelObserver = null;
+
+  try {
+    var savedLikes = JSON.parse(localStorage.getItem(REEL_LIKES_KEY) || '[]');
+    if (Array.isArray(savedLikes)) _likedReelIds = new Set(savedLikes);
+  } catch(e) {}
+
+  try {
+    var savedCmts = JSON.parse(localStorage.getItem(REEL_COMMENTS_KEY) || '{}');
+    Object.keys(savedCmts || {}).forEach(function(k) { _reelCommentsMap.set(k, savedCmts[k]); });
+  } catch(e) {}
+
+  /* Capture reel ref & creator for ₹1 commission on order */
+  (function captureReelRefOnLoad() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var refUid = (p.get('ref') || p.get('reelRef') || '').trim();
+      var reelId = (p.get('reelId') || '').trim();
+      if (refUid && refUid.length > 5) {
+        localStorage.setItem('toego_reel_commission_ref', JSON.stringify({
+          referrerId: refUid,
+          reelId: reelId,
+          commissionAmount: 1,
+          ts: Date.now()
+        }));
+      }
+    } catch(e) {}
+  })();
+
+  function parseExternalVideoLink(rawUrl) {
+    var u = String(rawUrl || '').trim();
+    if (!u) return null;
+    var ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (ytMatch && ytMatch[1]) {
+      return {
+        type: 'youtube',
+        embedUrl: 'https://www.youtube.com/embed/' + ytMatch[1] + '?autoplay=1&mute=1&playsinline=1&rel=0',
+        thumbUrl: 'https://img.youtube.com/vi/' + ytMatch[1] + '/hqdefault.jpg',
+        originalUrl: u
+      };
+    }
+    var igMatch = u.match(/instagram\.com\/(?:reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+    if (igMatch && igMatch[1]) {
+      return {
+        type: 'instagram',
+        embedUrl: 'https://www.instagram.com/reel/' + igMatch[1] + '/embed/',
+        thumbUrl: '',
+        originalUrl: u
+      };
+    }
+    if (/^https?:\/\//i.test(u)) {
+      return { type: 'link', embedUrl: u, thumbUrl: '', originalUrl: u };
+    }
+    return null;
+  }
+
+  function persistLocalReels() {
+    try { localStorage.setItem(REELS_CACHE_KEY, JSON.stringify(_approvedReels.slice(0, 30))); } catch(e) {}
+  }
+  function persistLocalLikes() {
+    try { localStorage.setItem(REEL_LIKES_KEY, JSON.stringify(Array.from(_likedReelIds))); } catch(e) {}
+  }
+  function persistLocalComments() {
+    try {
+      var obj = {};
+      _reelCommentsMap.forEach(function(v, k) { obj[k] = v; });
+      localStorage.setItem(REEL_COMMENTS_KEY, JSON.stringify(obj));
+    } catch(e) {}
+  }
+  function getLocalRequests() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(REEL_REQ_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch(e) { return []; }
+  }
+  function setLocalRequests(arr) {
+    try { localStorage.setItem(REEL_REQ_KEY, JSON.stringify(arr)); } catch(e) {}
+  }
+  function getLocalAccessReqs() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(UPLOAD_ACCESS_REQ_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch(e) { return []; }
+  }
+  function setLocalAccessReqs(arr) {
+    try { localStorage.setItem(UPLOAD_ACCESS_REQ_KEY, JSON.stringify(arr)); } catch(e) {}
+  }
+
+  function hydrateReelsInstant() {
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(REELS_CACHE_KEY) || 'null'); } catch(e) {}
+    _approvedReels = (Array.isArray(cached) && cached.length) ? cached : DEFAULT_REELS.slice();
+    _pendingReelRequests = getLocalRequests().filter(function(r) { return r && r.status === 'pending'; });
+    _uploadAccessRequests = getLocalAccessReqs().filter(function(r) { return r && r.status === 'pending'; });
+    syncFloatVideoCard();
+    updateAdminBadge();
+  }
+
+  function syncFloatVideoCard() {
+    var card = document.getElementById('tg-float-reel-card');
+    var vid = document.getElementById('tg-float-reel-video');
+    if (!card || !vid) return;
+    var closed = false;
+    try { closed = sessionStorage.getItem(FLOAT_REEL_CLOSED_KEY) === '1'; } catch(e) {}
+    if (closed) {
+      card.style.display = 'none';
+      try { vid.pause(); } catch(e) {}
+      return;
+    }
+    var firstReel = _approvedReels[0] || DEFAULT_REELS[0];
+    card.style.display = 'block';
+    if (firstReel && firstReel.videoUrl && (!firstReel.sourceType || firstReel.sourceType === 'video')) {
+      vid.style.display = 'block';
+      if (vid.src !== firstReel.videoUrl) vid.src = firstReel.videoUrl;
+      vid.muted = true;
+      vid.play().catch(function() {});
+    } else if (firstReel && firstReel.thumbUrl) {
+      vid.style.display = 'none';
+      card.style.backgroundImage = 'url("' + firstReel.thumbUrl + '")';
+      card.style.backgroundSize = 'cover';
+      card.style.backgroundPosition = 'center';
+    }
+  }
+
+  window.tgCloseFloatReelCard = function() {
+    var card = document.getElementById('tg-float-reel-card');
+    var vid = document.getElementById('tg-float-reel-video');
+    try { sessionStorage.setItem(FLOAT_REEL_CLOSED_KEY, '1'); } catch(e) {}
+    if (vid) { try { vid.pause(); } catch(e) {} }
+    if (card) card.style.display = 'none';
+  };
+
+  function updateAdminBadge() {
+    var badge = document.getElementById('tg-pending-badge');
+    var totalPending = _pendingReelRequests.length + _uploadAccessRequests.length;
+    if (badge) badge.textContent = String(totalPending);
+  }
+
+  window.tgSyncReelRoleUI = function() {
+    var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
+    var canUploadFile = !!(_isAdminUser || _isApprovedReelUser);
+    var fileInp = document.getElementById('tg-reel-file');
+    var lockBadge = document.getElementById('tg-upload-lock-badge');
+    var reqBtn = document.getElementById('tg-request-access-btn');
+    var notice = document.getElementById('tg-rupload-notice');
+    var titleEl = document.getElementById('tg-rupload-sheet-title');
+
+    if (fileInp) fileInp.disabled = !canUploadFile;
+    if (lockBadge) {
+      lockBadge.textContent = canUploadFile ? '🔓 UNLOCKED' : '🔒 LOCKED';
+      lockBadge.style.background = canUploadFile ? '#dcfce7' : '#fee2e2';
+      lockBadge.style.color = canUploadFile ? '#15803d' : '#b91c1c';
+    }
+    if (reqBtn) {
+      reqBtn.style.display = canUploadFile ? 'none' : 'block';
+      var alreadyRequested = !!(u && _uploadAccessRequests.some(function(r) { return r.uid === u.uid; }));
+      reqBtn.disabled = alreadyRequested;
+      reqBtn.textContent = alreadyRequested ? '⏳ Approval Request Pending' : '🔓 Request Upload Approval from Admin';
+    }
+    if (notice) notice.style.display = _isAdminUser ? 'none' : 'block';
+    if (titleEl) {
+      titleEl.textContent = _isAdminUser
+        ? 'Admin · Upload Reel or Link'
+        : (canUploadFile ? 'Approved Creator · Upload Reel' : 'Send Reel Link Request / Ask Access');
+    }
+    updateAdminBadge();
+  };
+
+  window.tgRequestReelUploadAccess = async function() {
+    var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
+    var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
+    var uname = (u && (u.displayName || (u.email || '').split('@')[0])) || 'Guest User';
+    var uid = u ? u.uid : ('guest_' + Date.now());
+    var reqObj = {
+      id: 'req_acc_' + Date.now(),
+      kind: 'upload_access',
+      uid: uid,
+      userEmail: (u && u.email) || '',
+      creator: uname,
+      status: 'pending',
+      createdAt: Date.now()
+    };
+    var list = getLocalAccessReqs();
+    list.unshift(reqObj);
+    setLocalAccessReqs(list);
+    _uploadAccessRequests = list.filter(function(r) { return r.status === 'pending'; });
+    window.tgSyncReelRoleUI();
+    if (dbRef && fvRef) {
+      await dbRef.collection('reel_upload_requests').add(Object.assign({}, reqObj, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+    }
+    toast('✓ Upload approval request admin ko bhej di gayi hai!', 'success');
+  };
+  function populateReelProductSelect() {
+    var sel = document.getElementById('tg-reel-product');
+    if (!sel) return;
+    var opts = '<option value="">-- No Product Link --</option>';
+    (allProducts || []).slice(0, 40).forEach(function(p) {
+      var label = (p.name || p.title || 'Product') + ' (' + fmtINR(getProductPrice(p)) + ')';
+      opts += '<option value="' + esc(p.id) + '">' + esc(label) + '</option>';
+    });
+    sel.innerHTML = opts;
+  }
+
+  /* Auto-play visible video slides & pause off-screen slides for ultra-smooth scrolling */
+  function attachReelAutoPlayObserver() {
+    var feed = document.getElementById('tg-reels-feed');
+    if (!feed) return;
+    if (_reelObserver) { try { _reelObserver.disconnect(); } catch(e) {} }
+    var videos = Array.from(feed.querySelectorAll('video'));
+    if (!videos.length) return;
+
+    if ('IntersectionObserver' in window) {
+      _reelObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          var v = entry.target;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
+            videos.forEach(function(other) {
+              if (other !== v) { try { other.pause(); } catch(e) {} }
+            });
+            v.muted = false;
+            v.play().catch(function() {
+              v.muted = true;
+              v.play().catch(function() {});
+            });
+          } else {
+            try { v.pause(); } catch(e) {}
+          }
+        });
+      }, { root: feed, threshold: [0.65] });
+
+      videos.forEach(function(v) { _reelObserver.observe(v); });
+    }
+    videos[0].muted = false;
+    videos[0].play().catch(function() { videos[0].muted = true; videos[0].play().catch(function() {}); });
+  }
+
+  function buildReelShareLink(r) {
+    var creatorId = r.creatorUid || (window.__TG_AUTH__ && window.__TG_AUTH__.currentUser && window.__TG_AUTH__.currentUser.uid) || '';
+    var base = r.productId
+      ? ('https://toego.in/product.html?id=' + encodeURIComponent(r.productId))
+      : 'https://toego.in/shop-home.html';
+    var sep = base.indexOf('?') === -1 ? '?' : '&';
+    var params = [];
+    if (creatorId) params.push('ref=' + encodeURIComponent(creatorId));
+    if (r.id) params.push('reelId=' + encodeURIComponent(r.id));
+    return params.length ? (base + sep + params.join('&')) : base;
+  }
+
+  function renderReelsFeed() {
+    var feed = document.getElementById('tg-reels-feed');
+    if (!feed) return;
+    var list = _approvedReels.length ? _approvedReels : DEFAULT_REELS;
+
+    feed.innerHTML = list.map(function(r, idx) {
+      var liked = _likedReelIds.has(r.id);
+      var baseLikes = Number(r.likes || 0);
+      var shownLikes = baseLikes + (liked ? 1 : 0);
+      var cmts = _reelCommentsMap.get(r.id) || [];
+      var prodLink = buildReelShareLink(r);
+      var prodText = r.productName ? (r.productName + (r.productPrice ? ' · ' + fmtINR(r.productPrice) : '')) : 'Shop TOEGO Product';
+
+      var mediaHtml = '';
+      if (r.sourceType === 'youtube' && r.embedUrl) {
+        mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      } else if (r.sourceType === 'instagram' && r.embedUrl) {
+        mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+      } else {
+        mediaHtml = '<video src="' + esc(r.videoUrl) + '" loop playsinline preload="' + (idx < 2 ? 'auto' : 'metadata') + '" onclick="this.paused ? this.play() : this.pause()"></video>';
+      }
+
+      return '<div class="tg-reel-slide" data-reel-id="' + esc(r.id) + '">' +
+        mediaHtml +
+        '<div class="tg-reel-overlay"></div>' +
+        '<div class="tg-reel-right">' +
+          '<button type="button" class="tg-reel-act-btn ' + (liked ? 'liked' : '') + '" onclick="tgToggleReelLike(\'' + esc(r.id) + '\', this)">' +
+            '<span class="tg-reel-act-circle">❤</span>' +
+            '<span class="tg-like-num">' + shownLikes + '</span>' +
+          '</button>' +
+          '<button type="button" class="tg-reel-act-btn" onclick="tgOpenReelComments(\'' + esc(r.id) + '\')">' +
+            '<span class="tg-reel-act-circle">💬</span>' +
+            '<span id="tg-rcnt-' + esc(r.id) + '">' + cmts.length + '</span>' +
+          '</button>' +
+          '<button type="button" class="tg-reel-act-btn" onclick="tgShareReel(\'' + esc(r.id) + '\')">' +
+            '<span class="tg-reel-act-circle">↗</span>' +
+            '<span>Share</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="tg-reel-bottom">' +
+          '<div class="tg-reel-creator">@' + esc(r.creator || 'TOEGO') + '</div>' +
+          '<div class="tg-reel-caption">' + esc(r.caption || '') + '</div>' +
+          '<a href="' + esc(prodLink) + '" class="tg-reel-prod-chip">🛍️ ' + esc(prodText) + ' · ₹1 Ref →</a>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    attachReelAutoPlayObserver();
+  }
+
+  window.tgOpenReels = function() {
+    var floatVid = document.getElementById('tg-float-reel-video');
+    if (floatVid) { try { floatVid.pause(); } catch(e) {} }
+    window.tgSyncReelRoleUI();
+    renderReelsFeed();
+    document.getElementById('tg-reels-modal')?.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.tgCloseReels = function() {
+    if (_reelObserver) { try { _reelObserver.disconnect(); } catch(e) {} _reelObserver = null; }
+    document.querySelectorAll('#tg-reels-feed video').forEach(function(v) {
+      try { v.pause(); } catch(e) {}
+    });
+    document.getElementById('tg-reels-modal')?.classList.remove('show');
+    document.body.style.overflow = '';
+    syncFloatVideoCard();
+  };
+
+  window.tgToggleReelLike = function(reelId, btn) {
+    var nowLiked = !_likedReelIds.has(reelId);
+    if (nowLiked) _likedReelIds.add(reelId);
+    else _likedReelIds.delete(reelId);
+    persistLocalLikes();
+
+    var reel = _approvedReels.find(function(x) { return x.id === reelId; });
+    var baseLikes = Number(reel && reel.likes || 0);
+    if (btn) {
+      btn.classList.toggle('liked', nowLiked);
+      var numEl = btn.querySelector('.tg-like-num');
+      if (numEl) numEl.textContent = String(baseLikes + (nowLiked ? 1 : 0));
+    }
+
+    var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
+    if (dbRef && fvRef && !String(reelId).startsWith('reel_')) {
+      dbRef.collection('reels').doc(reelId).update({
+        likes: fvRef.increment(nowLiked ? 1 : -1)
+      }).catch(function() {});
+    }
+  };
+
+  window.tgShareReel = async function(reelId) {
+    var reel = _approvedReels.find(function(x) { return x.id === reelId; });
+    var link = reel ? buildReelShareLink(reel) : 'https://toego.in/shop-home.html';
+    var shareText = '🎬 Watch TOEGO Reel: ' + (reel && reel.caption ? reel.caption : 'Shop now') + '\n👉 ' + link;
+    try {
+      if (navigator.share) await navigator.share({ title: 'TOEGO Reel', text: shareText, url: link });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(shareText); toast('Reel link copied', 'success'); }
+    } catch(e) {}
+  };
+
+  window.tgOpenReelComments = function(reelId) {
+    _activeCommentReelId = reelId;
+    var list = _reelCommentsMap.get(reelId) || [];
+    var cntEl = document.getElementById('tg-rcmt-count');
+    var listEl = document.getElementById('tg-rcmt-list');
+    if (cntEl) cntEl.textContent = String(list.length);
+    if (listEl) {
+      listEl.innerHTML = list.length ? list.map(function(c) {
+        return '<div class="tg-rcmt-item"><div class="tg-rcmt-user">' + esc(c.user || 'Customer') + '</div><div>' + esc(c.text || '') + '</div></div>';
+      }).join('') : '<div style="text-align:center;color:#64748b;padding:16px;font-size:12px;">No comments yet. Be the first!</div>';
+    }
+    document.getElementById('tg-rcomments-modal')?.classList.add('show');
+  };
+
+  window.tgCloseComments = function() {
+    _activeCommentReelId = null;
+    document.getElementById('tg-rcomments-modal')?.classList.remove('show');
+  };
+
+  window.tgPostReelComment = function(e) {
+    e.preventDefault();
+    if (!_activeCommentReelId) return;
+    var inp = document.getElementById('tg-rcmt-input');
+    var txt = (inp && inp.value || '').trim();
+    if (!txt) return;
+    var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
+    var uname = (u && (u.displayName || (u.email || '').split('@')[0])) || 'TOEGO Shopper';
+    var arr = _reelCommentsMap.get(_activeCommentReelId) || [];
+    arr.push({ user: uname, text: txt, ts: Date.now() });
+    _reelCommentsMap.set(_activeCommentReelId, arr);
+    persistLocalComments();
+    if (inp) inp.value = '';
+    var badge = document.getElementById('tg-rcnt-' + _activeCommentReelId);
+    if (badge) badge.textContent = String(arr.length);
+    window.tgOpenReelComments(_activeCommentReelId);
+    toast('Comment posted', 'success');
+  };
+
+  /* Client-side video conversion targeting ~1 MB - 2 MB range before Cloudinary upload */
+  async function convertVideoTo1to2MB(file, onStatus) {
+    var MAX_TARGET = 2 * 1024 * 1024;
+    var MIN_TARGET = 1 * 1024 * 1024;
+
+    if (!file) throw new Error('No video selected');
+    if (file.size <= MAX_TARGET && file.size >= MIN_TARGET) {
+      if (onStatus) onStatus('Video already in 1–2 MB range (' + (file.size / 1048576).toFixed(2) + ' MB)');
+      return file;
+    }
+
+    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+      if (file.size > MAX_TARGET) {
+        throw new Error('Video > 2 MB hai. 2 MB se chhoti video chunein ya Instagram/YouTube link paste karein.');
+      }
+      return file;
+    }
+
+    if (onStatus) onStatus('Converting video to ~1–2 MB…');
+
+    return new Promise(function(resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var vid = document.createElement('video');
+      vid.src = url;
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.crossOrigin = 'anonymous';
+
+      vid.addEventListener('error', function() {
+        URL.revokeObjectURL(url);
+        reject(new Error('Could not read video file'));
+      });
+
+      vid.addEventListener('loadedmetadata', function() {
+        var duration = Math.max(1, Math.min(35, vid.duration || 10));
+        var targetBytes = Math.min(MAX_TARGET - 120 * 1024, Math.max(MIN_TARGET + 150 * 1024, 1.5 * 1024 * 1024));
+        var bps = Math.max(320000, Math.min(2200000, Math.floor((targetBytes * 8) / duration)));
+
+        var w = vid.videoWidth || 540;
+        var h = vid.videoHeight || 960;
+        var maxDim = 720;
+        if (w > maxDim || h > maxDim) {
+          var scale = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * scale);
+          h = Math.round(h * scale);
+        }
+
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+
+        var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+          ? 'video/webm;codecs=vp8'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+        var stream = canvas.captureStream(24);
+        var recorder;
+        try {
+          recorder = mime
+            ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps })
+            : new MediaRecorder(stream, { videoBitsPerSecond: bps });
+        } catch(err) {
+          URL.revokeObjectURL(url);
+          reject(new Error('Video encoder failed'));
+          return;
+        }
+
+        var chunks = [];
+        recorder.ondataavailable = function(ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        recorder.onstop = function() {
+          URL.revokeObjectURL(url);
+          var outType = mime || 'video/webm';
+          var blob = new Blob(chunks, { type: outType });
+          var mb = (blob.size / 1048576).toFixed(2);
+          if (onStatus) onStatus('Converted size: ' + mb + ' MB');
+          if (blob.size > MAX_TARGET) {
+            reject(new Error('Converted video (' + mb + ' MB) 2 MB se zyada hai. Thodi chhoti clip try karein.'));
+            return;
+          }
+          resolve(new File([blob], 'toego_reel_1_2mb.webm', { type: outType }));
+        };
+
+        recorder.start(250);
+        vid.play().catch(function() {});
+
+        function drawFrame() {
+          if (vid.ended || vid.paused) {
+            try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
+            return;
+          }
+          ctx.drawImage(vid, 0, 0, w, h);
+          requestAnimationFrame(drawFrame);
+        }
+
+        vid.addEventListener('play', drawFrame, { once: true });
+        vid.addEventListener('ended', function() {
+          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
+        }, { once: true });
+
+        setTimeout(function() {
+          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
+        }, (duration + 1.5) * 1000);
+      }, { once: true });
+    });
+  }
+
+  async function uploadConvertedVideoToCloudinary(file, onStatus) {
+    var cloudName = 'dkbytis5y';
+    var uploadPreset = 'toego_unsigned';
+    try {
+      var dbRef = window.__TG_DB__;
+      if (dbRef) {
+        var cSnap = await dbRef.collection('siteSettings').doc('cloudinary').get().catch(function() { return null; });
+        if (cSnap && cSnap.exists) {
+          var cd = cSnap.data() || {};
+          if (cd.cloudName) cloudName = cd.cloudName;
+          if (cd.uploadPreset) uploadPreset = cd.uploadPreset;
+        }
+      }
+    } catch(e) {}
+
+    if (onStatus) onStatus('Uploading to Cloudinary (' + (file.size / 1048576).toFixed(2) + ' MB)…');
+    var fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', uploadPreset);
+    fd.append('folder', 'toego/reels');
+
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/video/upload', {
+      method: 'POST',
+      body: fd
+    });
+    if (!res.ok) throw new Error('Cloudinary upload failed');
+    var data = await res.json();
+    if (!data || !data.secure_url) throw new Error('No video URL returned from Cloudinary');
+    return data.secure_url;
+  }
+
+  window.tgOpenUploadSheet = function() {
+    populateReelProductSelect();
+    window.tgSyncReelRoleUI();
+    var st = document.getElementById('tg-convert-status');
+    if (st) st.textContent = '';
+    document.getElementById('tg-rupload-modal')?.classList.add('show');
+  };
+
+  window.tgCloseUploadSheet = function() {
+    document.getElementById('tg-rupload-modal')?.classList.remove('show');
+  };
+
+  window.tgSubmitReel = async function(e) {
+    e.preventDefault();
+    var fileInp = document.getElementById('tg-reel-file');
+    var linkInp = document.getElementById('tg-reel-link');
+    var capInp = document.getElementById('tg-reel-caption');
+    var prodSel = document.getElementById('tg-reel-product');
+    var statusEl = document.getElementById('tg-convert-status');
+    var btn = document.getElementById('tg-reel-submit-btn');
+
+    var rawFile = (fileInp && !fileInp.disabled && fileInp.files && fileInp.files[0]) ? fileInp.files[0] : null;
+    var rawLink = (linkInp && linkInp.value || '').trim();
+    var parsedLink = rawLink ? parseExternalVideoLink(rawLink) : null;
+
+    if (!rawFile && !parsedLink) {
+      toast('Instagram/YouTube link daalein ya approved video file chunein', 'error');
+      return;
+    }
+
+    var pid = prodSel ? prodSel.value : '';
+    var prodObj = (allProducts || []).find(function(x) { return x.id === pid; });
+    var caption = (capInp && capInp.value || '').trim() || (prodObj ? (prodObj.name || prodObj.title) : 'TOEGO Reel');
+    var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
+    var creatorName = (u && (u.displayName || (u.email || '').split('@')[0])) || 'TOEGO User';
+    var creatorUid = u ? u.uid : '';
+    var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
+
+    btn.disabled = true;
+    try {
+      var mediaUrl = '';
+      var embedUrl = '';
+      var thumbUrl = '';
+      var sourceType = 'video';
+      var sizeMB = 0;
+
+      if (rawFile) {
+        if (!_isAdminUser && !_isApprovedReelUser) {
+          throw new Error('Direct video upload locked hai. Pehle Request Approval bhejein ya YT/IG link use karein.');
+        }
+        var convertedFile = await convertVideoTo1to2MB(rawFile, function(msg) {
+          if (statusEl) statusEl.textContent = msg;
+        });
+        mediaUrl = await uploadConvertedVideoToCloudinary(convertedFile, function(msg) {
+          if (statusEl) statusEl.textContent = msg;
+        });
+        sizeMB = Number((convertedFile.size / 1048576).toFixed(2));
+        sourceType = 'video';
+      } else if (parsedLink) {
+        mediaUrl = parsedLink.originalUrl;
+        embedUrl = parsedLink.embedUrl;
+        thumbUrl = parsedLink.thumbUrl;
+        sourceType = parsedLink.type;
+      }
+
+      var reelRecord = {
+        id: 'reel_' + Date.now(),
+        creator: creatorName,
+        creatorUid: creatorUid,
+        caption: caption,
+        videoUrl: mediaUrl,
+        embedUrl: embedUrl,
+        thumbUrl: thumbUrl,
+        sourceType: sourceType,
+        sizeMB: sizeMB,
+        productId: prodObj ? prodObj.id : '',
+        productName: prodObj ? (prodObj.name || prodObj.title || '') : '',
+        productPrice: prodObj ? getProductPrice(prodObj) : 0,
+        likes: 0,
+        createdAt: Date.now()
+      };
+
+      /* Admin uploads directly to live feed; normal users & external links go to admin approval queue */
+      if (_isAdminUser && rawFile) {
+        reelRecord.approved = true;
+        reelRecord.status = 'approved';
+        _approvedReels.unshift(reelRecord);
+        persistLocalReels();
+        syncFloatVideoCard();
+        renderReelsFeed();
+        if (dbRef && fvRef) {
+          var docRef = await dbRef.collection('reels').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
+          if (docRef && docRef.id) {
+            reelRecord.id = docRef.id;
+            persistLocalReels();
+          }
+        }
+        toast('✓ Reel uploaded (1–2 MB) & live!', 'success');
+      } else {
+        reelRecord.approved = false;
+        reelRecord.status = 'pending';
+        var reqList = getLocalRequests();
+        reqList.unshift(reelRecord);
+        setLocalRequests(reqList);
+        _pendingReelRequests = reqList.filter(function(r) { return r.status === 'pending'; });
+        updateAdminBadge();
+        if (dbRef && fvRef) {
+          await dbRef.collection('reel_requests').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+        }
+        toast('✓ Reel request admin ko bhej di gayi! Approve hone par feed mein aayegi.', 'success');
+      }
+
+      if (fileInp) fileInp.value = '';
+      if (linkInp) linkInp.value = '';
+      if (capInp) capInp.value = '';
+      window.tgCloseUploadSheet();
+    } catch(err) {
+      if (statusEl) statusEl.textContent = '⚠ ' + (err.message || 'Submission failed');
+      toast(err.message || 'Submission failed', 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  /* Combined Admin Sheet: Reel Requests + User Upload Access Requests + 30 Theme Templates */
+  window.tgOpenAdminSheet = function() {
+    if (!_isAdminUser) return;
+    renderAdminTplGrid();
+    var listEl = document.getElementById('tg-radmin-requests-list');
+    if (!listEl) return;
+
+    var html = '';
+
+    if (_uploadAccessRequests.length) {
+      _uploadAccessRequests.forEach(function(acc) {
+        html += '<div class="tg-rreq-card">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-weight:800;color:#b45309;">🔓 Upload Access Request · @' + esc(acc.creator || 'User') + '</div>' +
+            '<div style="font-size:11px;color:#475569;">User ID: ' + esc(acc.uid || '') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+            '<button type="button" class="tg-rapprove-btn" onclick="tgGrantUploadAccess(\'' + esc(acc.id) + '\')">Allow Upload</button>' +
+            '<button type="button" class="tg-rreject-btn" onclick="tgDenyUploadAccess(\'' + esc(acc.id) + '\')">Deny</button>' +
+          '</div>' +
+        '</div>';
+      });
+    }
+
+    if (_pendingReelRequests.length) {
+      _pendingReelRequests.forEach(function(req) {
+        var typeTag = (req.sourceType || 'video').toUpperCase();
+        html += '<div class="tg-rreq-card">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-weight:800;">🎬 [' + esc(typeTag) + '] @' + esc(req.creator || 'User') + (req.sizeMB ? ' (' + esc(req.sizeMB) + ' MB)' : '') + '</div>' +
+            '<div style="color:#475569;margin-top:2px;">' + esc(req.caption || '') + '</div>' +
+            (req.videoUrl ? '<div style="font-size:10.5px;color:#0284c7;word-break:break-all;margin-top:2px;">' + esc(req.videoUrl) + '</div>' : '') +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-shrink:0;">' +
+            '<button type="button" class="tg-rapprove-btn" onclick="tgApproveReelRequest(\'' + esc(req.id) + '\')">Approve</button>' +
+            '<button type="button" class="tg-rreject-btn" onclick="tgRejectReelRequest(\'' + esc(req.id) + '\')">Reject</button>' +
+          '</div>' +
+        '</div>';
+      });
+    }
+
+    if (!html) {
+      html = '<div style="text-align:center;color:#64748b;padding:14px;font-size:12px;">No pending requests right now.</div>';
+    }
+
+    listEl.innerHTML = html;
+    document.getElementById('tg-radmin-modal')?.classList.add('show');
+  };
+
+  window.tgCloseAdminSheet = function() {
+    document.getElementById('tg-radmin-modal')?.classList.remove('show');
+  };
+
+  window.tgGrantUploadAccess = async function(reqId) {
+    if (!_isAdminUser) return;
+    var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
+    var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
+    setLocalAccessReqs(allAcc);
+    _uploadAccessRequests = allAcc.filter(function(r) { return r.status === 'pending'; });
+    updateAdminBadge();
+
+    var dbRef = window.__TG_DB__;
+    if (dbRef && acc) {
+      if (acc.uid && !String(acc.uid).startsWith('guest_')) {
+        await dbRef.collection('users').doc(acc.uid).set({ reelApproved: true, canUploadReels: true }, { merge: true }).catch(function() {});
+      }
+      if (acc.firestoreReqId) {
+        await dbRef.collection('reel_upload_requests').doc(acc.firestoreReqId).update({ status: 'approved' }).catch(function() {});
+      }
+    }
+    toast('✓ User ko video upload approval de diya gaya!', 'success');
+    window.tgOpenAdminSheet();
+  };
+
+  window.tgDenyUploadAccess = async function(reqId) {
+    if (!_isAdminUser) return;
+    var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
+    var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
+    setLocalAccessReqs(allAcc);
+    _uploadAccessRequests = allAcc.filter(function(r) { return r.status === 'pending'; });
+    updateAdminBadge();
+    var dbRef = window.__TG_DB__;
+    if (dbRef && acc && acc.firestoreReqId) {
+      await dbRef.collection('reel_upload_requests').doc(acc.firestoreReqId).delete().catch(function() {});
+    }
+    toast('Access request denied', 'info');
+    window.tgOpenAdminSheet();
+  };
+
+  window.tgApproveReelRequest = async function(reqId) {
+    if (!_isAdminUser) return;
+    var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
+    if (!req) return;
+    req.approved = true;
+    req.status = 'approved';
+    _approvedReels.unshift(req);
+    persistLocalReels();
+
+    var allReq = getLocalRequests().map(function(r) { return r.id === reqId ? req : r; });
+    setLocalRequests(allReq);
+    _pendingReelRequests = allReq.filter(function(r) { return r.status === 'pending'; });
+    updateAdminBadge();
+    syncFloatVideoCard();
+    renderReelsFeed();
+
+    var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
+    if (dbRef && fvRef) {
+      await dbRef.collection('reels').add(Object.assign({}, req, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+      if (req.firestoreReqId) {
+        await dbRef.collection('reel_requests').doc(req.firestoreReqId).update({ status: 'approved', approved: true }).catch(function() {});
+      }
+    }
+    toast('✓ Reel approved & live in feed!', 'success');
+    window.tgOpenAdminSheet();
+  };
+
+  window.tgRejectReelRequest = async function(reqId) {
+    if (!_isAdminUser) return;
+    var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
+    var allReq = getLocalRequests().filter(function(r) { return r.id !== reqId; });
+    setLocalRequests(allReq);
+    _pendingReelRequests = allReq.filter(function(r) { return r.status === 'pending'; });
+    updateAdminBadge();
+    var dbRef = window.__TG_DB__;
+    if (dbRef && req && req.firestoreReqId) {
+      await dbRef.collection('reel_requests').doc(req.firestoreReqId).delete().catch(function() {});
+    }
+    toast('Reel request rejected', 'info');
+    window.tgOpenAdminSheet();
+  };
+
+  /* ₹1 Wallet Commission Credit When an Order is Placed via Reel Link */
+  function attachReelOrderCommissionListener(dbRef, fvRef, authRef) {
+    if (!dbRef || !fvRef || !authRef) return;
+    var creditedOrderIds = new Set();
+    try {
+      var prev = JSON.parse(localStorage.getItem('toego_reel_credited_orders') || '[]');
+      if (Array.isArray(prev)) creditedOrderIds = new Set(prev);
+    } catch(e) {}
+
+    authRef.onAuthStateChanged(function(u) {
+      if (!u) return;
+      dbRef.collection('orders').where('userId', '==', u.uid).limit(15).onSnapshot(function(snap) {
+        if (!snap || !snap.docs) return;
+        snap.docs.forEach(async function(doc) {
+          if (creditedOrderIds.has(doc.id)) return;
+          var ord = doc.data() || {};
+          var refData = null;
+          try { refData = JSON.parse(localStorage.getItem('toego_reel_commission_ref') || 'null'); } catch(e) {}
+          var referrerId = ord.reelCreatorUid || ord.referrerId || (refData && refData.referrerId) || '';
+          if (!referrerId || referrerId === u.uid) return;
+
+          creditedOrderIds.add(doc.id);
+          try { localStorage.setItem('toego_reel_credited_orders', JSON.stringify(Array.from(creditedOrderIds).slice(-60))); } catch(e) {}
+
+          try {
+            await dbRef.collection('users').doc(referrerId).collection('wallet').doc('summary').set({
+              balance: fvRef.increment(1),
+              totalEarned: fvRef.increment(1),
+              reelCommissionEarned: fvRef.increment(1),
+              updatedAt: fvRef.serverTimestamp()
+            }, { merge: true });
+
+            await dbRef.collection('referrals').add({
+              referrerId: referrerId,
+              buyerId: u.uid,
+              orderId: doc.id,
+              reelId: ord.reelId || (refData && refData.reelId) || '',
+              source: 'reel_link',
+              commissionAmount: 1,
+              status: 'credited',
+              createdAt: fvRef.serverTimestamp()
+            });
+          } catch(err) {}
+        });
+      }, function() {});
+    });
+  }
+
+  /* Instant Boot + Zero-Reload Back Navigation */
   function hydrateInstantState() {
     applyAnimationTemplate(window.__TOEGO_BOOT_TPL_ID__ || 1, false);
     cartItems = getGuestCart();
-    var instantProds = readInstantProducts();
-    if (instantProds.length) {
-      allProducts = instantProds.filter(isProductVisible);
-      if (!allProducts.length) allProducts = instantProds;
+    hydrateReelsInstant();
+    allProducts = readInstantProducts();
+    if (allProducts.length) {
+      var vis = allProducts.filter(isProductVisible);
+      if (vis.length) allProducts = vis;
       startHeroDealRotation(allProducts);
     }
     var cachedCats = getCache(CATS_CACHE, CATS_TTL);
@@ -2032,7 +3213,7 @@
     CONFIG = mergeDeep(DEFAULT_CONFIG, getCache(CFG_CACHE, CFG_TTL) || {});
     updateCartBadge();
     renderAll(true);
-    if (allProducts.length) renderProducts(true);
+    renderProducts(true);
   }
 
   hydrateInstantState();
@@ -2049,7 +3230,7 @@
       _catsServerConfirmed = true;
       render3DCategories();
     }
-  }, 1000);
+  }, 600);
 
   var _messaging = null;
   var VAPID_KEY = "BAn0Fb7ff1ZDDrvbE-IFvBNWAZTD1tUb7XE3bYxv1p8wo-C4v7AeIlwDGMwX-DuKVPx5ZuOmxrhM_pxnHc3_QUY";
@@ -2109,7 +3290,7 @@
   function bootFirebaseWhenReady(attempts) {
     attempts = attempts || 0;
     if (typeof firebase === 'undefined' || !firebase.firestore) {
-      if (attempts < 40) setTimeout(function() { bootFirebaseWhenReady(attempts + 1); }, 60);
+      if (attempts < 40) setTimeout(function() { bootFirebaseWhenReady(attempts + 1); }, 40);
       return;
     }
 
@@ -2130,6 +3311,8 @@
     window.__TG_AUTH__ = authRef;
     window.__TG_DB__ = dbRef;
     window.__TG_FV__ = fvRef;
+
+    attachReelOrderCommissionListener(dbRef, fvRef, authRef);
 
     try {
       if (firebase.messaging && (!firebase.messaging.isSupported || firebase.messaging.isSupported())) {
@@ -2169,12 +3352,47 @@
         ]);
         toast('✓ Saved festival template #' + id, 'success');
       } catch(e) { toast('Saved locally', 'info'); }
-      tgCloseAdminTplModal();
+      if (document.getElementById('tg-radmin-modal')?.classList.contains('show')) {
+        window.tgOpenAdminSheet();
+      }
     };
+
+    /* Live Firestore Reels & Admin Approval Sync */
+    dbRef.collection('reels').limit(30).onSnapshot(function(snap) {
+      if (!snap || !snap.docs) return;
+      var remoteReels = snap.docs.map(function(d) {
+        return Object.assign({}, d.data(), { id: d.id });
+      }).filter(function(r) { return r.approved !== false && r.status !== 'pending' && r.videoUrl; });
+      if (remoteReels.length) {
+        _approvedReels = remoteReels;
+        persistLocalReels();
+        syncFloatVideoCard();
+        if (document.getElementById('tg-reels-modal')?.classList.contains('show')) renderReelsFeed();
+      }
+    }, function() {});
+
+    dbRef.collection('reel_requests').where('status', '==', 'pending').onSnapshot(function(snap) {
+      if (!snap || !snap.docs) return;
+      _pendingReelRequests = snap.docs.map(function(d) {
+        var raw = d.data() || {};
+        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id });
+      });
+      updateAdminBadge();
+    }, function() {});
+
+    dbRef.collection('reel_upload_requests').where('status', '==', 'pending').onSnapshot(function(snap) {
+      if (!snap || !snap.docs) return;
+      _uploadAccessRequests = snap.docs.map(function(d) {
+        var raw = d.data() || {};
+        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id });
+      });
+      updateAdminBadge();
+    }, function() {});
 
     if (authRef) {
       authRef.onAuthStateChanged(async function(u) {
         var lb = document.getElementById('tg-mlogin-btn'), am = document.getElementById('tg-maccount-btn-m');
+        _isApprovedReelUser = false;
         try {
           var urlAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
           var flagAdmin = localStorage.getItem('toego_is_admin') === '1';
@@ -2186,11 +3404,14 @@
               dbRef.collection('users').doc(u.uid).get().catch(function() { return null; })
             ]);
             var admDoc = res[0], usrDoc = res[1];
-            setAdminButtonVisible(!!(admDoc && admDoc.exists) || !!(usrDoc && usrDoc.exists && (usrDoc.data().isAdmin === true || String(usrDoc.data().role || '').toLowerCase() === 'admin')));
+            var uData = (usrDoc && usrDoc.exists && usrDoc.data()) || {};
+            _isApprovedReelUser = !!(uData.reelApproved === true || uData.canUploadReels === true);
+            setAdminButtonVisible(!!(admDoc && admDoc.exists) || !!(usrDoc && usrDoc.exists && (uData.isAdmin === true || String(uData.role || '').toLowerCase() === 'admin')));
           } else {
             setAdminButtonVisible(false);
           }
         } catch(e) {}
+        window.tgSyncReelRoleUI();
 
         if (u) {
           if (lb) lb.href = 'account.html'; if (am) am.href = 'account.html';
