@@ -5,13 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>My Wishlist — TOEGO</title>
 
-<!-- ✅ Preconnect & DNS Prefetch -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://firestore.googleapis.com">
-<link rel="dns-prefetch" href="https://www.gstatic.com">
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
-<!-- ✅ INSTANT NAVIGATION (Chrome) -->
 <script type="speculationrules">
 {
   "prerender": [
@@ -24,178 +23,318 @@
 }
 </script>
 
-<!-- ✅ Firebase Scripts with DEFER (Page rendering block nahi hogi) -->
-<script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
-<script defer src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#064e3b" id="tg-theme-meta">
 
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-<meta name="theme-color" content="#2874f0" id="tg-theme-meta">
+<script>
+(function() {
+  var TPL_THEMES = {
+    1:  { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#047857', fg:'#ffffff' },
+    2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a' },
+    3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff' },
+    4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff' },
+    5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde047' },
+    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde047' },
+    7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff' },
+    8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff' },
+    9:  { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#c2410c', fg:'#fde047' },
+    10: { top:'#7f1d1d', mid:'#dc2626', tint:'#fee2e2', accent:'#ffedd5', badge:'#dc2626', fg:'#ffffff' },
+    11: { top:'#0c4a6e', mid:'#0284c7', tint:'#e0f2fe', accent:'#fef08a', badge:'#0284c7', fg:'#ffffff' },
+    12: { top:'#9a3412', mid:'#ea580c', tint:'#ffedd5', accent:'#fde047', badge:'#ea580c', fg:'#fde047' },
+    13: { top:'#881337', mid:'#e11d48', tint:'#ffe4e6', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff' },
+    14: { top:'#172554', mid:'#1d4ed8', tint:'#dbeafe', accent:'#fef08a', badge:'#1d4ed8', fg:'#fef08a' },
+    15: { top:'#1e3a8a', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    16: { top:'#451a03', mid:'#b45309', tint:'#fef3c7', accent:'#ffd700', badge:'#b45309', fg:'#fef08a' },
+    17: { top:'#78350f', mid:'#d97706', tint:'#fef3c7', accent:'#fef08a', badge:'#d97706', fg:'#ffffff' },
+    18: { top:'#0c4a6e', mid:'#0369a1', tint:'#e0f2fe', accent:'#bae6fd', badge:'#0369a1', fg:'#ffffff' },
+    19: { top:'#115e59', mid:'#0d9488', tint:'#ccfbf1', accent:'#fef08a', badge:'#0d9488', fg:'#ffffff' },
+    20: { top:'#0f172a', mid:'#1d4ed8', tint:'#dbeafe', accent:'#a5f3fc', badge:'#0284c7', fg:'#ffffff' },
+    21: { top:'#2e1065', mid:'#6d28d9', tint:'#ede9fe', accent:'#ffe500', badge:'#7c3aed', fg:'#ffffff' },
+    22: { top:'#14532d', mid:'#15803d', tint:'#dcfce7', accent:'#ffe500', badge:'#15803d', fg:'#ffffff' },
+    23: { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#fed7aa', badge:'#ea580c', fg:'#ffffff' },
+    24: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#dc2626', fg:'#ffffff' },
+    25: { top:'#3b0764', mid:'#9333ea', tint:'#f3e8ff', accent:'#ffe500', badge:'#9333ea', fg:'#ffffff' },
+    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde047' },
+    27: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff' },
+    28: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#059669', fg:'#ffffff' },
+    29: { top:'#14532d', mid:'#16a34a', tint:'#dcfce7', accent:'#86efac', badge:'#16a34a', fg:'#ffffff' },
+    30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffe500' }
+  };
+  window.__TOEGO_TPL_THEMES__ = TPL_THEMES;
+
+  function parseTpl(raw) {
+    if (raw == null) return 15;
+    var m = String(raw).match(/(\d+)/);
+    if (!m) return 15;
+    var n = parseInt(m[1], 10);
+    return (n >= 1 && n <= 30) ? n : 15;
+  }
+
+  var bootTid = 15;
+  try {
+    var qp = new URLSearchParams(window.location.search).get('tpl');
+    if (qp) bootTid = parseTpl(qp);
+    else bootTid = parseTpl(
+      localStorage.getItem('toego_anim_template_30') ||
+      localStorage.getItem('toego_active_tpl') ||
+      sessionStorage.getItem('toego_anim_template_30') ||
+      '15'
+    );
+  } catch(e) {}
+
+  window.__TOEGO_APPLY_WISHLIST_THEME__ = function(rawVal) {
+    var tid = parseTpl(rawVal);
+    var th = TPL_THEMES[tid] || TPL_THEMES[15];
+    var r = document.documentElement;
+    r.style.setProperty('--tg-hero-top', th.top);
+    r.style.setProperty('--tg-hero-mid', th.mid);
+    r.style.setProperty('--tg-primary', th.mid);
+    r.style.setProperty('--tg-primary-dark', th.top);
+    r.style.setProperty('--tg-page-tint', th.tint);
+    r.style.setProperty('--tg-fest-accent', th.accent);
+    r.style.setProperty('--tg-fest-badge-bg', th.badge);
+    r.style.setProperty('--tg-fest-badge-fg', th.fg);
+
+    var meta = document.getElementById('tg-theme-meta');
+    if (meta) meta.setAttribute('content', th.top);
+    if (document.body) {
+      document.body.style.background = 'linear-gradient(180deg, ' + th.tint + ' 0%, #f3f5f9 240px, #f1f3f6 100%)';
+    }
+    try {
+      localStorage.setItem('toego_anim_template_30', String(tid));
+      localStorage.setItem('toego_active_tpl', String(tid));
+      sessionStorage.setItem('toego_anim_template_30', String(tid));
+    } catch(e) {}
+  };
+
+  window.__TOEGO_APPLY_WISHLIST_THEME__(bootTid);
+})();
+</script>
+
 <style>
+:root {
+  --tg-hero-top: #1e3a8a;
+  --tg-hero-mid: #2563eb;
+  --tg-primary: #2563eb;
+  --tg-primary-dark: #1e3a8a;
+  --tg-page-tint: #eff6ff;
+  --tg-fest-accent: #ffe500;
+  --tg-fest-badge-bg: #fb641b;
+  --tg-fest-badge-fg: #ffffff;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100vw; overflow-x: hidden; background: #f1f3f6; font-family: 'Roboto', Arial, sans-serif; color: #212121; -webkit-font-smoothing: antialiased; }
+html, body {
+  margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100vw; overflow-x: hidden;
+  background: linear-gradient(180deg, var(--tg-page-tint) 0%, #f3f5f9 240px, #f1f3f6 100%);
+  font-family: 'Inter', 'Roboto', Arial, sans-serif; color: #0f172a; -webkit-font-smoothing: antialiased;
+}
 img { max-width: 100%; display: block; }
 button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
 input, select, textarea { font: inherit; }
 a { color: inherit; text-decoration: none; }
 header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_footer, #footer, .o_footer_copyright, .o_breadcrumb, .breadcrumb, .o_website_edit_toolbar, .o_notification_manager, .o_editor_banner, .o_loading_indicator { display: none !important; visibility: hidden !important; height: 0 !important; width: 0 !important; overflow: hidden !important; }
 
-.tg-hd { background: #2874f0; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 1px 4px rgba(0,0,0,0.15); width: 100%; }
-.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 58px; }
-.tg-hd-back { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; flex-shrink: 0; }
-.tg-hd-back:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-back svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-title { flex: 1; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
-.tg-hd-count { font-size: 12.5px; font-weight: 500; opacity: 0.85; }
-.tg-hd-actions { display: flex; gap: 2px; flex-shrink: 0; }
-.tg-hd-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; position: relative; }
-.tg-hd-btn:hover { background: rgba(255,255,255,0.12); }
-.tg-hd-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tg-hd-badge { position: absolute; top: 4px; right: 4px; background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid #2874f0; }
+/* Glass Tirchi Shine Line while images load */
+.tg-glass-sheen { position: relative; overflow: hidden; }
+.tg-glass-sheen.is-loading::after {
+  content: ''; position: absolute; top: -45%; bottom: -45%; right: -85%; width: 64%;
+  background: linear-gradient(112deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.18) 28%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.18) 72%, rgba(255,255,255,0) 100%);
+  transform: skewX(-24deg); animation: tgGlassTirchi 1.1s cubic-bezier(.4,0,.2,1) infinite;
+  pointer-events: none; z-index: 6;
+}
+@keyframes tgGlassTirchi { 0% { right: -75%; opacity: .3; } 50% { opacity: 1; } 100% { right: 125%; opacity: .2; } }
 
-.tg-wrap { padding-top: 58px; padding-bottom: 76px; min-height: 100vh; }
+.tg-hd {
+  background: linear-gradient(135deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 100%);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  box-shadow: 0 4px 16px rgba(15,23,42,0.18); width: 100%; transition: background .25s ease;
+}
+.tg-hd-inner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; height: 58px; max-width: 1200px; margin: 0 auto; }
+.tg-hd-back {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 50%; flex-shrink: 0;
+}
+.tg-hd-back:hover { background: rgba(255,255,255,0.24); }
+.tg-hd-back svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-title { flex: 1; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; display: flex; align-items: center; gap: 8px; }
+.tg-hd-count { font-size: 12px; font-weight: 800; color: var(--tg-fest-accent); background: rgba(0,0,0,0.24); padding: 2px 8px; border-radius: 999px; }
+.tg-hd-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tg-hd-btn {
+  width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+  color: #fff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 50%; position: relative;
+}
+.tg-hd-btn:hover { background: rgba(255,255,255,0.24); }
+.tg-hd-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tg-hd-badge {
+  position: absolute; top: -3px; right: -3px; background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg);
+  font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px;
+}
+
+.tg-wrap { padding-top: 58px; padding-bottom: 84px; min-height: 100vh; }
 .tg-container { max-width: 1200px; margin: 0 auto; padding: 12px; }
 
-.tg-toolbar { background: #fff; border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); flex-wrap: wrap; }
+.tg-toolbar {
+  background: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 3px 12px rgba(15,23,42,0.06); border: 1px solid #f0f1f4; flex-wrap: wrap;
+}
 .tg-toolbar-info { flex: 1; min-width: 0; }
-.tg-toolbar-title { font-size: 15px; font-weight: 800; color: #212121; }
-.tg-toolbar-sub { font-size: 12px; color: #666; margin-top: 2px; }
-.tg-toolbar-btn { padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; transition: all .15s; border: 1.5px solid transparent; white-space: nowrap; }
-.tg-toolbar-btn.primary { background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; box-shadow: 0 4px 12px rgba(40,116,240,0.3); }
-.tg-toolbar-btn.primary:hover { filter: brightness(1.05); }
-.tg-toolbar-btn.danger { background: #fff; color: #d32f2f; border-color: #ffcdd2; }
-.tg-toolbar-btn.danger:hover { background: #ffebee; }
-.tg-toolbar-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tg-toolbar-title { font-size: 15px; font-weight: 900; color: #0f172a; }
+.tg-toolbar-sub { font-size: 12px; color: #64748b; margin-top: 2px; font-weight: 600; }
+.tg-toolbar-btn {
+  padding: 9px 15px; border-radius: 10px; font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 6px; transition: all .15s;
+  border: 1.5px solid transparent; white-space: nowrap;
+}
+.tg-toolbar-btn.primary {
+  background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top));
+  color: #fff; box-shadow: 0 4px 12px rgba(15,23,42,0.18);
+}
+.tg-toolbar-btn.primary:hover { filter: brightness(1.06); }
+.tg-toolbar-btn.danger { background: #fff; color: #dc2626; border-color: #fecaca; }
+.tg-toolbar-btn.danger:hover { background: #fef2f2; border-color: #f87171; }
+.tg-toolbar-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .tg-toolbar-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.tg-wishlist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tg-wishlist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
 @media (min-width: 600px) { .tg-wishlist { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 900px) { .tg-wishlist { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 1200px) { .tg-wishlist { grid-template-columns: repeat(5, 1fr); } }
 
-/* ⚡ PERFORMANCE BOOST: content-visibility lagaya hai */
-.tg-card { background: #fff; border: 1px solid #ececec; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .22s, transform .22s, border-color .22s; box-shadow: 0 1px 2px rgba(15,23,41,0.04); position: relative; contain: layout style paint; content-visibility: auto; contain-intrinsic-size: auto 300px; }
-.tg-card:hover { box-shadow: 0 10px 24px rgba(15,23,41,0.10); transform: translateY(-3px); border-color: #dfe6f3; }
-.tg-card-img { aspect-ratio: 1/1; position: relative; overflow: hidden; background: linear-gradient(135deg,#fafbfc,#eef1f6); cursor: pointer; }
-.tg-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
-.tg-card:hover .tg-card-img img { transform: scale(1.05); }
-.tg-card-badges { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 3; max-width: 70%; }
-.tg-card-badge { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
-.tg-card-badge.sale { background: linear-gradient(135deg,#ff4d4d,#d32f2f); }
-.tg-card-badge.hot { background: linear-gradient(135deg,#ff6161,#fb641b); }
-.tg-card-badge.new { background: linear-gradient(135deg,#16a34a,#15803d); }
-.tg-card-badge.out { background: linear-gradient(135deg,#616161,#424242); }
+.tg-card {
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; transition: box-shadow .2s, transform .2s, border-color .2s;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.05); position: relative;
+  contain: layout style paint; content-visibility: auto; contain-intrinsic-size: auto 295px;
+}
+.tg-card:hover { box-shadow: 0 10px 24px rgba(15,23,42,0.11); transform: translateY(-2px); border-color: var(--tg-hero-mid); }
+.tg-card-img { aspect-ratio: 1/1; position: relative; overflow: hidden; background: #f1f5f9; cursor: pointer; }
+.tg-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease, opacity .2s ease; }
+.tg-card:hover .tg-card-img img { transform: scale(1.04); }
+.tg-card-badges { position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 4; max-width: 70%; }
+.tg-card-badge { background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+.tg-card-badge.new { background: #16a34a; color: #fff; }
+.tg-card-badge.out { background: #475569; color: #fff; }
 
-/* ⚡ PERFORMANCE FIX: backdrop-filter hataya, solid bg diya */
-.tg-card-remove { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.95); display: flex; align-items: center; justify-content: center; z-index: 3; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all .18s; }
-.tg-card-remove:hover { background: #ffebee; transform: scale(1.1); }
-.tg-card-remove svg { width: 15px; height: 15px; stroke: #ff4343; fill: #ff4343; stroke-width: 2; }
+.tg-card-remove {
+  position: absolute; top: 8px; right: 8px; width: 31px; height: 31px; border-radius: 50%;
+  background: rgba(255,255,255,0.96); display: flex; align-items: center; justify-content: center;
+  z-index: 4; box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: transform .15s;
+}
+.tg-card-remove:hover { background: #fee2e2; transform: scale(1.08); }
+.tg-card-remove svg { width: 14px; height: 14px; stroke: #ef4444; fill: #ef4444; stroke-width: 2; }
 
-.tg-card-body { padding: 10px 10px 12px; display: flex; flex-direction: column; flex: 1; gap: 5px; }
-.tg-card-rating { display: inline-flex; align-items: center; gap: 4px; background: #eaf7ee; padding: 3px 8px; border-radius: 999px; align-self: flex-start; line-height: 1; border: 1px solid #d7f0df; }
-.tg-card-rating-star { color: #167c3b; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
-.tg-card-rating-star svg { width: 8px; height: 8px; fill: #167c3b; }
-.tg-card-rating-count { color: #5c7a68; font-size: 9px; font-weight: 600; }
-.tg-card-rating.no-rating { background: #f4f5f7; border-color: #eceef1; }
-.tg-card-rating.no-rating .tg-card-rating-star { color: #8a8f96; }
-.tg-card-rating.no-rating .tg-card-rating-star svg { fill: #8a8f96; }
-.tg-card-title { font-size: 12.5px; line-height: 1.4; color: #1a1d21; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 35px; cursor: pointer; letter-spacing: -0.1px; }
-.tg-card-title:hover { color: #2874f0; }
+.tg-card-body { padding: 10px 10px 11px; display: flex; flex-direction: column; flex: 1; gap: 5px; }
+.tg-card-rating { display: inline-flex; align-items: center; gap: 4px; background: #e8f8ee; padding: 3px 8px; border-radius: 999px; align-self: flex-start; line-height: 1; border: 1px solid #bbf7d0; }
+.tg-card-rating-star { color: #15803d; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 2px; }
+.tg-card-rating-star svg { width: 8px; height: 8px; fill: #15803d; }
+.tg-card-rating-count { color: #166534; font-size: 9px; font-weight: 700; }
+.tg-card-rating.no-rating { background: var(--tg-page-tint); border-color: transparent; }
+.tg-card-rating.no-rating .tg-card-rating-star { color: var(--tg-hero-mid); }
+.tg-card-rating.no-rating .tg-card-rating-star svg { fill: var(--tg-hero-mid); }
+
+.tg-card-title { font-size: 12.5px; line-height: 1.38; color: #0f172a; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px; cursor: pointer; }
+.tg-card-title:hover { color: var(--tg-hero-mid); }
 .tg-card-price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
-.tg-card-price { font-size: 15.5px; font-weight: 900; color: #0f1729; line-height: 1; letter-spacing: -0.3px; }
-.tg-card-mrp { font-size: 11px; color: #9aa0a6; text-decoration: line-through; font-weight: 500; }
-.tg-card-off { font-size: 10px; color: #fff; background: linear-gradient(135deg,#16a34a,#15803d); font-weight: 800; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.2px; }
-.tg-card-stock { font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 6px; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; }
-.tg-card-stock.ok { background: #e6f7ec; color: #1b8a3a; }
-.tg-card-stock.low { background: #fff8e1; color: #f57c00; }
-.tg-card-stock.out { background: #ffebee; color: #c62828; }
-.tg-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
-.tg-btn-cart { flex: 1; padding: 9px 6px; border-radius: 7px; font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 5px; letter-spacing: 0.4px; background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff !important; border: none; text-transform: uppercase; box-shadow: 0 2px 8px rgba(40,116,240,0.32); transition: all .15s; line-height: 1; min-height: 32px; white-space: nowrap; }
-.tg-btn-cart:hover { filter: brightness(1.08); box-shadow: 0 4px 12px rgba(40,116,240,0.5); }
+.tg-card-price { font-size: 15.5px; font-weight: 900; color: #0f172a; line-height: 1; letter-spacing: -0.3px; }
+.tg-card-mrp { font-size: 11px; color: #94a3b8; text-decoration: line-through; font-weight: 500; }
+.tg-card-off { font-size: 10px; color: #fff; background: #16a34a; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+
+.tg-card-stock { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 6px; align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; }
+.tg-card-stock.ok { background: #dcfce7; color: #15803d; }
+.tg-card-stock.low { background: #fef3c7; color: #b45309; }
+.tg-card-stock.out { background: #fee2e2; color: #b91c1c; }
+
+.tg-card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 7px; }
+.tg-btn-cart {
+  flex: 1; padding: 9px 6px; border-radius: 9px; font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top));
+  color: #fff !important; text-transform: uppercase;
+  box-shadow: 0 3px 10px rgba(15,23,42,0.18); transition: all .15s; min-height: 34px; white-space: nowrap;
+}
+.tg-btn-cart:hover { filter: brightness(1.07); }
 .tg-btn-cart:active { transform: translateY(1px); }
-.tg-btn-cart:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.3); }
-.tg-btn-cart svg { width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.6; flex-shrink: 0; }
-.tg-btn-cart svg circle { fill: #fff; stroke: none; }
-.tg-btn-trash { flex: 0 0 34px; max-width: 34px; padding: 9px; border-radius: 7px; background: #f4f6fa; color: #d32f2f; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #e4e8ef; min-height: 32px; transition: all .15s; }
-.tg-btn-trash:hover { background: #ffebee; border-color: #ffcdd2; }
+.tg-btn-cart:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.4); }
+.tg-btn-cart svg { width: 12px; height: 12px; stroke: #fff; fill: none; stroke-width: 2.5; flex-shrink: 0; }
+.tg-btn-trash {
+  flex: 0 0 34px; max-width: 34px; padding: 8px; border-radius: 9px;
+  background: #f8fafc; color: #dc2626; display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid #e2e8f0; min-height: 34px; transition: all .15s;
+}
+.tg-btn-trash:hover { background: #fef2f2; border-color: #fecaca; }
 .tg-btn-trash svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 .tg-card.loading { pointer-events: none; }
-.tg-card.loading .tg-card-img { background: linear-gradient(90deg,#f0f0f0 0%,#e8e8e8 50%,#f0f0f0 100%); background-size: 200% 100%; animation: tgShim 1.2s infinite; }
-.tg-card.loading .tg-card-body > * { background: linear-gradient(90deg,#f0f0f0 0%,#e8e8e8 50%,#f0f0f0 100%); background-size: 200% 100%; animation: tgShim 1.2s infinite; border-radius: 4px; color: transparent; }
-.tg-skel { background: linear-gradient(90deg,#f0f0f0 0%,#e8e8e8 50%,#f0f0f0 100%); background-size: 200% 100%; animation: tgShim 1.2s infinite; border-radius: 8px; }
+.tg-card.loading .tg-card-img { background: linear-gradient(90deg,#f1f5f9 0%,#e2e8f0 50%,#f1f5f9 100%); background-size: 200% 100%; animation: tgShim 1.1s infinite; }
+.tg-card.loading .tg-card-body > * { background: linear-gradient(90deg,#f1f5f9 0%,#e2e8f0 50%,#f1f5f9 100%); background-size: 200% 100%; animation: tgShim 1.1s infinite; border-radius: 5px; color: transparent; }
 @keyframes tgShim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-.tg-empty { background: #fff; border-radius: 12px; padding: 60px 24px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-top: 12px; }
-.tg-empty-img { width: 160px; height: 160px; margin: 0 auto 20px; background: linear-gradient(135deg,#fce4ec,#f8bbd0); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 70px; box-shadow: 0 12px 40px rgba(244,51,151,0.15); }
-.tg-empty-title { font-size: 20px; font-weight: 800; color: #212121; margin: 0 0 8px; }
-.tg-empty-desc { font-size: 14px; color: #666; line-height: 1.55; margin: 0 auto 24px; max-width: 380px; }
-.tg-empty-cta { display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px; background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; font-size: 14px; font-weight: 800; border-radius: 8px; letter-spacing: 0.4px; text-transform: uppercase; box-shadow: 0 6px 18px rgba(40,116,240,0.3); transition: all .15s; }
-.tg-empty-cta:hover { filter: brightness(1.06); }
-.tg-empty-cta svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tg-empty, .tg-login-prompt {
+  background: #fff; border-radius: 18px; padding: 52px 24px; text-align: center;
+  box-shadow: 0 4px 16px rgba(15,23,42,0.06); margin-top: 12px; border: 1px solid #f0f1f4;
+}
+.tg-empty-img {
+  width: 124px; height: 124px; margin: 0 auto 18px;
+  background: var(--tg-page-tint); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 56px;
+}
+.tg-login-icon { font-size: 56px; margin-bottom: 14px; }
+.tg-empty-title, .tg-login-title { font-size: 19px; font-weight: 900; color: #0f172a; margin: 0 0 8px; }
+.tg-empty-desc, .tg-login-desc { font-size: 13.5px; color: #64748b; line-height: 1.55; margin: 0 auto 22px; max-width: 360px; }
+.tg-empty-cta, .tg-login-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 28px; min-height: 44px;
+  background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top));
+  color: #ffffff !important; font-size: 13px; font-weight: 800; line-height: 1;
+  border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(15,23,42,0.22); white-space: nowrap;
+}
+.tg-empty-cta:hover, .tg-login-btn:hover { filter: brightness(1.06); }
+.tg-empty-cta svg, .tg-login-btn svg {
+  width: 17px !important; height: 17px !important; min-width: 17px; min-height: 17px;
+  stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round;
+  display: inline-block; flex-shrink: 0;
+}
 
-.tg-login-prompt { background: #fff; border-radius: 12px; padding: 48px 24px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-top: 12px; }
-.tg-login-icon { font-size: 60px; margin-bottom: 16px; }
-.tg-login-title { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
-.tg-login-desc { font-size: 13.5px; color: #666; margin: 0 auto 22px; max-width: 340px; line-height: 1.55; }
-.tg-login-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 30px; background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; font-size: 14px; font-weight: 800; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.4px; box-shadow: 0 6px 18px rgba(40,116,240,0.3); }
-.tg-login-btn:hover { filter: brightness(1.06); }
-.tg-login-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
+.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 9.5px; color: #6b7280; font-weight: 700; position: relative; }
+.tg-bnav-item.active { color: var(--tg-hero-mid); font-weight: 900; }
+.tg-bnav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+.tg-bnav-badge { position: absolute; top: 3px; right: calc(50% - 17px); background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 8px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
 
-.tg-bnav { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e0e0e0; display: flex; z-index: 9999; box-shadow: 0 -2px 8px rgba(0,0,0,0.06); padding-bottom: env(safe-area-inset-bottom, 0); }
-.tg-bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 2px; gap: 3px; font-size: 10px; color: #666; font-weight: 600; position: relative; transition: color .15s; }
-.tg-bnav-item.active { color: #2874f0; }
-.tg-bnav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.tg-bnav-badge { position: absolute; top: 4px; right: calc(50% - 20px); background: #ff6161; color: #fff; font-size: 9px; font-weight: 700; min-width: 15px; height: 15px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+.tg-toasts { position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px); pointer-events: none; }
+.tg-toast { padding: 11px 18px; background: #0f172a; color: #fff; font-size: 12.5px; border-radius: 999px; pointer-events: auto; font-weight: 700; }
+.tg-toast.success { background: #15803d; }
+.tg-toast.error { background: #dc2626; }
+.tg-toast.info { background: var(--tg-hero-mid); }
 
-.tg-toasts { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px); pointer-events: none; }
-.tg-toast { padding: 12px 20px; background: #212121; color: #fff; font-size: 13px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.3); pointer-events: auto; font-weight: 500; animation: tgToastIn .3s; }
-@keyframes tgToastIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
-.tg-toast.success { background: #388e3c; }
-.tg-toast.error { background: #d32f2f; }
-.tg-toast.info { background: #2874f0; }
-
-.tg-modal { position: fixed; inset: 0; background: rgba(15,23,41,0.6); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; animation: tgFadeIn .2s; }
+.tg-modal { position: fixed; inset: 0; background: rgba(15,23,42,0.58); z-index: 99999; display: none; align-items: center; justify-content: center; padding: 20px; }
 .tg-modal.show { display: flex; }
-@keyframes tgFadeIn { from { opacity: 0; } to { opacity: 1; } }
-.tg-modal-card { background: #fff; border-radius: 14px; padding: 24px 22px 22px; max-width: 400px; width: 100%; text-align: center; animation: tgPopIn .3s cubic-bezier(.34,1.56,.64,1); }
-@keyframes tgPopIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.tg-modal-icon { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #ffe4e4, #ffcdd2); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 28px; }
-.tg-modal-title { font-size: 18px; font-weight: 800; color: #212121; margin: 0 0 8px; }
-.tg-modal-desc { font-size: 13.5px; color: #666; line-height: 1.55; margin: 0 0 22px; }
+.tg-modal-card { background: #fff; border-radius: 18px; padding: 24px 20px 20px; max-width: 390px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.tg-modal-icon { width: 58px; height: 58px; border-radius: 50%; background: #fee2e2; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; font-size: 26px; }
+.tg-modal-title { font-size: 18px; font-weight: 900; color: #0f172a; margin: 0 0 8px; }
+.tg-modal-desc { font-size: 13.5px; color: #475569; line-height: 1.55; margin: 0 0 20px; }
 .tg-modal-actions { display: flex; gap: 10px; }
-.tg-modal-btn { flex: 1; padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
-.tg-modal-btn.primary { background: linear-gradient(135deg, #2874f0, #1a5dc7); color: #fff; box-shadow: 0 4px 14px rgba(40,116,240,0.3); }
-.tg-modal-btn.danger { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; box-shadow: 0 4px 14px rgba(211,47,47,0.3); }
-.tg-modal-btn.ghost { background: #f1f3f6; color: #212121; flex: 0 0 40%; }
+.tg-modal-btn { flex: 1; padding: 12px; border-radius: 12px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.tg-modal-btn.danger { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
+.tg-modal-btn.ghost { background: #f1f5f9; color: #0f172a; flex: 0 0 42%; }
 
 @media (max-width: 600px) {
   .tg-container { padding: 8px; }
-  .tg-wishlist { gap: 10px; }
+  .tg-wishlist { gap: 9px; }
   .tg-card-body { padding: 8px; gap: 4px; }
   .tg-card-title { font-size: 11.5px; min-height: 32px; }
   .tg-card-price { font-size: 14px; }
-  .tg-card-mrp { font-size: 10.5px; }
-  .tg-card-off { font-size: 9.5px; padding: 2px 5px; }
-  .tg-card-rating { padding: 2px 6px; }
-  .tg-card-rating-star { font-size: 9.5px; }
-  .tg-card-rating-count { font-size: 8.5px; }
-  .tg-btn-cart { font-size: 10px; padding: 8px 6px; min-height: 30px; }
-  .tg-btn-cart svg { width: 11px; height: 11px; }
-  .tg-btn-trash { flex: 0 0 30px; max-width: 30px; padding: 7px; min-height: 30px; }
-  .tg-btn-trash svg { width: 13px; height: 13px; }
+  .tg-btn-cart { font-size: 10px; padding: 8px 6px; min-height: 31px; }
+  .tg-btn-trash { flex: 0 0 31px; max-width: 31px; padding: 7px; min-height: 31px; }
   .tg-toolbar { padding: 10px 12px; }
-  .tg-toolbar-title { font-size: 14px; }
   .tg-toolbar-btn { padding: 8px 12px; font-size: 11.5px; }
-  .tg-empty { padding: 44px 18px; }
-  .tg-empty-img { width: 120px; height: 120px; font-size: 54px; }
-  .tg-empty-title { font-size: 17px; }
-  .tg-card-remove { width: 28px; height: 28px; top: 6px; right: 6px; }
-  .tg-card-remove svg { width: 13px; height: 13px; }
-}
-@media (max-width: 380px) {
-  .tg-wishlist { gap: 8px; }
-  .tg-card-title { font-size: 11px; }
 }
 </style>
 </head>
@@ -206,7 +345,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     <a href="shop-home.html" class="tg-hd-back" aria-label="Back">
       <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
     </a>
-    <div class="tg-hd-title">My Wishlist <span class="tg-hd-count" id="tg-hd-count"></span></div>
+    <div class="tg-hd-title">My Wishlist <span class="tg-hd-count" id="tg-hd-count" style="display:none;"></span></div>
     <div class="tg-hd-actions">
       <a href="cart.html" class="tg-hd-btn" aria-label="Cart">
         <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg>
@@ -226,7 +365,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         <p class="tg-login-desc">Log in to view and manage your wishlist. Your favorites will sync across all your devices.</p>
         <a href="log-in.html?redirect=wishlist.html" class="tg-login-btn">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/></svg>
-          Log In
+          <span>Log In</span>
         </a>
       </div>
     </div>
@@ -237,7 +376,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         <div class="tg-toolbar-sub" id="tg-toolbar-sub">0 items</div>
       </div>
       <button class="tg-toolbar-btn primary" id="tg-move-all-btn" onclick="tgMoveAllToCart()">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5" fill="currentColor"/><circle cx="18" cy="21" r="1.5" fill="currentColor"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg>
         Move All to Cart
       </button>
       <button class="tg-toolbar-btn danger" id="tg-clear-btn" onclick="tgClearWishlist()">
@@ -249,10 +388,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     <div class="tg-wishlist" id="tg-wishlist" style="display:none;"></div>
 
     <div class="tg-wishlist" id="tg-loading" style="display:grid;">
-      <div class="tg-card loading" style="aspect-ratio:auto;"><div class="tg-card-img" style="aspect-ratio:1/1;"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
-      <div class="tg-card loading" style="aspect-ratio:auto;"><div class="tg-card-img" style="aspect-ratio:1/1;"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
-      <div class="tg-card loading" style="aspect-ratio:auto;"><div class="tg-card-img" style="aspect-ratio:1/1;"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
-      <div class="tg-card loading" style="aspect-ratio:auto;"><div class="tg-card-img" style="aspect-ratio:1/1;"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
+      <div class="tg-card loading"><div class="tg-card-img tg-glass-sheen is-loading"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
+      <div class="tg-card loading"><div class="tg-card-img tg-glass-sheen is-loading"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
+      <div class="tg-card loading"><div class="tg-card-img tg-glass-sheen is-loading"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
+      <div class="tg-card loading"><div class="tg-card-img tg-glass-sheen is-loading"></div><div class="tg-card-body"><div style="height:14px;width:60%;"></div><div style="height:14px;width:85%;"></div><div style="height:14px;width:40%;"></div></div></div>
     </div>
 
     <div class="tg-empty" id="tg-empty" style="display:none;">
@@ -261,7 +400,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <p class="tg-empty-desc">Save your favorite products here by tapping the heart icon on any product. Shop now and find something you love!</p>
       <a href="shop-home.html" class="tg-empty-cta">
         <svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>
-        Start Shopping
+        <span>Start Shopping</span>
       </a>
     </div>
 
@@ -289,13 +428,15 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 </nav>
 
 <div class="tg-toasts" id="tg-toasts"></div>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
-<!-- ⚡ GLOBAL TEMPLATE FUNCTION (Used by Instant Paint & Main Script) -->
 <script>
 window.__buildWishCard__ = function(p, index) {
   function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
   function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:0}); }
-  
+
   function cardImgUrl(url, width) {
     if (!url || typeof url !== 'string') return url || '';
     if (url.indexOf('res.cloudinary.com') === -1 || url.indexOf('/upload/') === -1) return url;
@@ -336,7 +477,7 @@ window.__buildWishCard__ = function(p, index) {
   const price = Number(p.price || 0);
   const mrp = Number(p.compareAtPrice || p.mrp || 0);
   const disc = mrp > price ? Math.round((1 - price/mrp) * 100) : 0;
-  const rawImg = p.image || (p.images && p.images[0]) || 'https://via.placeholder.com/300x300/f1f3f6/878787?text=TOEGO';
+  const rawImg = p.image || p.imageUrl || (p.images && (typeof p.images[0] === 'string' ? p.images[0] : (p.images[0] && p.images[0].url))) || 'https://via.placeholder.com/300x300/f1f3f6/878787?text=TOEGO';
   const img = cardImgUrl(rawImg, 300);
   const eager = index < 4 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
 
@@ -358,8 +499,7 @@ window.__buildWishCard__ = function(p, index) {
   let badges = '';
   if (p.saleTag) {
     const tag = String(p.saleTag).trim();
-    let cls = 'sale';
-    if (tag.toLowerCase().includes('hot')) cls = 'hot';
+    let cls = '';
     if (tag.toLowerCase().includes('new')) cls = 'new';
     badges += '<span class="tg-card-badge ' + cls + '">' + esc(tag) + '</span>';
   }
@@ -367,16 +507,16 @@ window.__buildWishCard__ = function(p, index) {
 
   return `
     <div class="tg-card" data-pid="${esc(p.id)}">
-      <div class="tg-card-img" onclick="location.href='product.html?id=${encodeURIComponent(p.id)}'">
+      <div class="tg-card-img tg-glass-sheen is-loading" onclick="location.href='product.html?id=${encodeURIComponent(p.id)}'">
         ${badges ? '<div class="tg-card-badges">' + badges + '</div>' : ''}
-        <img src="${esc(img)}" alt="${esc(p.name || '')}" ${eager} decoding="async" />
+        <img src="${esc(img)}" alt="${esc(p.name || p.title || '')}" style="opacity:0;" ${eager} decoding="async" onload="this.style.opacity='1';this.parentElement.classList.remove('is-loading')" onerror="this.parentElement.classList.remove('is-loading')" />
         <button class="tg-card-remove" onclick="event.stopPropagation();tgRemoveFromWishlist('${esc(p.id)}')" title="Remove from wishlist">
           <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
         </button>
       </div>
       <div class="tg-card-body">
         ${ratingHtml}
-        <div class="tg-card-title" onclick="location.href='product.html?id=${encodeURIComponent(p.id)}'">${esc(p.name || 'Product')}</div>
+        <div class="tg-card-title" onclick="location.href='product.html?id=${encodeURIComponent(p.id)}'">${esc(p.name || p.title || 'Product')}</div>
         <div class="tg-card-price-row">
           <span class="tg-card-price">${fmtINR(price)}</span>
           ${mrp > price ? '<span class="tg-card-mrp">' + fmtINR(mrp) + '</span>' : ''}
@@ -397,451 +537,468 @@ window.__buildWishCard__ = function(p, index) {
   `;
 };
 
-// ⚡ INSTANT PAINT (0ms Load): Cache se turant UI render karega
-(function(){
+(function() {
   try {
     const lastUid = localStorage.getItem('toego_acc_last_uid');
-    if(!lastUid) return;
-    
+    if (!lastUid) return;
     const raw = localStorage.getItem('toego_wishlist_cache_v3_' + lastUid);
-    if(!raw) return;
-    
+    if (!raw) return;
     const cache = JSON.parse(raw);
-    if(!cache || !cache.data || cache.data.length === 0) return;
-    
+    if (!cache || !Array.isArray(cache.data) || cache.data.length === 0) return;
     const grid = document.getElementById('tg-wishlist');
     const loading = document.getElementById('tg-loading');
     const toolbar = document.getElementById('tg-toolbar');
     const empty = document.getElementById('tg-empty');
     const loginPrompt = document.getElementById('tg-login-prompt');
-    
     if (grid && loading && toolbar) {
       loading.style.display = 'none';
-      if(empty) empty.style.display = 'none';
-      if(loginPrompt) loginPrompt.style.display = 'none';
-      
+      if (empty) empty.style.display = 'none';
+      if (loginPrompt) loginPrompt.style.display = 'none';
       grid.style.display = 'grid';
       grid.innerHTML = cache.data.map((p, i) => window.__buildWishCard__(p, i)).join('');
-      
       toolbar.style.display = 'flex';
-      document.getElementById('tg-toolbar-sub').textContent = cache.data.length + ' item' + (cache.data.length === 1 ? '' : 's') + ' saved';
-      document.getElementById('tg-hd-count').textContent = '(' + cache.data.length + ')';
-      
-      // Cart count instant update
-      try {
-        const cart = JSON.parse(localStorage.getItem('toego_cart_guest') || '[]');
-        const cCount = cart.reduce((s,i) => s + Number(i.qty||1), 0);
-        if(cCount > 0) {
-          const cb = document.getElementById('tg-cart-badge');
-          const cbm = document.getElementById('tg-bnav-badge');
-          if(cb) { cb.textContent = cCount; cb.style.display = 'flex'; }
-          if(cbm) { cbm.textContent = cCount; cbm.style.display = 'flex'; }
-        }
-      } catch(e) {}
+      const sub = document.getElementById('tg-toolbar-sub');
+      const cnt = document.getElementById('tg-hd-count');
+      if (sub) sub.textContent = cache.data.length + ' item' + (cache.data.length === 1 ? '' : 's') + ' saved';
+      if (cnt) { cnt.textContent = '(' + cache.data.length + ')'; cnt.style.display = 'inline-flex'; }
     }
-  } catch(e) { console.warn('[Instant Paint]', e); }
+  } catch(e) {}
 })();
-</script>
 
-<!-- ⚡ MAIN SCRIPT -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
+(function() {
   'use strict';
 
-  if (!window.__TOEGO_FB__) {
-    window.__TOEGO_FB__ = firebase.initializeApp({
-      apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
-      authDomain: "toego-ecommerce.firebaseapp.com",
-      projectId: "toego-ecommerce",
-      storageBucket: "toego-ecommerce.firebasestorage.app",
-      messagingSenderId: "234167880880",
-      appId: "1:234167880880:web:b89d4b8e5f8cc9af3c3f75"
-    });
-  }
-  const auth = firebase.auth();
-  const db = firebase.firestore();
-  const FV = firebase.firestore.FieldValue;
-
-  try { db.enablePersistence({ synchronizeTabs: false }).catch(() => {}); } catch(e) {}
-
-  const GUEST_CART = 'toego_cart_guest';
-  const WISHLIST_CACHE_PREFIX = 'toego_wishlist_cache_v3_';
-  const PRODUCT_CACHE_KEY = 'toego_pcache_v3';
-  const PRODUCT_CACHE_TTL = 15 * 60 * 1000;
-  const WISHLIST_CACHE_TTL = 30 * 60 * 1000;
-  const CHUNK_SIZE = 10;
-
-  let USER = null;
-  let WISHLIST_IDS = [];
-  let PRODUCTS = {};
-  let cartItems = [];
-  let unsubWishlist = null;
-  let unsubCart = null;
-  let confirmCb = null;
-  let renderScheduled = false;
-  let _lastRenderHash = '';
-
-  function cardImgUrl(url, width) { /* Handled in global function */ return url; }
-
-  const _pCache = new Map();
-  let _pCacheDirty = false;
-  let _pCacheSaveTimer = null;
-
-  function _pCacheBoot() {
-    try {
-      const raw = localStorage.getItem(PRODUCT_CACHE_KEY);
-      if (!raw) return;
-      const obj = JSON.parse(raw);
-      const now = Date.now();
-      for (const k in obj) {
-        const v = obj[k];
-        if (v && v.ts && (now - v.ts) < PRODUCT_CACHE_TTL) _pCache.set(k, v);
-      }
-    } catch(e) {}
-  }
-  function _pCacheFlush() {
-    if (!_pCacheDirty) return;
-    try {
-      const obj = {};
-      for (const [k, v] of _pCache) obj[k] = v;
-      localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify(obj));
-      _pCacheDirty = false;
-    } catch(e) {}
-  }
-  function _pCacheScheduleFlush() {
-    if (_pCacheSaveTimer) return;
-    _pCacheSaveTimer = setTimeout(() => { _pCacheSaveTimer = null; _pCacheFlush(); }, 1500);
-  }
-  function _pGet(id) {
-    if (!id) return undefined;
-    const v = _pCache.get(id);
-    if (!v) return undefined;
-    if ((Date.now() - v.ts) > PRODUCT_CACHE_TTL) { _pCache.delete(id); return undefined; }
-    return v.data;
-  }
-  function _pSet(id, data) {
-    if (!id) return;
-    _pCache.set(id, { data: data || null, ts: Date.now() });
-    _pCacheDirty = true;
-    _pCacheScheduleFlush();
-  }
-  _pCacheBoot();
-  window.addEventListener('beforeunload', _pCacheFlush);
-
-  function toast(msg, type) {
-    type = type || 'info';
-    const w = document.getElementById('tg-toasts');
-    if (!w) return;
-    const el = document.createElement('div');
-    el.className = 'tg-toast ' + type;
-    el.textContent = msg;
-    w.appendChild(el);
-    setTimeout(() => el.remove(), 2400);
-  }
-  function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-  function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:0}); }
-  function getProductRating(p) {
-    const rating = Number(p.rating || 0);
-    const count = Number(p.ratingCount || 0);
-    if (rating > 0 && count > 0) return { avg: rating, count, hasRating: true };
-    return { avg: 0, count: 0, hasRating: false };
-  }
-  function isOutOfStock(p) {
-    if (!p) return false;
-    if (p.sizeStock && typeof p.sizeStock === 'object' && Object.keys(p.sizeStock).length) {
-      let total = 0;
-      Object.values(p.sizeStock).forEach(v => { total += Number(v||0); });
-      return total <= 0;
-    }
-    return Number(p.stock || 0) <= 0;
-  }
-  function isLowStock(p) {
-    if (!p) return false;
-    if (p.sizeStock && typeof p.sizeStock === 'object' && Object.keys(p.sizeStock).length) {
-      let total = 0;
-      Object.values(p.sizeStock).forEach(v => { total += Number(v||0); });
-      return total > 0 && total < 10;
-    }
-    const s = Number(p.stock || 0);
-    return s > 0 && s < 10;
-  }
-  function hasVariants(p) {
-    if (!p || typeof p !== 'object') return false;
-    const hasArr = (v) => {
-      if (Array.isArray(v)) return v.length > 0;
-      if (v && typeof v === 'object') return Object.keys(v).length > 0;
-      return false;
-    };
-    return hasArr(p.sizes) || hasArr(p.colors) || hasArr(p.variants) || hasArr(p.sizeStock);
-  }
-
-  function getWishCacheKey() { return WISHLIST_CACHE_PREFIX + (USER ? USER.uid : 'guest'); }
-  function saveWishCache() {
-    try {
-      const arr = WISHLIST_IDS.map(id => PRODUCTS[id]).filter(Boolean);
-      localStorage.setItem(getWishCacheKey(), JSON.stringify({ ids: WISHLIST_IDS, data: arr, time: Date.now() }));
-    } catch(e) {}
-  }
-  function loadWishCache() {
-    try {
-      const raw = localStorage.getItem(getWishCacheKey());
-      if (!raw) return null;
-      const c = JSON.parse(raw);
-      if (!c || !Array.isArray(c.ids)) return null;
-      if (Date.now() - (c.time || 0) > WISHLIST_CACHE_TTL) return null;
-      return { ids: c.ids, data: Array.isArray(c.data) ? c.data : [] };
-    } catch(e) { return null; }
-  }
-
-  function getGuestCart() { try { return JSON.parse(localStorage.getItem(GUEST_CART) || '[]'); } catch(e) { return []; } }
-  function cartCount(items) { return (items||[]).reduce((s,i) => s + Number(i.qty || 1), 0); }
-  function updateCartBadge() {
-    const n = cartCount(cartItems);
-    ['tg-cart-badge','tg-bnav-badge'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = n;
-      el.style.display = n > 0 ? 'flex' : 'none';
-    });
-  }
-  function watchCart(uid) {
-    if (unsubCart) { try { unsubCart(); } catch(e){} unsubCart = null; }
-    if (!uid) { cartItems = getGuestCart(); updateCartBadge(); return; }
-    unsubCart = db.collection('carts').doc(uid).collection('items').onSnapshot(snap => {
-      cartItems = snap.docs.map(d => ({ ...d.data(), id: d.id }));
-      updateCartBadge();
-    }, () => {});
-  }
-
-  function scheduleRender() {
-    if (renderScheduled) return;
-    renderScheduled = true;
-    requestAnimationFrame(() => {
-      renderScheduled = false;
-      render();
-    });
-  }
-
-  function render() {
-    const loading = document.getElementById('tg-loading');
-    const toolbar = document.getElementById('tg-toolbar');
-    const empty = document.getElementById('tg-empty');
-    const grid = document.getElementById('tg-wishlist');
-    const loginPrompt = document.getElementById('tg-login-prompt');
-
-    if (!USER) {
-      if (loading) loading.style.display = 'none';
-      if (grid) { grid.style.display = 'none'; grid.innerHTML = ''; }
-      if (toolbar) toolbar.style.display = 'none';
-      if (empty) empty.style.display = 'none';
-      if (loginPrompt) loginPrompt.style.display = 'block';
-      const cnt = document.getElementById('tg-hd-count'); if (cnt) cnt.textContent = '';
+  function startWishlistApp() {
+    if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
+      setTimeout(startWishlistApp, 35);
       return;
     }
 
-    if (loginPrompt) loginPrompt.style.display = 'none';
-
-    const hash = WISHLIST_IDS.join('|') + '::' + Object.keys(PRODUCTS).length;
-    const ids = WISHLIST_IDS || [];
-    const products = ids.map(id => PRODUCTS[id]).filter(Boolean);
-    
-    // ⚡ If hash is same, don't re-render. This prevents flicker on instant paint.
-    if (hash === _lastRenderHash && products.length > 0) return;
-    _lastRenderHash = hash;
-
-    const cnt = document.getElementById('tg-hd-count');
-    if (cnt) cnt.textContent = ids.length > 0 ? '(' + ids.length + ')' : '';
-
-    if (!ids.length) {
-      if (loading) loading.style.display = 'none';
-      if (toolbar) toolbar.style.display = 'none';
-      if (grid) { grid.style.display = 'none'; grid.innerHTML = ''; }
-      if (empty) empty.style.display = 'block';
-      return;
+    if (!window.__TOEGO_FB__) {
+      window.__TOEGO_FB__ = firebase.initializeApp({
+        apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
+        authDomain: "toego-ecommerce.firebaseapp.com",
+        projectId: "toego-ecommerce",
+        storageBucket: "toego-ecommerce.firebasestorage.app",
+        messagingSenderId: "234167880880",
+        appId: "1:234167880880:web:b89d4b8e5f8cc9af3c3f75"
+      });
     }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const FV = firebase.firestore.FieldValue;
 
-    if (empty) empty.style.display = 'none';
-    if (toolbar) toolbar.style.display = 'flex';
-    document.getElementById('tg-toolbar-title').textContent = 'My Wishlist';
-    document.getElementById('tg-toolbar-sub').textContent = ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' saved';
+    try { auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {}); } catch(e) {}
+    try { db.enablePersistence({ synchronizeTabs: false }).catch(() => {}); } catch(e) {}
 
-    if (products.length > 0) {
-      if (loading) loading.style.display = 'none';
-      if (grid) {
-        grid.style.display = 'grid';
-        grid.innerHTML = products.map((p, i) => window.__buildWishCard__(p, i)).join('');
-      }
-    } else {
-      if (grid) grid.style.display = 'none';
-      if (loading) loading.style.display = 'grid';
-    }
-  }
+    const GUEST_CART = 'toego_cart_guest';
+    const WISHLIST_CACHE_PREFIX = 'toego_wishlist_cache_v3_';
+    const PRODUCT_CACHE_KEY = 'toego_pcache_v3';
+    const PRODUCT_CACHE_TTL = 24 * 60 * 60 * 1000;
+    const WISHLIST_CACHE_TTL = 24 * 60 * 60 * 1000;
+    const CHUNK_SIZE = 10;
 
-  async function fetchProductsFast(ids) {
-    if (!ids || !ids.length) return {};
-    const now = Date.now();
-    const missing = [];
-    for (const id of ids) {
-      const c = _pCache.get(id);
-      if (!c || (now - c.ts) > PRODUCT_CACHE_TTL) missing.push(id);
-    }
-    if (!missing.length) {
-      const out = {};
-      ids.forEach(id => { const v = _pGet(id); if (v) out[id] = v; });
-      return out;
-    }
+    let USER = null;
+    let WISHLIST_IDS = [];
+    let PRODUCTS = {};
+    let cartItems = [];
+    let unsubWishlist = null;
+    let unsubCart = null;
+    let confirmCb = null;
+    let renderScheduled = false;
+    let _lastRenderHash = '';
 
-    const chunks = [];
-    for (let i = 0; i < missing.length; i += CHUNK_SIZE) chunks.push(missing.slice(i, i + CHUNK_SIZE));
+    const _pCache = new Map();
+    let _pCacheDirty = false;
+    let _pCacheSaveTimer = null;
 
-    const results = {};
-    await Promise.all(chunks.map(async chunk => {
+    function _pCacheBoot() {
       try {
-        const snap = await db.collection('products')
-          .where(firebase.firestore.FieldPath.documentId(), 'in', chunk)
-          .get();
-        const got = new Set();
-        snap.forEach(d => {
-          const data = { ...d.data(), id: d.id };
-          _pSet(d.id, data);
-          results[d.id] = data;
-          got.add(d.id);
+        const raw = localStorage.getItem(PRODUCT_CACHE_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          const now = Date.now();
+          for (const k in obj) {
+            const v = obj[k];
+            if (v && v.ts && (now - v.ts) < PRODUCT_CACHE_TTL) _pCache.set(k, v);
+          }
+        }
+      } catch(e) {}
+      try {
+        ['toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'].forEach(key => {
+          const r = JSON.parse(localStorage.getItem(key) || 'null');
+          const list = Array.isArray(r) ? r : (r && Array.isArray(r.data) ? r.data : null);
+          if (list && list.length) {
+            list.forEach(p => { if (p && p.id) _pCache.set(String(p.id), { data: p, ts: Date.now() }); });
+          }
         });
-        chunk.forEach(id => { if (!got.has(id)) _pSet(id, null); });
-      } catch(e) {
-        await Promise.all(chunk.map(async id => {
-          try {
-            const d = await db.collection('products').doc(id).get();
-            const data = d.exists ? { ...d.data(), id: d.id } : null;
-            _pSet(id, data);
-            if (data) results[id] = data;
-          } catch(e2) { _pSet(id, null); }
-        }));
-      }
-    }));
+      } catch(e) {}
+    }
 
-    for (const id of ids) {
-      if (!results[id]) {
-        const v = _pGet(id);
-        if (v) results[id] = v;
+    function _pCacheFlush() {
+      if (!_pCacheDirty) return;
+      try {
+        const obj = {};
+        for (const [k, v] of _pCache) obj[k] = v;
+        localStorage.setItem(PRODUCT_CACHE_KEY, JSON.stringify(obj));
+        _pCacheDirty = false;
+      } catch(e) {}
+    }
+    function _pCacheScheduleFlush() {
+      if (_pCacheSaveTimer) return;
+      _pCacheSaveTimer = setTimeout(() => { _pCacheSaveTimer = null; _pCacheFlush(); }, 1500);
+    }
+    function _pGet(id) {
+      if (!id) return undefined;
+      const v = _pCache.get(String(id));
+      if (!v) return undefined;
+      if ((Date.now() - v.ts) > PRODUCT_CACHE_TTL) { _pCache.delete(String(id)); return undefined; }
+      return v.data;
+    }
+    function _pSet(id, data) {
+      if (!id) return;
+      _pCache.set(String(id), { data: data || null, ts: Date.now() });
+      _pCacheDirty = true;
+      _pCacheScheduleFlush();
+    }
+    _pCacheBoot();
+    window.addEventListener('beforeunload', _pCacheFlush);
+
+    function toast(msg, type) {
+      type = type || 'info';
+      const w = document.getElementById('tg-toasts');
+      if (!w) return;
+      const el = document.createElement('div');
+      el.className = 'tg-toast ' + type;
+      el.textContent = msg;
+      w.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+    function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:0}); }
+    function isOutOfStock(p) {
+      if (!p) return false;
+      if (p.sizeStock && typeof p.sizeStock === 'object' && Object.keys(p.sizeStock).length) {
+        let total = 0;
+        Object.values(p.sizeStock).forEach(v => { total += Number(v||0); });
+        return total <= 0;
+      }
+      return Number(p.stock || 0) <= 0;
+    }
+    function hasVariants(p) {
+      if (!p || typeof p !== 'object') return false;
+      const hasArr = (v) => {
+        if (Array.isArray(v)) return v.length > 0;
+        if (v && typeof v === 'object') return Object.keys(v).length > 0;
+        return false;
+      };
+      return hasArr(p.sizes) || hasArr(p.colors) || hasArr(p.variants) || hasArr(p.sizeStock);
+    }
+
+    function getWishCacheKey() { return WISHLIST_CACHE_PREFIX + (USER ? USER.uid : 'guest'); }
+    function saveWishCache() {
+      try {
+        const arr = WISHLIST_IDS.map(id => PRODUCTS[id]).filter(Boolean);
+        localStorage.setItem(getWishCacheKey(), JSON.stringify({ ids: WISHLIST_IDS, data: arr, time: Date.now() }));
+      } catch(e) {}
+    }
+    function loadWishCache() {
+      try {
+        const raw = localStorage.getItem(getWishCacheKey());
+        if (!raw) return null;
+        const c = JSON.parse(raw);
+        if (!c || !Array.isArray(c.ids)) return null;
+        if (Date.now() - (c.time || 0) > WISHLIST_CACHE_TTL) return null;
+        return { ids: c.ids, data: Array.isArray(c.data) ? c.data : [] };
+      } catch(e) { return null; }
+    }
+
+    function getGuestCart() { try { return JSON.parse(localStorage.getItem(GUEST_CART) || '[]'); } catch(e) { return []; } }
+    function cartCount(items) { return (items||[]).reduce((s,i) => s + Number(i.qty || 1), 0); }
+    function updateCartBadge() {
+      const n = cartCount(cartItems);
+      ['tg-cart-badge','tg-bnav-badge'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = n;
+        el.style.display = n > 0 ? 'flex' : 'none';
+      });
+    }
+    function watchCart(uid) {
+      if (unsubCart) { try { unsubCart(); } catch(e){} unsubCart = null; }
+      if (!uid) { cartItems = getGuestCart(); updateCartBadge(); return; }
+      unsubCart = db.collection('carts').doc(uid).collection('items').onSnapshot(snap => {
+        cartItems = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+        updateCartBadge();
+      }, () => {});
+    }
+
+    function scheduleRender() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
+        render();
+      });
+    }
+
+    function render() {
+      const loading = document.getElementById('tg-loading');
+      const toolbar = document.getElementById('tg-toolbar');
+      const empty = document.getElementById('tg-empty');
+      const grid = document.getElementById('tg-wishlist');
+      const loginPrompt = document.getElementById('tg-login-prompt');
+
+      if (!USER) {
+        if (loading) loading.style.display = 'none';
+        if (grid) { grid.style.display = 'none'; grid.innerHTML = ''; }
+        if (toolbar) toolbar.style.display = 'none';
+        if (empty) empty.style.display = 'none';
+        if (loginPrompt) loginPrompt.style.display = 'block';
+        const cnt = document.getElementById('tg-hd-count'); if (cnt) { cnt.textContent = ''; cnt.style.display = 'none'; }
+        return;
+      }
+
+      if (loginPrompt) loginPrompt.style.display = 'none';
+
+      const ids = WISHLIST_IDS || [];
+      const products = ids.map(id => PRODUCTS[id]).filter(Boolean);
+      const hash = ids.join('|') + '::' + products.map(p => p.id + ':' + (p.price || 0) + ':' + (p.stock || 0)).join(',');
+
+      if (hash === _lastRenderHash && products.length > 0) return;
+      _lastRenderHash = hash;
+
+      const cnt = document.getElementById('tg-hd-count');
+      if (cnt) {
+        cnt.textContent = ids.length > 0 ? '(' + ids.length + ')' : '';
+        cnt.style.display = ids.length > 0 ? 'inline-flex' : 'none';
+      }
+
+      if (!ids.length) {
+        if (loading) loading.style.display = 'none';
+        if (toolbar) toolbar.style.display = 'none';
+        if (grid) { grid.style.display = 'none'; grid.innerHTML = ''; }
+        if (empty) empty.style.display = 'block';
+        return;
+      }
+
+      if (empty) empty.style.display = 'none';
+      if (toolbar) toolbar.style.display = 'flex';
+      document.getElementById('tg-toolbar-title').textContent = 'My Wishlist';
+      document.getElementById('tg-toolbar-sub').textContent = ids.length + ' item' + (ids.length === 1 ? '' : 's') + ' saved';
+
+      if (products.length > 0) {
+        if (loading) loading.style.display = 'none';
+        if (grid) {
+          grid.style.display = 'grid';
+          grid.innerHTML = products.map((p, i) => window.__buildWishCard__(p, i)).join('');
+        }
+      } else {
+        if (grid) grid.style.display = 'none';
+        if (loading) loading.style.display = 'grid';
       }
     }
-    return results;
-  }
 
-  function hydrateFromCaches() {
-    const wc = loadWishCache();
-    if (wc && wc.ids.length) {
-      WISHLIST_IDS = wc.ids.slice();
-      const map = {};
-      wc.data.forEach(p => { if (p && p.id) map[p.id] = p; });
-      PRODUCTS = map;
-      for (const id of WISHLIST_IDS) {
-        if (!PRODUCTS[id]) {
-          const cached = _pGet(id);
-          if (cached) { PRODUCTS[id] = cached; }
+    async function fetchProductsFast(ids) {
+      if (!ids || !ids.length) return {};
+      const now = Date.now();
+      const missing = [];
+      for (const id of ids) {
+        const c = _pCache.get(String(id));
+        if (!c || (now - c.ts) > PRODUCT_CACHE_TTL) missing.push(String(id));
+      }
+      if (!missing.length) {
+        const out = {};
+        ids.forEach(id => { const v = _pGet(id); if (v) out[String(id)] = v; });
+        return out;
+      }
+
+      const chunks = [];
+      for (let i = 0; i < missing.length; i += CHUNK_SIZE) chunks.push(missing.slice(i, i + CHUNK_SIZE));
+
+      const results = {};
+      await Promise.all(chunks.map(async chunk => {
+        try {
+          const snap = await db.collection('products')
+            .where(firebase.firestore.FieldPath.documentId(), 'in', chunk)
+            .get();
+          const got = new Set();
+          snap.forEach(d => {
+            const data = { ...d.data(), id: d.id };
+            _pSet(d.id, data);
+            results[d.id] = data;
+            got.add(d.id);
+          });
+          chunk.forEach(id => { if (!got.has(id)) _pSet(id, null); });
+        } catch(e) {
+          await Promise.all(chunk.map(async id => {
+            try {
+              const d = await db.collection('products').doc(id).get();
+              const data = d.exists ? { ...d.data(), id: d.id } : null;
+              _pSet(id, data);
+              if (data) results[id] = data;
+            } catch(e2) { _pSet(id, null); }
+          }));
+        }
+      }));
+
+      for (const id of ids) {
+        if (!results[id]) {
+          const v = _pGet(id);
+          if (v) results[id] = v;
         }
       }
-      return true;
+      return results;
     }
-    return false;
-  }
 
-  async function syncProductsForMissing() {
-    const missing = WISHLIST_IDS.filter(id => !PRODUCTS[id]);
-    if (!missing.length) return false;
-
-    try {
-      const fetched = await fetchProductsFast(missing);
-      let added = 0;
-      for (const id in fetched) {
-        if (fetched[id]) {
-          PRODUCTS[id] = fetched[id];
-          added++;
+    function hydrateFromCaches() {
+      const wc = loadWishCache();
+      if (wc && wc.ids.length) {
+        WISHLIST_IDS = wc.ids.map(String);
+        const map = {};
+        wc.data.forEach(p => { if (p && p.id) map[String(p.id)] = p; });
+        PRODUCTS = map;
+        for (const id of WISHLIST_IDS) {
+          if (!PRODUCTS[id]) {
+            const cached = _pGet(id);
+            if (cached) PRODUCTS[id] = cached;
+          }
         }
+        return true;
       }
-      if (added > 0) {
-        saveWishCache();
-        _lastRenderHash = '';
-        scheduleRender();
-      }
-      return added > 0;
-    } catch(e) {
       return false;
     }
-  }
 
-  function loadWishlist() {
-    if (unsubWishlist) { try { unsubWishlist(); } catch(e) {} unsubWishlist = null; }
-
-    if (!USER) {
-      WISHLIST_IDS = [];
-      PRODUCTS = {};
-      _lastRenderHash = '';
-      render();
-      return;
+    async function syncProductsForMissing() {
+      const missing = WISHLIST_IDS.filter(id => !PRODUCTS[id]);
+      if (!missing.length) return false;
+      try {
+        const fetched = await fetchProductsFast(missing);
+        let added = 0;
+        for (const id in fetched) {
+          if (fetched[id]) {
+            PRODUCTS[id] = fetched[id];
+            added++;
+          }
+        }
+        if (added > 0) {
+          saveWishCache();
+          _lastRenderHash = '';
+          scheduleRender();
+        }
+        return added > 0;
+      } catch(e) {
+        return false;
+      }
     }
 
-    const hadCache = hydrateFromCaches();
-    if (hadCache && WISHLIST_IDS.length) {
-      // _lastRenderHash = ''; // Don't reset hash, let render() do it
-      scheduleRender();
-    }
+    function loadWishlist() {
+      if (unsubWishlist) { try { unsubWishlist(); } catch(e) {} unsubWishlist = null; }
 
-    if (WISHLIST_IDS.length) {
-      syncProductsForMissing();
-    }
-
-    unsubWishlist = db.collection('wishlists').doc(USER.uid).onSnapshot(async snap => {
-      const items = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
-      const newIds = items.filter(Boolean).map(String);
-
-      const idsChanged = newIds.length !== WISHLIST_IDS.length ||
-                        newIds.some((id, i) => id !== WISHLIST_IDS[i]);
-
-      WISHLIST_IDS = newIds;
-
-      const idSet = new Set(newIds);
-      Object.keys(PRODUCTS).forEach(k => { if (!idSet.has(k)) delete PRODUCTS[k]; });
-
-      if (!newIds.length) {
-        saveWishCache();
+      if (!USER) {
+        WISHLIST_IDS = [];
+        PRODUCTS = {};
         _lastRenderHash = '';
         render();
         return;
       }
 
-      for (const id of newIds) {
-        if (!PRODUCTS[id]) {
-          const cached = _pGet(id);
-          if (cached) PRODUCTS[id] = cached;
-        }
-      }
-
-      if (idsChanged || Object.keys(PRODUCTS).length !== newIds.length) {
-        _lastRenderHash = '';
+      const hadCache = hydrateFromCaches();
+      if (hadCache && WISHLIST_IDS.length) {
         scheduleRender();
       }
-
-      const missing = newIds.filter(id => !PRODUCTS[id]);
-      if (missing.length) {
-        await syncProductsForMissing();
-      } else {
-        saveWishCache();
+      if (WISHLIST_IDS.length) {
+        syncProductsForMissing();
       }
-    }, err => {
-      if (!WISHLIST_IDS.length) {
+
+      unsubWishlist = db.collection('wishlists').doc(USER.uid).onSnapshot(async snap => {
+        const items = snap.exists && Array.isArray(snap.data().items) ? snap.data().items : [];
+        const newIds = items.filter(Boolean).map(String);
+        const idsChanged = newIds.length !== WISHLIST_IDS.length || newIds.some((id, i) => id !== WISHLIST_IDS[i]);
+
+        WISHLIST_IDS = newIds;
+        const idSet = new Set(newIds);
+        Object.keys(PRODUCTS).forEach(k => { if (!idSet.has(k)) delete PRODUCTS[k]; });
+
+        if (!newIds.length) {
+          saveWishCache();
+          _lastRenderHash = '';
+          render();
+          return;
+        }
+
+        for (const id of newIds) {
+          if (!PRODUCTS[id]) {
+            const cached = _pGet(id);
+            if (cached) PRODUCTS[id] = cached;
+          }
+        }
+
+        if (idsChanged || Object.keys(PRODUCTS).length !== newIds.length) {
+          _lastRenderHash = '';
+          scheduleRender();
+        }
+
+        const missing = newIds.filter(id => !PRODUCTS[id]);
+        if (missing.length) {
+          await syncProductsForMissing();
+        } else {
+          saveWishCache();
+        }
+      }, () => {
+        if (!WISHLIST_IDS.length) {
+          _lastRenderHash = '';
+          render();
+        }
+      });
+    }
+
+    window.tgRemoveFromWishlist = function(pid) {
+      if (!USER) { toast('Please log in first', 'info'); return; }
+      const p = PRODUCTS[pid];
+      const name = p ? (p.name || p.title || 'this item') : 'this item';
+      confirmCb = async () => {
+        const backupIds = WISHLIST_IDS.slice();
+        const backupProduct = PRODUCTS[pid];
+        delete PRODUCTS[pid];
+        WISHLIST_IDS = WISHLIST_IDS.filter(x => x !== pid);
         _lastRenderHash = '';
         render();
-      }
-    });
-  }
+        saveWishCache();
 
-  window.tgRemoveFromWishlist = function(pid) {
-    if (!USER) { toast('Please log in first', 'info'); return; }
-    const p = PRODUCTS[pid];
-    const name = p ? (p.name || 'this item') : 'this item';
-    confirmCb = async () => {
+        try {
+          await db.collection('wishlists').doc(USER.uid).set({
+            items: FV.arrayRemove(pid),
+            updatedAt: FV.serverTimestamp()
+          }, { merge: true });
+          toast('Removed from wishlist', 'success');
+        } catch(e) {
+          WISHLIST_IDS = backupIds;
+          if (backupProduct) PRODUCTS[pid] = backupProduct;
+          _lastRenderHash = '';
+          render();
+          saveWishCache();
+          toast('Failed: ' + (e.message || 'Try again'), 'error');
+        }
+        tgCloseConfirm();
+      };
+      document.getElementById('tg-confirm-title').textContent = 'Remove from wishlist?';
+      document.getElementById('tg-confirm-desc').textContent = '"' + name + '" will be removed from your wishlist.';
+      document.getElementById('tg-confirm-btn').textContent = 'Remove';
+      document.getElementById('tg-confirm-modal').classList.add('show');
+    };
+
+    window.tgMoveToCart = async function(pid) {
+      if (!USER) { toast('Please log in first', 'info'); return; }
+      const p = PRODUCTS[pid];
+      if (!p) { toast('Product not found', 'error'); return; }
+      if (isOutOfStock(p)) { toast('Out of stock', 'error'); return; }
+
+      if (hasVariants(p)) {
+        toast('Select size & color first', 'info');
+        setTimeout(() => location.href = 'product.html?id=' + encodeURIComponent(pid), 600);
+        return;
+      }
+
       const backupIds = WISHLIST_IDS.slice();
       const backupProduct = PRODUCTS[pid];
       delete PRODUCTS[pid];
@@ -849,13 +1006,27 @@ document.addEventListener('DOMContentLoaded', function() {
       _lastRenderHash = '';
       render();
       saveWishCache();
+      toast('✓ Added to cart', 'success');
+
+      const sellerId = p.sellerId || p.seller_id || p.sid || p.sellerUid || '';
+      const sellerName = p.sellerName || p.shopName || (p.seller && p.seller.shopName) || '';
+      const docId = pid + '||';
+      const item = {
+        productId: pid, name: p.name || p.title || 'Product',
+        price: Number(p.price || 0),
+        mrp: Number(p.compareAtPrice || p.mrp || 0),
+        image: (p.images && p.images[0]) || p.image || p.imageUrl || '',
+        qty: 1, size: '', color: '',
+        weight: Number(p.weight || 0), gst: Number(p.gst || 0),
+        sellerId: sellerId, sellerName: sellerName
+      };
 
       try {
+        const ref = db.collection('carts').doc(USER.uid).collection('items').doc(docId);
+        await ref.set({ ...item, addedAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp() }, { merge: true });
         await db.collection('wishlists').doc(USER.uid).set({
-          items: FV.arrayRemove(pid),
-          updatedAt: FV.serverTimestamp()
+          items: FV.arrayRemove(pid), updatedAt: FV.serverTimestamp()
         }, { merge: true });
-        toast('Removed from wishlist', 'success');
       } catch(e) {
         WISHLIST_IDS = backupIds;
         if (backupProduct) PRODUCTS[pid] = backupProduct;
@@ -864,139 +1035,55 @@ document.addEventListener('DOMContentLoaded', function() {
         saveWishCache();
         toast('Failed: ' + (e.message || 'Try again'), 'error');
       }
-      tgCloseConfirm();
-    };
-    document.getElementById('tg-confirm-title').textContent = 'Remove from wishlist?';
-    document.getElementById('tg-confirm-desc').textContent = '"' + name + '" will be removed from your wishlist.';
-    document.getElementById('tg-confirm-btn').textContent = 'Remove';
-    document.getElementById('tg-confirm-modal').classList.add('show');
-  };
-
-  window.tgMoveToCart = async function(pid) {
-    if (!USER) { toast('Please log in first', 'info'); return; }
-    const p = PRODUCTS[pid];
-    if (!p) { toast('Product not found', 'error'); return; }
-    if (isOutOfStock(p)) { toast('Out of stock', 'error'); return; }
-
-    if (hasVariants(p)) {
-      toast('Select size & color first', 'info');
-      setTimeout(() => location.href = 'product.html?id=' + encodeURIComponent(pid), 600);
-      return;
-    }
-
-    const backupIds = WISHLIST_IDS.slice();
-    const backupProduct = PRODUCTS[pid];
-    delete PRODUCTS[pid];
-    WISHLIST_IDS = WISHLIST_IDS.filter(x => x !== pid);
-    _lastRenderHash = '';
-    render();
-    saveWishCache();
-    toast('✓ Added to cart', 'success');
-
-    const sellerId = p.sellerId || p.seller_id || p.sid || p.sellerUid || '';
-    const sellerName = p.sellerName || p.shopName || (p.seller && p.seller.shopName) || '';
-    const docId = pid + '||';
-    const item = {
-      productId: pid, name: p.name || 'Product',
-      price: Number(p.price || 0),
-      mrp: Number(p.compareAtPrice || p.mrp || 0),
-      image: (p.images && p.images[0]) || p.image || '',
-      qty: 1, size: '', color: '',
-      weight: Number(p.weight || 0), gst: Number(p.gst || 0),
-      sellerId: sellerId, sellerName: sellerName
     };
 
-    try {
-      const ref = db.collection('carts').doc(USER.uid).collection('items').doc(docId);
-      await ref.set({ ...item, addedAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp() }, { merge: true });
-      await db.collection('wishlists').doc(USER.uid).set({
-        items: FV.arrayRemove(pid), updatedAt: FV.serverTimestamp()
-      }, { merge: true });
-    } catch(e) {
-      WISHLIST_IDS = backupIds;
-      if (backupProduct) PRODUCTS[pid] = backupProduct;
-      _lastRenderHash = '';
-      render();
-      saveWishCache();
-      toast('Failed: ' + (e.message || 'Try again'), 'error');
-    }
-  };
+    window.tgMoveAllToCart = async function() {
+      if (!USER) { toast('Please log in first', 'info'); return; }
+      const available = WISHLIST_IDS.map(id => PRODUCTS[id]).filter(p => p && !isOutOfStock(p) && !hasVariants(p));
+      if (!available.length) { toast('No items available to add', 'error'); return; }
 
-  window.tgMoveAllToCart = async function() {
-    if (!USER) { toast('Please log in first', 'info'); return; }
-    const available = WISHLIST_IDS.map(id => PRODUCTS[id]).filter(p => p && !isOutOfStock(p) && !hasVariants(p));
-    if (!available.length) { toast('No items available to add', 'error'); return; }
+      const btn = document.getElementById('tg-move-all-btn');
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.innerHTML = 'Moving…';
 
-    const btn = document.getElementById('tg-move-all-btn');
-    btn.disabled = true;
-    const orig = btn.innerHTML;
-    btn.innerHTML = 'Moving…';
-
-    const movedIds = available.map(p => p.id);
-    const backupIds = WISHLIST_IDS.slice();
-    const backupProducts = { ...PRODUCTS };
-    movedIds.forEach(id => { delete PRODUCTS[id]; });
-    WISHLIST_IDS = WISHLIST_IDS.filter(x => !movedIds.includes(x));
-    _lastRenderHash = '';
-    render();
-
-    let ok = 0;
-    try {
-      const batch = db.batch();
-      const cartCol = db.collection('carts').doc(USER.uid).collection('items');
-      available.forEach(p => {
-        const sellerId = p.sellerId || p.seller_id || p.sid || p.sellerUid || '';
-        const sellerName = p.sellerName || p.shopName || (p.seller && p.seller.shopName) || '';
-        const docId = p.id + '||';
-        const ref = cartCol.doc(docId);
-        batch.set(ref, {
-          productId: p.id, name: p.name || 'Product',
-          price: Number(p.price || 0),
-          mrp: Number(p.compareAtPrice || p.mrp || 0),
-          image: (p.images && p.images[0]) || p.image || '',
-          qty: 1, size: '', color: '',
-          weight: Number(p.weight || 0), gst: Number(p.gst || 0),
-          sellerId: sellerId, sellerName: sellerName,
-          addedAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
-        }, { merge: true });
-      });
-      await batch.commit();
-      ok = available.length;
-
-      await db.collection('wishlists').doc(USER.uid).set({
-        items: FV.arrayRemove(...movedIds), updatedAt: FV.serverTimestamp()
-      }, { merge: true });
-
-      saveWishCache();
-      if (ok > 0) toast('✓ ' + ok + ' item' + (ok === 1 ? '' : 's') + ' added to cart', 'success');
-    } catch(e) {
-      WISHLIST_IDS = backupIds;
-      PRODUCTS = backupProducts;
-      _lastRenderHash = '';
-      render();
-      saveWishCache();
-      toast('Failed: ' + (e.message || 'Try again'), 'error');
-    }
-
-    btn.disabled = false;
-    btn.innerHTML = orig;
-  };
-
-  window.tgClearWishlist = function() {
-    if (!USER) { toast('Please log in first', 'info'); return; }
-    if (!WISHLIST_IDS.length) { toast('Wishlist already empty', 'info'); return; }
-    confirmCb = async () => {
+      const movedIds = available.map(p => p.id);
       const backupIds = WISHLIST_IDS.slice();
       const backupProducts = { ...PRODUCTS };
-      WISHLIST_IDS = [];
-      PRODUCTS = {};
+      movedIds.forEach(id => { delete PRODUCTS[id]; });
+      WISHLIST_IDS = WISHLIST_IDS.filter(x => !movedIds.includes(x));
       _lastRenderHash = '';
       render();
-      saveWishCache();
 
+      let ok = 0;
       try {
-        await db.collection('wishlists').doc(USER.uid).set({ items: [], updatedAt: FV.serverTimestamp() }, { merge: true });
-        toast('Wishlist cleared', 'success');
+        const batch = db.batch();
+        const cartCol = db.collection('carts').doc(USER.uid).collection('items');
+        available.forEach(p => {
+          const sellerId = p.sellerId || p.seller_id || p.sid || p.sellerUid || '';
+          const sellerName = p.sellerName || p.shopName || (p.seller && p.seller.shopName) || '';
+          const docId = p.id + '||';
+          const ref = cartCol.doc(docId);
+          batch.set(ref, {
+            productId: p.id, name: p.name || p.title || 'Product',
+            price: Number(p.price || 0),
+            mrp: Number(p.compareAtPrice || p.mrp || 0),
+            image: (p.images && p.images[0]) || p.image || p.imageUrl || '',
+            qty: 1, size: '', color: '',
+            weight: Number(p.weight || 0), gst: Number(p.gst || 0),
+            sellerId: sellerId, sellerName: sellerName,
+            addedAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
+          }, { merge: true });
+        });
+        await batch.commit();
+        ok = available.length;
+
+        await db.collection('wishlists').doc(USER.uid).set({
+          items: FV.arrayRemove(...movedIds), updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+
+        saveWishCache();
+        if (ok > 0) toast('✓ ' + ok + ' item' + (ok === 1 ? '' : 's') + ' added to cart', 'success');
       } catch(e) {
         WISHLIST_IDS = backupIds;
         PRODUCTS = backupProducts;
@@ -1005,55 +1092,105 @@ document.addEventListener('DOMContentLoaded', function() {
         saveWishCache();
         toast('Failed: ' + (e.message || 'Try again'), 'error');
       }
-      tgCloseConfirm();
+
+      btn.disabled = false;
+      btn.innerHTML = orig;
     };
-    document.getElementById('tg-confirm-title').textContent = 'Clear entire wishlist?';
-    document.getElementById('tg-confirm-desc').textContent = 'All ' + WISHLIST_IDS.length + ' item(s) will be removed from your wishlist. This cannot be undone.';
-    document.getElementById('tg-confirm-btn').textContent = 'Clear All';
-    document.getElementById('tg-confirm-modal').classList.add('show');
-  };
 
-  window.tgCloseConfirm = function() {
-    document.getElementById('tg-confirm-modal').classList.remove('show');
-    confirmCb = null;
-  };
-  window.tgDoConfirm = async function() { if (confirmCb) await confirmCb(); };
-  document.getElementById('tg-confirm-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'tg-confirm-modal') tgCloseConfirm();
-  });
+    window.tgClearWishlist = function() {
+      if (!USER) { toast('Please log in first', 'info'); return; }
+      if (!WISHLIST_IDS.length) { toast('Wishlist already empty', 'info'); return; }
+      confirmCb = async () => {
+        const backupIds = WISHLIST_IDS.slice();
+        const backupProducts = { ...PRODUCTS };
+        WISHLIST_IDS = [];
+        PRODUCTS = {};
+        _lastRenderHash = '';
+        render();
+        saveWishCache();
 
-  const themeMeta = document.getElementById('tg-theme-meta');
-  function applyTheme(primary) {
-    primary = primary || '#2874f0';
-    if (themeMeta) themeMeta.setAttribute('content', primary);
-    document.documentElement.style.setProperty('--tg-primary', primary);
-    const hd = document.querySelector('.tg-hd'); if (hd) hd.style.background = primary;
-    try { localStorage.setItem('toego_theme_colors', JSON.stringify({ primary })); } catch(e) {}
+        try {
+          await db.collection('wishlists').doc(USER.uid).set({ items: [], updatedAt: FV.serverTimestamp() }, { merge: true });
+          toast('Wishlist cleared', 'success');
+        } catch(e) {
+          WISHLIST_IDS = backupIds;
+          PRODUCTS = backupProducts;
+          _lastRenderHash = '';
+          render();
+          saveWishCache();
+          toast('Failed: ' + (e.message || 'Try again'), 'error');
+        }
+        tgCloseConfirm();
+      };
+      document.getElementById('tg-confirm-title').textContent = 'Clear entire wishlist?';
+      document.getElementById('tg-confirm-desc').textContent = 'All ' + WISHLIST_IDS.length + ' item(s) will be removed from your wishlist. This cannot be undone.';
+      document.getElementById('tg-confirm-btn').textContent = 'Clear All';
+      document.getElementById('tg-confirm-modal').classList.add('show');
+    };
+
+    window.tgCloseConfirm = function() {
+      document.getElementById('tg-confirm-modal').classList.remove('show');
+      confirmCb = null;
+    };
+    window.tgDoConfirm = async function() { if (confirmCb) await confirmCb(); };
+    document.getElementById('tg-confirm-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'tg-confirm-modal') tgCloseConfirm();
+    });
+
+    function applyTemplateTheme(rawVal) {
+      if (typeof window.__TOEGO_APPLY_WISHLIST_THEME__ === 'function') {
+        window.__TOEGO_APPLY_WISHLIST_THEME__(rawVal);
+      }
+    }
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'toego_anim_template_30' || e.key === 'toego_active_tpl') {
+        applyTemplateTheme(e.newValue);
+      }
+    });
+
+    db.collection('siteSettings').doc('theme').onSnapshot(s => {
+      if (!s || !s.exists) return;
+      const d = s.data() || {};
+      const tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+      if (tpl != null) {
+        applyTemplateTheme(tpl);
+      } else if (d.themeColor) {
+        const p = d.themeColor;
+        const meta = document.getElementById('tg-theme-meta');
+        if (meta) meta.setAttribute('content', p);
+        document.documentElement.style.setProperty('--tg-hero-top', p);
+        document.documentElement.style.setProperty('--tg-hero-mid', p);
+        document.documentElement.style.setProperty('--tg-primary', p);
+      }
+    }, () => {});
+
+    db.collection('siteSettings').doc('shopHome').onSnapshot(s => {
+      if (!s || !s.exists) return;
+      const d = s.data() || {};
+      const tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+      if (tpl != null) applyTemplateTheme(tpl);
+    }, () => {});
+
+    auth.onAuthStateChanged((u) => {
+      USER = u;
+      if (u) {
+        try { localStorage.setItem('toego_acc_last_uid', u.uid); } catch(e) {}
+        watchCart(u.uid);
+        loadWishlist();
+      } else {
+        watchCart(null);
+        loadWishlist();
+      }
+    });
   }
-  (function boot() {
-    try { const c = localStorage.getItem('toego_theme_colors'); if (c) applyTheme(JSON.parse(c).primary); } catch(e) {}
-  })();
-  db.collection('siteSettings').doc('theme').get().then(s => {
-    if (s.exists) {
-      const d = s.data();
-      applyTheme(d.themeColor || (d.tokens && d.tokens['--tg-primary']) || '#2874f0');
-    }
-  }).catch(() => {});
 
-  auth.onAuthStateChanged((u) => {
-    USER = u;
-    if (u) {
-      // Save last uid for instant paint on next visit
-      try { localStorage.setItem('toego_acc_last_uid', u.uid); } catch(e) {}
-      watchCart(u.uid);
-      loadWishlist();
-    } else {
-      watchCart(null);
-      loadWishlist();
-    }
-  });
-
-});
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startWishlistApp);
+  } else {
+    startWishlistApp();
+  }
+})();
 </script>
 </body>
 </html>
