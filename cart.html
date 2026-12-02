@@ -27,7 +27,7 @@
     3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff', anim:'stars' },
     4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff', anim:'rain' },
     5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde68a', anim:'lanterns' },
-    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde68a', anim:'stars' },
+    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde047', anim:'stars' },
     7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff', anim:'sparks' },
     8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff', anim:'gulal' },
     9:  { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#c2410c', fg:'#fde047', anim:'confetti' },
@@ -702,7 +702,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
   } catch(e) {}
 
-  /* Outer-scope shared cart & selection state */
   var cartItems = [];
   var selectedIds = new Set();
   var unsubscribe = null;
@@ -738,6 +737,22 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   }
   function sanitizePin(p) {
     return String(p == null ? '' : p).replace(/\D/g, '').slice(0, 6);
+  }
+
+  function toast(msg, type) {
+    type = type || 'info';
+    const w = document.getElementById('tg-toasts');
+    if (!w) return;
+    const el = document.createElement('div');
+    el.className = 'tg-toast ' + type;
+    el.textContent = sanitizePlainText(msg, 120);
+    w.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+  function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:2}); }
+  function escapeAttr(s) {
+    return String(s||'').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, "\\'");
   }
 
   /* Live Shop-Home Template + Chrome Theme + Header Animation Sync */
@@ -838,25 +853,37 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
   });
 
-  /* 🔗 REFERRAL CAPTURE (30-day) */
+  /* 🔗 REFERRAL + REEL COMMISSION CAPTURE (30-day) */
   (function tgCaptureReferral(){
     try {
       const p = new URLSearchParams(window.location.search);
-      const ref = sanitizePlainText(p.get('ref'), 64);
-      if (ref && ref.length > 10) {
-        localStorage.setItem('toego_referrer', JSON.stringify({ uid: ref, ts: Date.now() }));
+      const ref = sanitizePlainText(p.get('ref') || p.get('reelRef') || '', 64);
+      const reelId = sanitizePlainText(p.get('reelId') || '', 80);
+      if (ref && ref.length > 4) {
+        localStorage.setItem('toego_referrer', JSON.stringify({ uid: ref, reelId: reelId, ts: Date.now() }));
+        localStorage.setItem('toego_reel_commission_ref', JSON.stringify({ referrerId: ref, reelId: reelId, commissionAmount: 1, ts: Date.now() }));
       }
     } catch(e) {}
   })();
+
   function tgGetReferrer(){
     try {
       const raw = localStorage.getItem('toego_referrer');
-      if (!raw) return '';
-      const r = JSON.parse(raw);
-      if (!r || !r.uid) return '';
-      if (Date.now() - r.ts > 30 * 24 * 60 * 60 * 1000) { localStorage.removeItem('toego_referrer'); return ''; }
-      return sanitizePlainText(r.uid, 64);
-    } catch(e){ return ''; }
+      if (raw) {
+        const r = JSON.parse(raw);
+        if (r && r.uid && (Date.now() - r.ts <= 30 * 24 * 60 * 60 * 1000)) {
+          return sanitizePlainText(r.uid, 64);
+        }
+      }
+      const reelRaw = localStorage.getItem('toego_reel_commission_ref');
+      if (reelRaw) {
+        const rr = JSON.parse(reelRaw);
+        if (rr && rr.referrerId && (Date.now() - rr.ts <= 30 * 24 * 60 * 60 * 1000)) {
+          return sanitizePlainText(rr.referrerId, 64);
+        }
+      }
+    } catch(e) {}
+    return '';
   }
 
   let functions = null;
@@ -1235,9 +1262,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
   function consumeStagedAdds(uid) {
     let staged = [];
-    try { staged = JSON.parse(sessionStorage.getItem(STAGED_ADD_KEY) || '[]'); } catch(e) { staged = []; }
+    try { staged = JSON.parse(sessionStorage.getItem(STAGED_ADD_KEY) || localStorage.getItem(STAGED_ADD_KEY) || '[]'); } catch(e) { staged = []; }
     if (!Array.isArray(staged) || !staged.length) return [];
-    try { sessionStorage.removeItem(STAGED_ADD_KEY); } catch(e) {}
+    try { sessionStorage.removeItem(STAGED_ADD_KEY); localStorage.removeItem(STAGED_ADD_KEY); } catch(e) {}
     resetClearedTs();
     const normalized = staged.map((it, idx) => {
       const key = makeUniqueCartKey(it, idx);
@@ -1306,7 +1333,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     _persistCartToMirror();
     if (!currentUser) setGuestCart(cartItems);
     renderCart(true);
-    if (typeof toast === 'function') toast('✓ Added to cart', 'success');
+    toast('✓ Added to cart', 'success');
 
     if (currentUser) {
       try {
@@ -1316,22 +1343,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       } catch(e) {}
     }
   };
-  function toast(msg, type) {
-    type = type || 'info';
-    const w = document.getElementById('tg-toasts');
-    if (!w) return;
-    const el = document.createElement('div');
-    el.className = 'tg-toast ' + type;
-    el.textContent = sanitizePlainText(msg, 120);
-    w.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
-  }
-  function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-  function fmtINR(n) { return '₹' + Number(n||0).toLocaleString('en-IN', {maximumFractionDigits:2}); }
-  function escapeAttr(s) {
-    return String(s||'').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, "\\'");
-  }
-
   function _itemStructuralSig(item) {
     return [
       item.name || '', item.sellerName || '', item.rating || '', item.ratingCount || '',
@@ -2210,6 +2221,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     if (!currentUser) {
       const raw = dedupeCart([...getGuestCart(), ...staged]);
       if (raw.length) { cartItems = enrichFromCacheSync(raw); setGuestCart(cartItems); renderCart(true); }
+      else { renderCart(true); }
       enrichCartItemsFast(raw).then(enriched => { if (_cartChanged(cartItems, enriched)) { cartItems = enriched; renderCart(true); } }).catch(() => {});
       if (buyNowDoc) ensureBuyNowItem(buyNowDoc);
       return;
@@ -2275,7 +2287,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     } catch(e) {}
   }
 
-  /* Fast Saved Addresses: Local + Cloud synced */
   async function getSavedAddresses() {
     const localList = getLocalAddrList();
     if (!currentUser) return localList;
@@ -2369,7 +2380,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
   window.tgCloseAddrList = function() { document.getElementById('tg-addr-list-modal').classList.remove('show'); document.body.style.overflow = ''; };
 
-  /* Click on any saved address selects it and proceeds smoothly */
   window.tgSelectAddr = function(i) {
     pendingAddrIndex = i;
     document.querySelectorAll('.tg-addr-item').forEach(el => el.classList.toggle('active', Number(el.dataset.idx) === i));
@@ -2410,7 +2420,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     if (el) el.classList.add('active');
   };
 
-  /* 3D Map inside Add Address Modal (works for both Auto GPS & Manual entry) */
   let tgMap = null, tgGeocodeTimeout = null, tgForwardGeocodeTimeout = null;
 
   function updateAreaBadge(area, city, pin) {
@@ -2437,7 +2446,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     });
   }
 
-  /* Manual typing syncs map & area pill automatically */
   async function forwardGeocodeManual() {
     const qParts = [
       document.getElementById('tg-addr-locality')?.value,
@@ -2765,44 +2773,53 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     };
   }
 
+  /* ₹1 Wallet Commission Credit on Order Placed via Reel / Referral Link */
   async function creditShareCommission(orderId, verifiedItems) {
     try {
       const buyerRef = tgGetReferrer();
       if (!buyerRef || !currentUser || buyerRef === currentUser.uid) return;
 
-      let cfg = { defaultPercent: 5, productOverrides: {} };
+      let reelId = '';
       try {
-        const c = await db.collection('siteSettings').doc('commission').get();
-        if (c.exists) cfg = { ...cfg, ...c.data() };
+        const rr = JSON.parse(localStorage.getItem('toego_reel_commission_ref') || 'null');
+        if (rr && rr.referrerId === buyerRef && rr.reelId) reelId = sanitizePlainText(rr.reelId, 80);
       } catch(e) {}
 
-      let totalAmt = 0, totalComm = 0;
+      let totalAmt = 0;
       const lines = [];
       for (const it of verifiedItems) {
-        const ov = cfg.productOverrides && cfg.productOverrides[it.productId];
-        const pct = ov != null ? Number(ov) : Number(cfg.defaultPercent || 5);
         const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
-        const lineComm = Math.round(lineAmt * pct / 100);
         totalAmt += lineAmt;
-        totalComm += lineComm;
         lines.push({
           productId: it.productId, name: it.name, price: Number(it.price || 0),
-          qty: Number(it.qty || 1), commissionPercent: pct, commission: lineComm
+          qty: Number(it.qty || 1), commissionAmount: 1
         });
       }
 
-      if (totalComm > 0) {
-        const buyerName = sanitizePlainText(pendingAddress?.name || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User', 60);
-        await db.collection('referrals').add({
-          referrerId: buyerRef, buyerId: currentUser.uid, buyerName: buyerName,
-          orderId: orderId, orderAmount: totalAmt, items: lines, commissionAmount: totalComm,
-          commissionPercent: Number(cfg.defaultPercent || 5), status: 'pending', creditedAt: null,
-          createdAt: FV.serverTimestamp()
-        });
-        await db.collection('users').doc(buyerRef).collection('wallet').doc('summary').set({
-          pending: FV.increment(totalComm), updatedAt: FV.serverTimestamp()
-        }, { merge: true });
-      }
+      const reelFlatCommission = 1;
+      const buyerName = sanitizePlainText(pendingAddress?.name || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User', 60);
+
+      await db.collection('referrals').add({
+        referrerId: buyerRef,
+        buyerId: currentUser.uid,
+        buyerName: buyerName,
+        orderId: orderId,
+        reelId: reelId,
+        source: reelId ? 'reel_link' : 'referral_link',
+        orderAmount: totalAmt,
+        items: lines,
+        commissionAmount: reelFlatCommission,
+        status: 'credited',
+        creditedAt: FV.serverTimestamp(),
+        createdAt: FV.serverTimestamp()
+      });
+
+      await db.collection('users').doc(buyerRef).collection('wallet').doc('summary').set({
+        balance: FV.increment(reelFlatCommission),
+        totalEarned: FV.increment(reelFlatCommission),
+        reelCommissionEarned: FV.increment(reelFlatCommission),
+        updatedAt: FV.serverTimestamp()
+      }, { merge: true });
     } catch(e) {}
   }
 
@@ -2815,6 +2832,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     const orderRef = db.collection('orders').doc();
     const cartColRef = db.collection('carts').doc(currentUser.uid).collection('items');
+    const refId = tgGetReferrer() || '';
 
     await db.runTransaction(async (tx) => {
       const productRefs = verified.items.map(it => db.collection('products').doc(it.productId));
@@ -2852,7 +2870,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         paymentMethod: payInfo.paymentMethod, paymentId: payInfo.paymentId || '', paymentStatus: payInfo.paymentStatus,
         deliveryType: dInfo.cls === 'same-day' ? 'same_day' : 'standard_3_6_days', deliveryEstimate: dInfo.text,
         status: 'pending', sellerIds: [...new Set(verified.items.map(i => i.sellerId).filter(Boolean))],
-        referrerId: tgGetReferrer() || '',
+        referrerId: refId,
+        reelCreatorUid: refId,
         _verified: true, createdAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
       });
     });
@@ -2952,7 +2971,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   loadPin();
   loadAppliedCouponFromStorage();
   updateCouponCard();
-  _quickBootRender();
+  if (!_quickBootRender()) {
+    renderCart(true);
+  }
   loadPaymentSettings();
   loadCoupons();
   loadSellerGlobal();
