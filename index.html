@@ -530,13 +530,28 @@
     .tg-faq-item summary::-webkit-details-marker { display: none; }
     .tg-faq-answer { padding: 0 12px 10px; font-size: 12px; color: #475569; }
 
-    .tg-mft { background: #0f172a; color: #fff; padding: 28px 16px 24px; margin-top: 14px; margin-bottom: 0; border-top: 3px solid var(--tg-fest-badge-bg); width: 100%; max-width: 100%; }
+    /* Rich Cross-Browser Footer Background */
+    .tg-mft {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 42%),
+        linear-gradient(160deg, var(--tg-hero-top) 0%, #0f172a 48%, #020617 100%) !important;
+      color: #ffffff !important;
+      padding: 28px 16px 24px;
+      margin-top: 14px;
+      margin-bottom: 0;
+      border-top: 3px solid var(--tg-fest-accent);
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.16);
+      width: 100%;
+      max-width: 100%;
+    }
     .tg-mft-inner, .tg-mft-seo-links { width: 100%; max-width: 100%; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
-    @media (min-width: 769px) { .tg-mft { padding: 32px 24px 24px; } }
-    .tg-mft-seo-links { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); }
-    .tg-mft h5 { color: var(--tg-fest-accent); font-size: 11px; font-weight: 900; text-transform: uppercase; margin: 0 0 8px; }
-    .tg-mft a { display: block; padding: 3px 0; font-size: 12px; color: #cbd5e1; }
-    .tg-mft-bottom { width: 100%; max-width: 100%; margin: 18px auto 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); text-align: center; font-size: 11px; color: #94a3b8; }
+    @media (min-width: 769px) { .tg-mft { padding: 34px 28px 26px; } }
+    .tg-mft-seo-links { margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.15); }
+    .tg-mft h5 { color: var(--tg-fest-accent) !important; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; margin: 0 0 8px; }
+    .tg-mft a { display: block; padding: 3px 0; font-size: 12px; color: #e2e8f0 !important; transition: color .15s ease, transform .15s ease; }
+    .tg-mft a:hover { color: var(--tg-fest-accent) !important; transform: translateX(2px); }
+    .tg-mft-bottom { width: 100%; max-width: 100%; margin: 18px auto 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); text-align: center; font-size: 11px; color: #cbd5e1 !important; }
     @media (max-width: 768px) { .tg-mft-inner, .tg-mft-seo-links { grid-template-columns: repeat(2, 1fr); } }
 
     .tg-mbnav { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e5e7eb; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
@@ -867,7 +882,7 @@
       </div>
     </div>
 
-    <footer class="tg-mft" style="padding-bottom:24px;margin-bottom:0;">
+    <footer class="tg-mft" style="padding-bottom:26px;margin-bottom:0;">
       <div class="tg-mft-inner">
         <div><h5>Shop</h5><a href="https://toego.in/products.html">All Products</a><a href="https://toego.in/products.html?sort=newest">New Arrivals</a><a href="https://toego.in/products.html?sale=50">Sale</a></div>
         <div><h5>Help</h5><a href="payments.html">Payments</a><a href="shipping.html">Shipping</a><a href="returns.html">Returns</a></div>
@@ -1481,7 +1496,7 @@
   var _refreshSeed = Math.floor(Math.random() * 1000000000);
 
   /* First-6 Instant Render + Fast Scroll Batching State */
-  var _visibleProductLimit = 6;
+  var _visibleProductLimit = 8;
   var _scrollBatchRaf = null;
 
   var GUEST_CART = 'toego_cart_guest';
@@ -1497,7 +1512,6 @@
     { name:'Electronics', icon:'🎧' }, { name:'Casual', icon:'🧢' }, { name:'Kids', icon:'🧒' }
   ];
 
-  var TARGET_SPOTLIGHT_PRODUCT_ID = 'MOYnft3JAqh37GJk2yTM';
   var SPOT_DEFAULT_IMG = 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
 
   function getCommissionPct(pid) { var o = COMMISSION_CONFIG.productOverrides[pid]; return o != null ? Number(o) : Number(COMMISSION_CONFIG.defaultPercent || 5); }
@@ -1535,7 +1549,7 @@
 
   function shuffleByRefresh(arr) {
     return arr.slice().sort(function(a, b) {
-      return hashRank(a.id || a.name || '', _refreshSeed) - hashRank(b.id || b.name || '', _refreshSeed);
+      return hashRank(a.id || a.name || a.title || '', _refreshSeed) - hashRank(b.id || b.name || b.title || '', _refreshSeed);
     });
   }
 
@@ -2014,7 +2028,7 @@
   window.tgStartVoiceDirect = runVoiceSearch;
   safeOn(document.getElementById('tg-search-popup-mic'), 'click', runVoiceSearch);
 
-  /* First-6 Instant Product Render + Glass Tirchi Shine Sweep + Scroll Batching */
+  /* Smooth Product Loading Across Any Browser + Glass Tirchi Shine Sweep */
   function sortChipsHtml() {
     return [{ k:'popular',l:'Random / Popular' },{ k:'newest',l:'Newest' },{ k:'priceLow',l:'Price: Low' },{ k:'priceHigh',l:'Price: High' },{ k:'discount',l:'Discount' }]
       .map(function(c) { return '<div class="tg-mchip ' + (currentSort === c.k ? 'active' : '') + '" onclick="tgMSetSort(\'' + c.k + '\')">' + c.l + '</div>'; }).join('');
@@ -2044,6 +2058,7 @@
     container.querySelectorAll('.tg-glass-sheen').forEach(function(box) {
       var img = box.querySelector('img');
       if (!img || !img.getAttribute('src')) {
+        box.classList.remove('is-loading');
         return;
       }
       if (img.complete && img.naturalWidth > 0) {
@@ -2118,10 +2133,12 @@
 
   function applyProductDocs(docs, dbRef) {
     if (!docs || !docs.length) return;
-    var data = docs.map(function(d) {
+    var rawList = docs.map(function(d) {
       var raw = typeof d.data === 'function' ? d.data() : d;
       return Object.assign({}, raw, { id: d.id || raw.id });
-    }).filter(isProductVisible);
+    });
+    var data = rawList.filter(isProductVisible);
+    if (!data.length) data = rawList;
     if (!data.length) return;
     _productsLoaded = true;
     allProducts = data;
@@ -2136,31 +2153,30 @@
   }
 
   function loadProducts(dbRef) {
-    if (!dbRef || _productsLoading) return;
-    _productsLoading = true;
+    if (!dbRef) return;
 
-    dbRef.collection('products').limit(6).get().then(function(firstSnap) {
-      if (firstSnap && firstSnap.docs && firstSnap.docs.length) {
-        applyProductDocs(firstSnap.docs, dbRef);
-      }
-      return dbRef.collection('products').limit(48).get();
-    }).then(function(fullSnap) {
+    dbRef.collection('products').limit(60).get().then(function(snap) {
       _productsLoading = false;
-      if (fullSnap && fullSnap.docs && fullSnap.docs.length) {
-        applyProductDocs(fullSnap.docs, dbRef);
+      if (snap && snap.docs && snap.docs.length) {
+        applyProductDocs(snap.docs, dbRef);
+      } else if (!allProducts.length) {
+        renderProducts(true);
       }
     }).catch(function() {
       _productsLoading = false;
+      if (!allProducts.length) renderProducts(true);
     });
 
+    if (_productsLoading) return;
+    _productsLoading = true;
     try {
-      dbRef.collection('products').limit(48).onSnapshot(function(snap) {
+      dbRef.collection('products').limit(60).onSnapshot(function(snap) {
         _productsLoading = false;
-        if (snap && snap.docs && snap.docs.length) applyProductDocs(snap.docs, dbRef);
-        else renderProducts(true);
+        if (snap && snap.docs && snap.docs.length) {
+          applyProductDocs(snap.docs, dbRef);
+        }
       }, function() {
         _productsLoading = false;
-        renderProducts(true);
       });
     } catch(e) {
       _productsLoading = false;
@@ -2207,7 +2223,7 @@
     if (!allProducts.length) allProducts = readInstantProducts();
     var hasData = Array.isArray(allProducts) && allProducts.length > 0;
     var ordered = hasData ? getOrderedProducts(allProducts) : [];
-    var shownAll = hasData ? ordered.slice(0, Math.max(6, _visibleProductLimit)) : [];
+    var shownAll = hasData ? ordered.slice(0, Math.max(8, _visibleProductLimit)) : [];
     var sig = currentSort + '|' + _refreshSeed + '|' + ordered.length + '|' + shownAll.length + '|' + _activeAnimId;
     if (!force && sig === _productsSig) return;
     _productsSig = sig;
@@ -2227,7 +2243,7 @@
     set('tg-mtrending', ordered.slice(0, Math.min(12, ordered.length)), productCard, 6);
     set('tg-mbest', shuffleByRefresh(ordered.slice().sort(function(a, b) { return getDiscountPct(b) - getDiscountPct(a); })).slice(0, Math.min(12, ordered.length)), productCard, 6);
     set('tg-mnew', shuffleByRefresh(ordered.slice().reverse()).slice(0, Math.min(12, ordered.length)), productCard, 6);
-    set('tg-mall', shownAll, largeCard, 6);
+    set('tg-mall', shownAll, largeCard, 8);
     updateAllWishStates();
   }
 
@@ -2239,7 +2255,7 @@
         if (!allProducts.length || _visibleProductLimit >= allProducts.length) return;
         var doc = document.documentElement;
         var scrolledRatio = (window.scrollY + window.innerHeight) / Math.max(1, doc.scrollHeight);
-        if (scrolledRatio > 0.62) {
+        if (scrolledRatio > 0.65) {
           _visibleProductLimit = Math.min(allProducts.length, _visibleProductLimit + 10);
           _productsSig = '';
           renderProducts(true);
@@ -2443,11 +2459,13 @@
   };
   window.tgMHideTopNotif = function() { var el = document.getElementById('tg-mtopnotif'); if (el) el.classList.remove('show'); };
 
-  /* ================= BLINKIT-STYLE FLOATING PRODUCT SPOTLIGHT + TIMER + ~80KB CLOUDINARY UPLOAD + HISTORY ================= */
+  /* ================= BLINKIT-STYLE FLOATING PRODUCT SPOTLIGHT + TIMER + ~80KB CLOUDINARY UPLOAD + INSTANT SYNC DELETE ================= */
   var SPOT_CACHE_KEY = 'toego_spotlight_items_v2';
+  var SPOT_DELETED_KEY = 'toego_spotlight_deleted_ids_v1';
   var SPOT_CLOSED_KEY = 'toego_float_spot_closed_v2';
 
   var _spotlightList = [];
+  var _deletedSpotIds = new Set();
   var _spotRotateIdx = 0;
   var _spotRotateTimer = null;
   var _spotCountdownInterval = null;
@@ -2455,25 +2473,47 @@
 
   try { sessionStorage.removeItem(SPOT_CLOSED_KEY); } catch(e) {}
 
+  function readDeletedSpotIds() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(SPOT_DELETED_KEY) || '[]');
+      if (Array.isArray(arr)) _deletedSpotIds = new Set(arr.map(String));
+    } catch(e) {}
+    return _deletedSpotIds;
+  }
+
+  function saveDeletedSpotId(idStr) {
+    if (!idStr) return;
+    _deletedSpotIds.add(String(idStr));
+    try {
+      localStorage.setItem(SPOT_DELETED_KEY, JSON.stringify(Array.from(_deletedSpotIds).slice(-60)));
+    } catch(e) {}
+  }
+
   function readSpotlightCache() {
+    readDeletedSpotIds();
     try {
       var arr = JSON.parse(localStorage.getItem(SPOT_CACHE_KEY) || 'null');
-      if (Array.isArray(arr) && arr.length) return arr;
+      if (Array.isArray(arr)) {
+        return arr.filter(function(item) { return item && !_deletedSpotIds.has(String(item.id || '')); });
+      }
     } catch(e) {}
     return [];
   }
 
   function saveSpotlightCache(list) {
-    try { localStorage.setItem(SPOT_CACHE_KEY, JSON.stringify(list.slice(0, 25))); } catch(e) {}
+    try { localStorage.setItem(SPOT_CACHE_KEY, JSON.stringify((list || []).slice(0, 25))); } catch(e) {}
   }
 
   function mergeSpotlightLists(primaryArr, secondaryArr) {
+    readDeletedSpotIds();
     var map = new Map();
     var addList = function(arr) {
       if (!Array.isArray(arr)) return;
       arr.forEach(function(item) {
         if (!item || !item.title || !item.link) return;
-        var key = String(item.id || (item.title + '|' + item.link));
+        var idStr = String(item.id || '');
+        if (idStr && _deletedSpotIds.has(idStr)) return;
+        var key = idStr || (item.title + '|' + item.link);
         var existing = map.get(key);
         var tsA = Number(item.createdAt || 0);
         var tsB = existing ? Number(existing.createdAt || 0) : -1;
@@ -2522,11 +2562,13 @@
     var closed = false;
     try { closed = sessionStorage.getItem(SPOT_CLOSED_KEY) === '1'; } catch(e) {}
     if (closed || !_spotlightList.length) {
+      window.__TG_ACTIVE_SPOTLIGHT__ = null;
       card.classList.remove('show');
       return;
     }
     var item = _spotlightList[_spotRotateIdx % _spotlightList.length];
     if (!item || !item.title || !item.link) {
+      window.__TG_ACTIVE_SPOTLIGHT__ = null;
       card.classList.remove('show');
       return;
     }
@@ -2651,7 +2693,17 @@
   window.tgDeleteSpotlightItem = async function(itemId) {
     if (!_isAdminUser) { toast('Admin only', 'error'); return; }
     var idStr = String(itemId || '').trim();
-    _spotlightList = _spotlightList.filter(function(x) { return String(x.id) !== idStr; });
+    var targetItem = _spotlightList.find(function(x) { return String(x.id) === idStr; });
+    saveDeletedSpotId(idStr);
+    if (targetItem && targetItem.title && targetItem.link) {
+      saveDeletedSpotId(targetItem.title + '|' + targetItem.link);
+    }
+
+    _spotlightList = _spotlightList.filter(function(x) {
+      var sameId = String(x.id) === idStr;
+      var sameKey = targetItem && x.title === targetItem.title && x.link === targetItem.link;
+      return !sameId && !sameKey;
+    });
     saveSpotlightCache(_spotlightList);
     _spotRotateIdx = 0;
     startSpotlightRotation();
@@ -2659,17 +2711,36 @@
 
     var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
     if (dbRef) {
-      if (!idStr.startsWith('sp_')) {
-        try { await dbRef.collection('spotlight_products').doc(idStr).delete(); } catch(e) {}
-      }
+      try {
+        if (idStr && !idStr.startsWith('sp_')) {
+          await dbRef.collection('spotlight_products').doc(idStr).delete().catch(function() {});
+        }
+        if (targetItem) {
+          var qSnap = await dbRef.collection('spotlight_products')
+            .where('title', '==', targetItem.title)
+            .limit(10)
+            .get()
+            .catch(function() { return null; });
+          if (qSnap && qSnap.docs && qSnap.docs.length) {
+            await Promise.all(qSnap.docs.map(function(d) {
+              if (!idStr || d.id === idStr || (d.data() && d.data().link === targetItem.link)) {
+                return d.ref.delete().catch(function() {});
+              }
+              return Promise.resolve();
+            }));
+          }
+        }
+      } catch(e) {}
+
       try {
         await dbRef.collection('siteSettings').doc('shopHome').set({
           spotlightCards: _spotlightList.slice(0, 15),
+          spotlightSyncedAt: Date.now(),
           updatedAt: fvRef ? fvRef.serverTimestamp() : Date.now()
         }, { merge: true });
       } catch(e) {}
     }
-    toast('✓ Product card deleted from history', 'info');
+    toast('✓ Product card sabhi users se delete ho gaya!', 'info');
   };
 
   /* Convert Image File to ~80 KB Blob/File before Cloudinary Upload */
@@ -2858,6 +2929,8 @@
       };
 
       try { sessionStorage.removeItem(SPOT_CLOSED_KEY); } catch(err0) {}
+      _deletedSpotIds.delete(String(newItem.id));
+      _deletedSpotIds.delete(String(title + '|' + link));
       _spotlightList = mergeSpotlightLists([newItem], _spotlightList);
       saveSpotlightCache(_spotlightList);
       _spotRotateIdx = 0;
@@ -2877,7 +2950,8 @@
           window.tgRenderSpotlightHistory();
         }
         await dbRef.collection('siteSettings').doc('shopHome').set({
-          spotlightCards: _spotlightList.slice(0, 15)
+          spotlightCards: _spotlightList.slice(0, 15),
+          spotlightSyncedAt: Date.now()
         }, { merge: true }).catch(function() {});
       }
 
@@ -3062,7 +3136,7 @@
   function bootFirebaseWhenReady(attempts) {
     attempts = attempts || 0;
     if (typeof firebase === 'undefined' || !firebase.firestore) {
-      if (attempts < 40) setTimeout(function() { bootFirebaseWhenReady(attempts + 1); }, 40);
+      if (attempts < 50) setTimeout(function() { bootFirebaseWhenReady(attempts + 1); }, 40);
       return;
     }
 
@@ -3133,20 +3207,48 @@
       }
     };
 
-    function syncRemoteSpotlightItems(incomingList) {
-      if (!Array.isArray(incomingList) || !incomingList.length) return;
-      var normalized = incomingList.map(function(item) {
-        var ts = Number(
-          item.createdAt ||
-          (item.serverCreatedAt && item.serverCreatedAt.toDate ? item.serverCreatedAt.toDate().getTime() : 0) ||
-          (item.serverCreatedAt && item.serverCreatedAt.seconds ? item.serverCreatedAt.seconds * 1000 : 0) ||
-          0
-        );
-        return Object.assign({}, item, { createdAt: ts });
-      }).filter(function(item) { return item && item.title && item.link; });
+    var _hasRemoteSpotlightCards = false;
+    var _remoteSpotlightCollectionItems = [];
+    var _remoteShopHomeCards = [];
 
-      if (!normalized.length) return;
-      _spotlightList = mergeSpotlightLists(normalized, _spotlightList);
+    function rebuildAllUsersSpotlight() {
+      readDeletedSpotIds();
+      var baseArr = _hasRemoteSpotlightCards
+        ? _remoteShopHomeCards.slice()
+        : _remoteSpotlightCollectionItems.slice();
+
+      if (!_hasRemoteSpotlightCards && _remoteSpotlightCollectionItems.length) {
+        baseArr = mergeSpotlightLists(_remoteSpotlightCollectionItems, _remoteShopHomeCards);
+      } else if (_hasRemoteSpotlightCards && _remoteSpotlightCollectionItems.length) {
+        var shopIds = new Set(_remoteShopHomeCards.map(function(x) { return String(x.id || ''); }));
+        _remoteSpotlightCollectionItems.forEach(function(colItem) {
+          var idStr = String(colItem.id || '');
+          if (idStr && !_deletedSpotIds.has(idStr) && shopIds.has(idStr)) {
+            baseArr.push(colItem);
+          }
+        });
+      }
+
+      var filtered = baseArr
+        .map(function(item) {
+          var ts = Number(
+            item.createdAt ||
+            (item.serverCreatedAt && item.serverCreatedAt.toDate ? item.serverCreatedAt.toDate().getTime() : 0) ||
+            (item.serverCreatedAt && item.serverCreatedAt.seconds ? item.serverCreatedAt.seconds * 1000 : 0) ||
+            0
+          );
+          return Object.assign({}, item, { createdAt: ts });
+        })
+        .filter(function(item) {
+          if (!item || !item.title || !item.link) return false;
+          var idStr = String(item.id || '');
+          var pairKey = String(item.title + '|' + item.link);
+          return !_deletedSpotIds.has(idStr) && !_deletedSpotIds.has(pairKey);
+        })
+        .sort(function(a, b) { return Number(b.createdAt || 0) - Number(a.createdAt || 0); })
+        .slice(0, 25);
+
+      _spotlightList = filtered;
       saveSpotlightCache(_spotlightList);
       _spotRotateIdx = 0;
       startSpotlightRotation();
@@ -3157,10 +3259,10 @@
 
     dbRef.collection('spotlight_products').limit(20).onSnapshot(function(snap) {
       if (!snap || !snap.docs) return;
-      var remoteItems = snap.docs.map(function(d) {
+      _remoteSpotlightCollectionItems = snap.docs.map(function(d) {
         return Object.assign({}, d.data(), { id: d.id });
       });
-      syncRemoteSpotlightItems(remoteItems);
+      rebuildAllUsersSpotlight();
     }, function() {});
 
     if (authRef) {
@@ -3268,7 +3370,11 @@
       setCache(CFG_CACHE, CONFIG);
       var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
       if (tpl != null) applyAnimationTemplate(tpl, false);
-      if (Array.isArray(d.spotlightCards) && d.spotlightCards.length) syncRemoteSpotlightItems(d.spotlightCards);
+      if (Array.isArray(d.spotlightCards)) {
+        _hasRemoteSpotlightCards = true;
+        _remoteShopHomeCards = d.spotlightCards.slice();
+        rebuildAllUsersSpotlight();
+      }
       render3DCategories();
       renderAll(true);
     }, function() {});
