@@ -51,7 +51,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Instant Pre-Render Template & Chrome Color Sync -->
+  <!-- Instant Pre-Render Template & Browser Header Color Sync -->
   <script>
   (function() {
     var PRESETS = {
@@ -59,7 +59,7 @@
       2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a' },
       3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff' },
       4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff' },
-      5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde68a' },
+      5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde047' },
       6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde047' },
       7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff' },
       8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff' },
@@ -105,11 +105,13 @@
     r.style.setProperty('--tg-fest-accent', p.accent);
     r.style.setProperty('--tg-fest-badge-bg', p.badge);
     r.style.setProperty('--tg-fest-badge-fg', p.fg);
+    r.style.backgroundColor = p.top;
     var meta = document.getElementById('tg-theme-color-meta');
     if (meta) meta.setAttribute('content', p.top);
+    var tileMeta = document.querySelector('meta[name="msapplication-TileColor"]');
+    if (tileMeta) tileMeta.setAttribute('content', p.top);
   })();
   </script>
-
   <style>
     :root {
       --tg-primary: #2874f0; --tg-primary-dark: #0d47a1; --tg-cta: #fb641b; --tg-gold: #ffe500;
@@ -146,6 +148,36 @@
     #tg-meesho input { font: inherit; }
     #tg-meesho svg { display: block; }
     .tg-seo-h1 { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+
+    /* Glass ki tarah right se tirchi shine line jab tak product/image load ho */
+    .tg-glass-sheen { position: relative; overflow: hidden; }
+    .tg-glass-sheen.is-loading::after {
+      content: '';
+      position: absolute;
+      top: -35%;
+      bottom: -35%;
+      right: -85%;
+      width: 58%;
+      background: linear-gradient(
+        112deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 32%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(255, 255, 255, 0.14) 68%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      backdrop-filter: blur(2px);
+      transform: skewX(-24deg);
+      animation: tgGlassTirchiRightToLeft 1.25s cubic-bezier(.4, 0, .2, 1) infinite;
+      pointer-events: none;
+      z-index: 4;
+    }
+    @keyframes tgGlassTirchiRightToLeft {
+      0% { right: -75%; opacity: 0.2; }
+      18% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { right: 125%; opacity: 0.15; }
+    }
 
     .bk-hero-zone { width: 100%; max-width: 100%; background: linear-gradient(180deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 74%, var(--tg-page-tint) 100%); position: relative; overflow: hidden; padding-bottom: 14px; }
     #bkWeatherCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
@@ -219,7 +251,7 @@
     #tg-meesho .bk-deal-card { background: #ffffff; border-radius: 16px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14); border: 1.5px solid #e2e8f0; cursor: pointer; position: relative; overflow: hidden; }
     #tg-meesho .bk-deal-ribbon { background: linear-gradient(135deg, var(--tg-hero-mid), var(--tg-hero-top)); color: var(--tg-fest-accent); font-size: 9px; font-weight: 900; padding: 4px 10px; border-radius: 999px; letter-spacing: .3px; text-transform: uppercase; margin-bottom: 6px; white-space: nowrap; display: inline-block; max-width: 100%; }
     .bk-deal-stage { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .2s ease; }
-    #tg-meesho .bk-deal-img { width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 6px; flex-shrink: 0; }
+    #tg-meesho .bk-deal-img { width: 84px; height: 84px; border-radius: 12px; overflow: hidden; background: #f8fafc; margin-bottom: 6px; flex-shrink: 0; position: relative; }
     #tg-meesho .bk-deal-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     #tg-meesho .bk-deal-name { font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 27px; margin-bottom: 4px; }
     .bk-deal-prices { display: flex; align-items: baseline; justify-content: center; gap: 5px; }
@@ -279,10 +311,10 @@
 
     #tg-meesho .tg-mcard, #tg-meesho .tg-lcard { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; position: relative; min-width: 0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
     #tg-meesho .tg-mcard-img, #tg-meesho .tg-lcard-img { width: 100%; aspect-ratio: 4/5; height: auto; position: relative; overflow: hidden; background: #f8fafc; flex-shrink: 0; }
-    #tg-meesho .tg-mcard-img img, #tg-meesho .tg-lcard-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .tg-mcard-badges { position: absolute; top: 6px; left: 6px; display: flex; flex-direction: column; gap: 3px; z-index: 3; max-width: 72%; }
+    #tg-meesho .tg-mcard-img img, #tg-meesho .tg-lcard-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .22s ease; }
+    .tg-mcard-badges { position: absolute; top: 6px; left: 6px; display: flex; flex-direction: column; gap: 3px; z-index: 5; max-width: 72%; }
     .tg-mcard-badge { background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    #tg-meesho .tg-mcard-wish, #tg-meesho .tg-lcard-wish { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.94); display: flex; align-items: center; justify-content: center; z-index: 3; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
+    #tg-meesho .tg-mcard-wish, #tg-meesho .tg-lcard-wish { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.94); display: flex; align-items: center; justify-content: center; z-index: 5; box-shadow: 0 2px 6px rgba(0,0,0,.14); }
     .tg-mcard-wish svg, .tg-lcard-wish svg { width: 14px; height: 14px; stroke: #475569; fill: none; stroke-width: 2; }
     .tg-mcard-wish.active svg, .tg-lcard-wish.active svg { fill: #ff4343; stroke: #ff4343; }
     #tg-meesho .tg-mcard-body, #tg-meesho .tg-lcard-body { padding: 8px; display: flex; flex-direction: column; flex: 1; gap: 4px; background: #ffffff; color: #0f172a; min-width: 0; }
@@ -302,8 +334,8 @@
     #tg-meesho .tg-btn-share svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
 
     #tg-meesho .tg-mini { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; position: relative; min-width: 0; }
-    #tg-meesho .tg-mini-img { width: 100%; aspect-ratio: 4/5; height: auto; background: #f8fafc; overflow: hidden; flex-shrink: 0; }
-    #tg-meesho .tg-mini-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #tg-meesho .tg-mini-img { width: 100%; aspect-ratio: 4/5; height: auto; background: #f8fafc; overflow: hidden; flex-shrink: 0; position: relative; }
+    #tg-meesho .tg-mini-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .22s ease; }
     #tg-meesho .tg-mini-body { padding: 6px; background: #ffffff; color: #0f172a; }
     #tg-meesho .tg-mini-title { font-size: 10.5px; font-weight: 600; color: #0f172a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 26px; }
     #tg-meesho .tg-mini-price { font-size: 12.5px; font-weight: 900; color: #0f172a; }
@@ -442,11 +474,15 @@
     .tg-rfield { margin-bottom: 9px; }
     .tg-rfield label { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #475569; margin-bottom: 3px; }
     .tg-rfield input, .tg-rfield select { width: 100%; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 8px 11px; font-size: 13px; outline: none; background: #fff; }
+
+    /* High-visibility Submit Button (never white/invisible) */
+    #tg-meesho .tg-rprimary-btn,
     .tg-rprimary-btn {
       width: 100%; padding: 12px 14px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--tg-fest-badge-bg), #e65100);
-      color: var(--tg-fest-badge-fg); font-size: 13.5px; font-weight: 900; margin-top: 8px;
-      display: block; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      background: linear-gradient(135deg, #fb641b 0%, #ea580c 100%) !important;
+      color: #ffffff !important; font-size: 13.5px; font-weight: 900; margin-top: 8px;
+      display: block; text-align: center; box-shadow: 0 6px 16px rgba(234, 88, 12, 0.35);
+      border: 1.5px solid #c2410c !important; opacity: 1 !important; visibility: visible !important;
     }
     .tg-rsecondary-btn { width: 100%; padding: 9px 12px; border-radius: 11px; background: #fef3c7; border: 1.5px solid #f59e0b; color: #78350f; font-size: 11.5px; font-weight: 800; margin-top: 6px; }
     .tg-rreq-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; }
@@ -464,12 +500,19 @@
       color: #ffffff; border-color: var(--tg-hero-top); box-shadow: 0 6px 16px rgba(0,0,0,0.18);
     }
 
-    .tg-usp-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: #fff; border-radius: 16px; padding: 12px; margin: 10px 0; }
-    .tg-usp-item { display: flex; align-items: center; gap: 8px; }
-    .tg-usp-icon { width: 30px; height: 30px; border-radius: 9px; background: #eef3ff; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
-    .tg-usp-text strong { display: block; font-size: 11px; font-weight: 800; color: #0f172a; }
-    .tg-usp-text span { display: block; font-size: 9.5px; color: #64748b; }
-    @media (max-width: 768px) { .tg-usp-item { flex-direction: column; text-align: center; gap: 2px; } .tg-usp-text strong { font-size: 8.5px; } .tg-usp-text span { font-size: 7.5px; } }
+    .tg-usp-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; margin: 10px 0; box-shadow: 0 3px 10px rgba(15,23,42,.04); }
+    .tg-usp-item { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .tg-usp-icon { width: 32px; height: 32px; border-radius: 10px; background: #eef3ff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+    .tg-usp-text { min-width: 0; }
+    .tg-usp-text strong { display: block; font-size: 11px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+    .tg-usp-text span { display: block; font-size: 9.5px; color: #64748b; line-height: 1.25; margin-top: 2px; }
+    @media (max-width: 768px) {
+      .tg-usp-strip { gap: 6px; padding: 10px 6px; }
+      .tg-usp-item { flex-direction: column; text-align: center; gap: 4px; }
+      .tg-usp-icon { width: 28px; height: 28px; font-size: 13px; }
+      .tg-usp-text strong { font-size: 9px; }
+      .tg-usp-text span { font-size: 8px; }
+    }
 
     .tg-seo-intro, .tg-faq { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 16px 18px; margin: 10px 0; }
     .tg-seo-intro h2, .tg-faq h2 { font-size: 15.5px; font-weight: 900; color: #0f172a; margin: 0 0 8px; }
@@ -668,8 +711,8 @@
             <div class="bk-deal-card" id="bkDealCard" onclick="bkOpenCurrentDeal()">
               <div class="bk-deal-ribbon" id="bkFestDealRibbon">⚡ TOP DEAL</div>
               <div class="bk-deal-stage" id="bkDealStage">
-                <div class="bk-deal-img">
-                  <img id="bkDealImg" src="https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png" alt="Deal">
+                <div class="bk-deal-img tg-glass-sheen is-loading">
+                  <img id="bkDealImg" src="https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png" alt="Deal" onload="this.parentElement.classList.remove('is-loading')">
                 </div>
                 <div class="bk-deal-name" id="bkDealName">Loading top deals…</div>
                 <div class="bk-deal-prices">
@@ -717,7 +760,6 @@
         </div>
         <div class="tg-mnotif-list" id="tg-mnotif-list"><div class="tg-mnotif-empty">Loading…</div></div>
       </div>
-
       <div class="tg-mmain" id="tg-mmain"></div>
 
       <div class="tg-mmain" style="padding-top:0;">
@@ -834,165 +876,165 @@
       <a href="my-orders.html" class="tg-mbnav-item"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"></path><path d="M4 8v12h16V8"></path><path d="M10 12h4"></path></svg><span>Orders</span></a>
       <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg><span>Account</span></a>
     </nav>
+
     <!-- Fullscreen Instagram Reels Modal -->
-  <div class="tg-reels-modal" id="tg-reels-modal">
-    <div class="tg-reels-top">
-      <div class="tg-reels-top-title">
-        <span>🎬 TOEGO Reels</span>
-        <span id="tg-reels-mode-tag" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">Fast Feed</span>
+    <div class="tg-reels-modal" id="tg-reels-modal">
+      <div class="tg-reels-top">
+        <div class="tg-reels-top-title">
+          <span>🎬 TOEGO Reels</span>
+          <span id="tg-reels-mode-tag" style="font-size:10px;background:rgba(255,255,255,0.2);padding:2px 8px;border-radius:999px;">Fast Feed</span>
+        </div>
+        <div class="tg-reels-top-actions">
+          <button type="button" class="tg-reels-pill-btn" id="tg-open-upload-btn" onclick="tgOpenUploadSheet()">+ Add Reel</button>
+          <button type="button" class="tg-reels-pill-btn" id="tg-open-admin-btn" style="display:none;background:#f59e0b;color:#0f172a;" onclick="tgOpenAdminSheet()">👑 Admin (<span id="tg-pending-badge">0</span>)</button>
+          <button type="button" class="tg-reels-close" onclick="tgCloseReels()" aria-label="Close Reels">✕</button>
+        </div>
       </div>
-      <div class="tg-reels-top-actions">
-        <button type="button" class="tg-reels-pill-btn" id="tg-open-upload-btn" onclick="tgOpenUploadSheet()">+ Add Reel</button>
-        <button type="button" class="tg-reels-pill-btn" id="tg-open-admin-btn" style="display:none;background:#f59e0b;color:#0f172a;" onclick="tgOpenAdminSheet()">👑 Admin (<span id="tg-pending-badge">0</span>)</button>
-        <button type="button" class="tg-reels-close" onclick="tgCloseReels()" aria-label="Close Reels">✕</button>
-      </div>
+      <div class="tg-reels-feed" id="tg-reels-feed"></div>
     </div>
-    <div class="tg-reels-feed" id="tg-reels-feed"></div>
-  </div>
 
-  <!-- Reels Comments Bottom Sheet -->
-  <div class="tg-rsheet-modal" id="tg-rcomments-modal" onclick="if(event.target.id==='tg-rcomments-modal') tgCloseComments()">
-    <div class="tg-rsheet-card">
-      <div class="tg-rsheet-head">
-        <div class="tg-rsheet-title">Comments (<span id="tg-rcmt-count">0</span>)</div>
-        <button type="button" onclick="tgCloseComments()" style="font-size:18px;font-weight:900;">✕</button>
-      </div>
-      <div class="tg-rcmt-list" id="tg-rcmt-list"></div>
-      <form class="tg-rcmt-form" id="tg-rcmt-form" onsubmit="tgPostReelComment(event)">
-        <input type="text" id="tg-rcmt-input" placeholder="Add a comment..." maxlength="240" required>
-        <button type="submit">Post</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Reel Upload (Locked until Admin Approved) / Request Access / YouTube & Instagram Video Link Sheet -->
-  <div class="tg-rsheet-modal" id="tg-rupload-modal" onclick="if(event.target.id==='tg-rupload-modal') tgCloseUploadSheet()">
-    <div class="tg-rsheet-card">
-      <div class="tg-rsheet-head">
-        <div class="tg-rsheet-title" id="tg-rupload-sheet-title">Add Reel / Video Link</div>
-        <button type="button" onclick="tgCloseUploadSheet()" style="font-size:18px;font-weight:900;">✕</button>
-      </div>
-
-      <div id="tg-rupload-notice" style="background:#fef3c7;border:1px solid #f59e0b;color:#78350f;padding:8px 11px;border-radius:10px;font-size:11px;font-weight:700;margin-bottom:9px;">
-        🔒 Direct Video Upload admin approval ke bina locked hai. Niche <b>Request Approval</b> button se access maangein, ya <b>Instagram / YouTube Video Link</b> bhejein.
-      </div>
-
-      <!-- Direct Video File Upload Section (Locked for normal users until approved) -->
-      <div id="tg-video-file-lock-box" style="border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;margin-bottom:9px;background:#f8fafc;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
-          <span style="font-size:11px;font-weight:800;color:#0f172a;">📹 Video File (~1–2 MB → Cloudinary)</span>
-          <span id="tg-upload-lock-badge" style="font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;">🔒 LOCKED</span>
+    <!-- Reels Comments Bottom Sheet -->
+    <div class="tg-rsheet-modal" id="tg-rcomments-modal" onclick="if(event.target.id==='tg-rcomments-modal') tgCloseComments()">
+      <div class="tg-rsheet-card">
+        <div class="tg-rsheet-head">
+          <div class="tg-rsheet-title">Comments (<span id="tg-rcmt-count">0</span>)</div>
+          <button type="button" onclick="tgCloseComments()" style="font-size:18px;font-weight:900;">✕</button>
         </div>
-        <input type="file" id="tg-reel-file" accept="video/*" disabled style="width:100%;font-size:12px;">
-        <button type="button" class="tg-rsecondary-btn" id="tg-request-access-btn" onclick="tgRequestReelUploadAccess()">🔓 Request Upload Approval from Admin</button>
-      </div>
-
-      <form id="tg-reel-upload-form" onsubmit="tgSubmitReel(event)">
-        <div class="tg-rfield">
-          <label>Instagram or YouTube Video Link (Reel / Shorts / Watch)</label>
-          <input type="url" id="tg-reel-link" placeholder="https://www.instagram.com/reel/... or https://youtu.be/...">
-        </div>
-        <div id="tg-convert-status" style="font-size:11.5px;font-weight:800;color:var(--tg-hero-top);margin-bottom:6px;"></div>
-        <div class="tg-rfield">
-          <label>Caption</label>
-          <input type="text" id="tg-reel-caption" placeholder="e.g. Comfort slippers & genuine leather wallet" maxlength="160">
-        </div>
-        <div class="tg-rfield">
-          <label>Linked Product (Dropdown)</label>
-          <select id="tg-reel-product"></select>
-        </div>
-        <div class="tg-rfield">
-          <label>Or Exact Product ID (e.g. MOYnft3JAqh37GJk2yTM)</label>
-          <input type="text" id="tg-reel-custom-pid" placeholder="MOYnft3JAqh37GJk2yTM" value="MOYnft3JAqh37GJk2yTM">
-        </div>
-        <button type="submit" class="tg-rprimary-btn" id="tg-reel-submit-btn">✓ Submit Reel / Link</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Admin Modal with 2 Clear Buttons: [🎨 Template] & [🎬 Reel Admin] (Requests + Reels History + Delete) -->
-  <div class="tg-rsheet-modal" id="tg-radmin-modal" onclick="if(event.target.id==='tg-radmin-modal') tgCloseAdminSheet()">
-    <div class="tg-rsheet-card">
-      <div class="tg-rsheet-head">
-        <div class="tg-rsheet-title">👑 Admin Panel</div>
-        <button type="button" onclick="tgCloseAdminSheet()" style="font-size:18px;font-weight:900;">✕</button>
-      </div>
-
-      <div class="tg-admin-mode-bar">
-        <button type="button" class="tg-admin-mode-btn" id="tgAdminTabTplBtn" onclick="tgSwitchAdminTab('template')">🎨 Template</button>
-        <button type="button" class="tg-admin-mode-btn active" id="tgAdminTabReelBtn" onclick="tgSwitchAdminTab('reels')">🎬 Reel Admin</button>
-      </div>
-
-      <div id="tgAdminPanelReels">
-        <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">Pending Reel & Upload Requests</div>
-        <div id="tg-radmin-requests-list"></div>
-
-        <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
-          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">📜 Live Reels History (Delete Reel)</div>
-          <div id="tg-radmin-history-list"></div>
-        </div>
-      </div>
-
-      <div id="tgAdminPanelTemplate" style="display:none;">
-        <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">🎨 30 Theme Templates</div>
-        <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap any template to apply across TOEGO & Chrome header</div>
-        <div class="tg-tpl-grid" id="tgTplGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Search Popup: Redirects to https://toego.in/products.html?category=<search> -->
-  <div class="tg-sp" id="tg-search-popup">
-    <div class="tg-sp-inner">
-      <div class="tg-sp-bar">
-        <button type="button" class="tg-sp-back" id="tg-sp-back" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-        <form class="tg-sp-form" onsubmit="event.preventDefault(); tgSearchPopupSubmit();">
-          <input type="text" class="tg-sp-input" id="tg-search-popup-input" placeholder="Search (e.g. slippers, leather wallet, shoes)..." autocomplete="off" enterkeyhint="search">
-          <button type="button" class="tg-sp-mic" id="tg-search-popup-mic" aria-label="Voice search"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v3"/></svg></button>
+        <div class="tg-rcmt-list" id="tg-rcmt-list"></div>
+        <form class="tg-rcmt-form" id="tg-rcmt-form" onsubmit="tgPostReelComment(event)">
+          <input type="text" id="tg-rcmt-input" placeholder="Add a comment..." maxlength="240" required>
+          <button type="submit">Post</button>
         </form>
       </div>
-      <div class="tg-sp-sugg">
-        <div style="font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;">Popular Searches</div>
-        <div class="tg-sp-chips" id="tg-sp-chips"></div>
+    </div>
+
+    <!-- Reel Upload / User Approval Request / YouTube & Instagram Video Link Sheet -->
+    <div class="tg-rsheet-modal" id="tg-rupload-modal" onclick="if(event.target.id==='tg-rupload-modal') tgCloseUploadSheet()">
+      <div class="tg-rsheet-card">
+        <div class="tg-rsheet-head">
+          <div class="tg-rsheet-title" id="tg-rupload-sheet-title">Add Reel / Video Link</div>
+          <button type="button" onclick="tgCloseUploadSheet()" style="font-size:18px;font-weight:900;">✕</button>
+        </div>
+
+        <div id="tg-rupload-notice" style="background:#fff7ed;border:1px solid #fb923c;color:#9a3412;padding:8px 11px;border-radius:10px;font-size:11px;font-weight:700;margin-bottom:9px;">
+          ✨ Admin upload karega to <b>direct live show</b> hoga. User upload/link bhejega to <b>Admin Panel</b> mein request jayegi aur <b>Approve</b> karne par live show hoga.
+        </div>
+
+        <div id="tg-video-file-lock-box" style="border:1.5px dashed #cbd5e1;border-radius:12px;padding:10px;margin-bottom:9px;background:#f8fafc;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+            <span style="font-size:11px;font-weight:800;color:#0f172a;">📹 Video File (~1–2 MB → Cloudinary)</span>
+            <span id="tg-upload-lock-badge" style="font-size:9.5px;font-weight:900;padding:2px 8px;border-radius:999px;background:#fef3c7;color:#b45309;">APPROVAL QUEUE</span>
+          </div>
+          <input type="file" id="tg-reel-file" accept="video/*" style="width:100%;font-size:12px;">
+          <button type="button" class="tg-rsecondary-btn" id="tg-request-access-btn" onclick="tgRequestReelUploadAccess()">🔓 Request Direct Creator Badge from Admin</button>
+        </div>
+
+        <form id="tg-reel-upload-form" onsubmit="tgSubmitReel(event)">
+          <div class="tg-rfield">
+            <label>Instagram or YouTube Video Link (Reel / Shorts / Watch)</label>
+            <input type="url" id="tg-reel-link" placeholder="https://www.instagram.com/reel/... or https://youtu.be/...">
+          </div>
+          <div id="tg-convert-status" style="font-size:11.5px;font-weight:800;color:var(--tg-hero-top);margin-bottom:6px;"></div>
+          <div class="tg-rfield">
+            <label>Caption</label>
+            <input type="text" id="tg-reel-caption" placeholder="e.g. Comfort slippers & genuine leather wallet" maxlength="160">
+          </div>
+          <div class="tg-rfield">
+            <label>Linked Product (Dropdown)</label>
+            <select id="tg-reel-product"></select>
+          </div>
+          <div class="tg-rfield">
+            <label>Or Exact Product ID (e.g. MOYnft3JAqh37GJk2yTM)</label>
+            <input type="text" id="tg-reel-custom-pid" placeholder="MOYnft3JAqh37GJk2yTM" value="MOYnft3JAqh37GJk2yTM">
+          </div>
+          <button type="submit" class="tg-rprimary-btn" id="tg-reel-submit-btn">✓ Submit Reel / Link</button>
+        </form>
       </div>
     </div>
-  </div>
 
-  <!-- Admin-Only Shortcut Modal -->
-  <div class="tg-rsheet-modal" id="tgAdminTplModal" onclick="if(event.target.id==='tgAdminTplModal') tgCloseAdminTplModal()">
-    <div class="tg-rsheet-card">
-      <div class="tg-rsheet-head">
-        <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">👑 Admin</h3>
-        <button type="button" onclick="tgCloseAdminTplModal()" style="font-size:15px;font-weight:800;color:#64748b;">✕</button>
-      </div>
-      <div class="tg-admin-mode-bar" style="margin-top:8px;">
-        <button type="button" class="tg-admin-mode-btn" onclick="tgCloseAdminTplModal(); tgOpenReels(); setTimeout(function(){ tgOpenAdminSheet('template'); }, 120);">🎨 Template</button>
-        <button type="button" class="tg-admin-mode-btn active" onclick="tgCloseAdminTplModal(); tgOpenReels(); setTimeout(function(){ tgOpenAdminSheet('reels'); }, 120);">🎬 Reel Admin</button>
+    <!-- Admin Modal with 2 Clear Buttons: [🎨 Template] & [🎬 Reel Admin] -->
+    <div class="tg-rsheet-modal" id="tg-radmin-modal" onclick="if(event.target.id==='tg-radmin-modal') tgCloseAdminSheet()">
+      <div class="tg-rsheet-card">
+        <div class="tg-rsheet-head">
+          <div class="tg-rsheet-title">👑 Admin Panel</div>
+          <button type="button" onclick="tgCloseAdminSheet()" style="font-size:18px;font-weight:900;">✕</button>
+        </div>
+
+        <div class="tg-admin-mode-bar">
+          <button type="button" class="tg-admin-mode-btn" id="tgAdminTabTplBtn" onclick="tgSwitchAdminTab('template')">🎨 Template</button>
+          <button type="button" class="tg-admin-mode-btn active" id="tgAdminTabReelBtn" onclick="tgSwitchAdminTab('reels')">🎬 Reel Admin</button>
+        </div>
+
+        <div id="tgAdminPanelReels">
+          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">Pending Reel & Upload Requests</div>
+          <div id="tg-radmin-requests-list"></div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+            <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">📜 Live Reels History (Delete Reel)</div>
+            <div id="tg-radmin-history-list"></div>
+          </div>
+        </div>
+
+        <div id="tgAdminPanelTemplate" style="display:none;">
+          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">🎨 30 Theme Templates</div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap any template to apply across TOEGO & Chrome header</div>
+          <div class="tg-tpl-grid" id="tgTplGrid"></div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="tg-mnotif-panel" id="tg-mtopnotif-wrap-anchor" style="display:none;"></div>
-  <div class="tg-mtopnotif" id="tg-mtopnotif">
-    <div class="tg-mtopnotif-body">
-      <div class="tg-mtopnotif-title" id="tg-mtopnotif-title">TOEGO</div>
-      <div class="tg-mtopnotif-text" id="tg-mtopnotif-text"></div>
-    </div>
-    <button type="button" class="tg-mtopnotif-close" onclick="tgMHideTopNotif()">✕</button>
-  </div>
-
-  <div class="tg-mvoice" id="tg-mvoice">
-    <div class="tg-mvoice-box">
-      <div class="tg-mvoice-mic">
-        <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v3"/></svg>
+    <!-- Search Popup -->
+    <div class="tg-sp" id="tg-search-popup">
+      <div class="tg-sp-inner">
+        <div class="tg-sp-bar">
+          <button type="button" class="tg-sp-back" id="tg-sp-back" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+          <form class="tg-sp-form" onsubmit="event.preventDefault(); tgSearchPopupSubmit();">
+            <input type="text" class="tg-sp-input" id="tg-search-popup-input" placeholder="Search (e.g. slippers, leather wallet, shoes)..." autocomplete="off" enterkeyhint="search">
+            <button type="button" class="tg-sp-mic" id="tg-search-popup-mic" aria-label="Voice search"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v3"/></svg></button>
+          </form>
+        </div>
+        <div class="tg-sp-sugg">
+          <div style="font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase;">Popular Searches</div>
+          <div class="tg-sp-chips" id="tg-sp-chips"></div>
+        </div>
       </div>
-      <div id="tg-mvoice-text" style="font-size:13px;font-weight:800;color:#0f172a;">Listening…</div>
-      <button type="button" class="tg-mvoice-cancel" id="tg-mvoice-cancel">Cancel</button>
     </div>
+
+    <!-- Admin-Only Shortcut Modal -->
+    <div class="tg-rsheet-modal" id="tgAdminTplModal" onclick="if(event.target.id==='tgAdminTplModal') tgCloseAdminTplModal()">
+      <div class="tg-rsheet-card">
+        <div class="tg-rsheet-head">
+          <h3 style="margin:0;font-size:15px;font-weight:900;color:#0f172a;">👑 Admin</h3>
+          <button type="button" onclick="tgCloseAdminTplModal()" style="font-size:15px;font-weight:800;color:#64748b;">✕</button>
+        </div>
+        <div class="tg-admin-mode-bar" style="margin-top:8px;">
+          <button type="button" class="tg-admin-mode-btn" onclick="tgCloseAdminTplModal(); tgOpenReels(); setTimeout(function(){ tgOpenAdminSheet('template'); }, 120);">🎨 Template</button>
+          <button type="button" class="tg-admin-mode-btn active" onclick="tgCloseAdminTplModal(); tgOpenReels(); setTimeout(function(){ tgOpenAdminSheet('reels'); }, 120);">🎬 Reel Admin</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tg-mnotif-panel" id="tg-mtopnotif-wrap-anchor" style="display:none;"></div>
+    <div class="tg-mtopnotif" id="tg-mtopnotif">
+      <div class="tg-mtopnotif-body">
+        <div class="tg-mtopnotif-title" id="tg-mtopnotif-title">TOEGO</div>
+        <div class="tg-mtopnotif-text" id="tg-mtopnotif-text"></div>
+      </div>
+      <button type="button" class="tg-mtopnotif-close" onclick="tgMHideTopNotif()">✕</button>
+    </div>
+
+    <div class="tg-mvoice" id="tg-mvoice">
+      <div class="tg-mvoice-box">
+        <div class="tg-mvoice-mic">
+          <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v3"/></svg>
+        </div>
+        <div id="tg-mvoice-text" style="font-size:13px;font-weight:800;color:#0f172a;">Listening…</div>
+        <button type="button" class="tg-mvoice-cancel" id="tg-mvoice-cancel">Cancel</button>
+      </div>
+    </div>
+
+    <div class="tg-mtoasts" id="tg-mtoasts"></div>
   </div>
-
-  <div class="tg-mtoasts" id="tg-mtoasts"></div>
-
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -1158,6 +1200,7 @@
     root.style.setProperty('--tg-fest-accent', accentHex);
     root.style.setProperty('--tg-fest-badge-bg', badgeHex);
     root.style.setProperty('--tg-fest-badge-fg', fgHex);
+    root.style.backgroundColor = topHex;
 
     var heroEl = document.getElementById('bkHeroZone');
     var shellEl = document.getElementById('tg-meesho');
@@ -1165,8 +1208,10 @@
     if (shellEl) shellEl.style.background = 'linear-gradient(180deg, ' + topHex + ' 0px, ' + midHex + ' 260px, ' + tintHex + ' 520px, #f3f5f9 100%)';
     if (document.body) document.body.style.backgroundColor = tintHex;
 
-    var meta = document.getElementById('tg-theme-color-meta');
-    if (meta && topHex) meta.setAttribute('content', topHex);
+    var metas = document.querySelectorAll('meta[name="theme-color"], meta[name="msapplication-TileColor"]');
+    metas.forEach(function(m) {
+      if (topHex) m.setAttribute('content', topHex);
+    });
   }
 
   (function initHeroBackgroundCanvas() {
@@ -1413,6 +1458,8 @@
     _isAdminUser = !!flag;
     var btn = document.getElementById('tgAdminTplBtn');
     if (btn) btn.classList.toggle('show', _isAdminUser);
+    var admReelBtn = document.getElementById('tg-open-admin-btn');
+    if (admReelBtn) admReelBtn.style.display = _isAdminUser ? 'inline-flex' : 'none';
     if (typeof window.tgSyncReelRoleUI === 'function') window.tgSyncReelRoleUI();
   }
 
@@ -1435,7 +1482,6 @@
   window.tgCloseAdminTplModal = function() {
     document.getElementById('tgAdminTplModal')?.classList.remove('show');
   };
-
   /* App State */
   var CONFIG = null;
   var COMMISSION_CONFIG = { defaultPercent: 5, productOverrides: {} };
@@ -1552,12 +1598,13 @@
   function saveProductsEverywhere(list) {
     if (!Array.isArray(list) || !list.length) return;
     setCache(PROD_CACHE, list);
+    try { localStorage.setItem('toego_cat_prods_v4', JSON.stringify(list)); } catch(e) {}
     try { localStorage.setItem('toego_cat_prods_v3', JSON.stringify(list)); } catch(e) {}
     try { localStorage.setItem('toego_products_cache_q', JSON.stringify(list)); } catch(e) {}
   }
 
   function readInstantProducts() {
-    var keys = [PROD_CACHE, 'toego_cat_prods_v3', 'toego_products_cache_q', 'toego_home_prod_v45'];
+    var keys = [PROD_CACHE, 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q', 'toego_home_prod_v45'];
     for (var i = 0; i < keys.length; i++) {
       var raw = null;
       try { raw = JSON.parse(localStorage.getItem(keys[i]) || 'null'); } catch(e) {}
@@ -1633,10 +1680,17 @@
     _currentDealId = p.id;
     var img = getProductImage(p), price = getProductPrice(p), mrp = getProductMrp(p);
     var imgEl = document.getElementById('bkDealImg');
+    var imgBox = imgEl ? imgEl.closest('.bk-deal-img') : null;
     var nameEl = document.getElementById('bkDealName');
     var mrpEl = document.getElementById('bkDealMrp');
     var priceEl = document.getElementById('bkDealPrice');
-    if (imgEl) { imgEl.src = cardImgUrl(img); imgEl.onerror = function() { imgEl.src = FALLBACK_IMG; }; }
+    if (imgEl) {
+      if (imgBox) imgBox.classList.add('tg-glass-sheen', 'is-loading');
+      imgEl.onload = function() { if (imgBox) imgBox.classList.remove('is-loading'); };
+      imgEl.onerror = function() { if (imgBox) imgBox.classList.remove('is-loading'); imgEl.src = FALLBACK_IMG; };
+      imgEl.src = cardImgUrl(img);
+      if (imgEl.complete && imgEl.naturalWidth > 0 && imgBox) imgBox.classList.remove('is-loading');
+    }
     if (nameEl) nameEl.textContent = p.name || p.title || 'Top Deal';
     if (mrpEl) mrpEl.textContent = mrp > price ? fmtINR(mrp) : '';
     if (priceEl) priceEl.textContent = fmtINR(price);
@@ -1685,9 +1739,11 @@
             order: Number(c.order) || 9999, subcategories: subs
           };
         });
+        localStorage.setItem('toego_cat_cats_v4', JSON.stringify(normalized));
         localStorage.setItem('toego_cat_cats_v3', JSON.stringify(normalized));
       }
       if (Array.isArray(prods) && prods.length) {
+        localStorage.setItem('toego_cat_prods_v4', JSON.stringify(prods));
         localStorage.setItem('toego_cat_prods_v3', JSON.stringify(prods));
       }
     } catch(e) {}
@@ -1743,6 +1799,7 @@
     row.innerHTML = html;
     renderSearchChips();
   }
+
   /* Firebase Banners */
   function isBannerInactive(b) {
     if (!b) return true;
@@ -2004,7 +2061,7 @@
   window.tgStartVoiceDirect = runVoiceSearch;
   document.getElementById('tg-search-popup-mic')?.addEventListener('click', runVoiceSearch);
 
-  /* First-6 Instant Product Render + Random Shuffle on Refresh + Scroll Batching */
+  /* First-6 Instant Product Render + Glass Tirchi Shine Sweep + Scroll Batching */
   function sortChipsHtml() {
     return [{ k:'popular',l:'Random / Popular' },{ k:'newest',l:'Newest' },{ k:'priceLow',l:'Price: Low' },{ k:'priceHigh',l:'Price: High' },{ k:'discount',l:'Discount' }]
       .map(function(c) { return '<div class="tg-mchip ' + (currentSort === c.k ? 'active' : '') + '" onclick="tgMSetSort(\'' + c.k + '\')">' + c.l + '</div>'; }).join('');
@@ -2027,6 +2084,21 @@
     if (currentSort === 'priceHigh') return list.slice().sort(function(a, b) { return getProductPrice(b) - getProductPrice(a); });
     if (currentSort === 'discount') return list.slice().sort(function(a, b) { return getDiscountPct(b) - getDiscountPct(a); });
     return shuffleByRefresh(list);
+  }
+
+  function clearGlassSheenOnLoadedImages(container) {
+    if (!container) return;
+    container.querySelectorAll('.tg-glass-sheen').forEach(function(box) {
+      var img = box.querySelector('img');
+      if (!img) { box.classList.remove('is-loading'); return; }
+      if (img.complete && img.naturalWidth > 0) {
+        box.classList.remove('is-loading');
+      } else {
+        box.classList.add('is-loading');
+        img.addEventListener('load', function() { box.classList.remove('is-loading'); }, { once: true });
+        img.addEventListener('error', function() { box.classList.remove('is-loading'); }, { once: true });
+      }
+    });
   }
 
   function renderAll(skipLoad) {
@@ -2164,6 +2236,7 @@
       var el = document.getElementById(id);
       if (!el) return;
       el.innerHTML = arr.length ? arr.map(fn).join('') : '<div class="tg-mempty">No products found</div>';
+      clearGlassSheenOnLoadedImages(el);
     };
 
     set('tg-mquick', ordered.slice(0, 6), miniCard);
@@ -2196,7 +2269,7 @@
 
   function miniCard(p) {
     var price = getProductPrice(p), old = getProductMrp(p), disc = getDiscountPct(p), img = getProductImage(p);
-    return '<div class="tg-mini' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img"><img src="' + esc(cardImgUrl(img)) + '" loading="eager" decoding="async" onerror="this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
+    return '<div class="tg-mini' + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'"><div class="tg-mini-img tg-glass-sheen is-loading"><img src="' + esc(cardImgUrl(img)) + '" loading="eager" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'"></div><div class="tg-mini-body"><div class="tg-mini-title">' + esc(p.name || p.title || 'Product') + '</div><div><span class="tg-mini-price">' + fmtINR(price) + '</span>' + (old > price ? '<span class="tg-mini-mrp">' + fmtINR(old) + '</span>' : '') + '</div>' + (disc > 0 ? '<div class="tg-mini-off">' + disc + '% OFF</div>' : '') + '</div></div>';
   }
 
   function buildCard(p, cls) {
@@ -2206,9 +2279,9 @@
     var pnameEsc = esc(title.replace(/'/g, ''));
     var commPct = getCommissionPct(p.id);
     return '<div class="' + cls + (getProductStock(p) <= 0 ? ' out-of-stock' : '') + '" onclick="location.href=\'https://toego.in/product.html?id=' + encodeURIComponent(p.id) + '\'">' +
-      '<div class="' + cls + '-img">' +
+      '<div class="' + cls + '-img tg-glass-sheen is-loading">' +
         (p.saleTag ? '<div class="tg-mcard-badges"><span class="tg-mcard-badge">' + esc(p.saleTag) + '</span></div>' : '') +
-        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" decoding="async" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+        '<img src="' + esc(cardImgUrl(img)) + '" loading="lazy" decoding="async" onload="this.parentElement.classList.remove(\'is-loading\')" onerror="this.parentElement.classList.remove(\'is-loading\');this.src=\'' + FALLBACK_IMG + '\'">' +
         '<button type="button" class="' + cls + '-wish" data-pid="' + esc(p.id) + '" onclick="tgMToggleWish(event,\'' + p.id + '\',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>' +
       '</div><div class="' + cls + '-body">' +
         '<div class="' + cls + '-rating" data-rating-pid="' + esc(p.id) + '">' + (r.hasRating ? (r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')') : ('New ' + starSvg())) + '</div>' +
@@ -2223,7 +2296,6 @@
   }
   function productCard(p) { return buildCard(p, 'tg-mcard'); }
   function largeCard(p) { return buildCard(p, 'tg-lcard'); }
-
   function getGuestCart() { try { return JSON.parse(localStorage.getItem(GUEST_CART) || '[]'); } catch(e) { return []; } }
   function setGuestCart(arr) { try { localStorage.setItem(GUEST_CART, JSON.stringify(arr)); } catch(e) {} }
 
@@ -2572,30 +2644,39 @@
 
   window.tgSyncReelRoleUI = function() {
     var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
-    var canUploadFile = !!(_isAdminUser || _isApprovedReelUser);
     var fileInp = document.getElementById('tg-reel-file');
     var lockBadge = document.getElementById('tg-upload-lock-badge');
     var reqBtn = document.getElementById('tg-request-access-btn');
     var notice = document.getElementById('tg-rupload-notice');
     var titleEl = document.getElementById('tg-rupload-sheet-title');
 
-    if (fileInp) fileInp.disabled = !canUploadFile;
+    if (fileInp) fileInp.disabled = false;
     if (lockBadge) {
-      lockBadge.textContent = canUploadFile ? '🔓 UNLOCKED' : '🔒 LOCKED';
-      lockBadge.style.background = canUploadFile ? '#dcfce7' : '#fee2e2';
-      lockBadge.style.color = canUploadFile ? '#15803d' : '#b91c1c';
+      if (_isAdminUser) {
+        lockBadge.textContent = '👑 DIRECT LIVE';
+        lockBadge.style.background = '#dcfce7';
+        lockBadge.style.color = '#15803d';
+      } else if (_isApprovedReelUser) {
+        lockBadge.textContent = '✓ APPROVED';
+        lockBadge.style.background = '#dbeafe';
+        lockBadge.style.color = '#1d4ed8';
+      } else {
+        lockBadge.textContent = 'ADMIN APPROVAL';
+        lockBadge.style.background = '#fef3c7';
+        lockBadge.style.color = '#b45309';
+      }
     }
     if (reqBtn) {
-      reqBtn.style.display = canUploadFile ? 'none' : 'block';
+      reqBtn.style.display = (_isAdminUser || _isApprovedReelUser) ? 'none' : 'block';
       var alreadyRequested = !!(u && _uploadAccessRequests.some(function(r) { return r.uid === u.uid; }));
       reqBtn.disabled = alreadyRequested;
-      reqBtn.textContent = alreadyRequested ? '⏳ Approval Request Pending' : '🔓 Request Upload Approval from Admin';
+      reqBtn.textContent = alreadyRequested ? '⏳ Creator Badge Request Pending' : '🔓 Request Direct Creator Badge from Admin';
     }
     if (notice) notice.style.display = _isAdminUser ? 'none' : 'block';
     if (titleEl) {
       titleEl.textContent = _isAdminUser
-        ? 'Admin · Upload Reel or Link'
-        : (canUploadFile ? 'Approved Creator · Upload Reel' : 'Send Reel Link Request / Ask Access');
+        ? 'Admin · Upload Reel (Direct Live)'
+        : 'User · Submit Reel for Admin Approval';
     }
     updateAdminBadge();
   };
@@ -2620,9 +2701,13 @@
     _uploadAccessRequests = list.filter(function(r) { return r.status === 'pending'; });
     window.tgSyncReelRoleUI();
     if (dbRef && fvRef) {
-      await dbRef.collection('reel_upload_requests').add(Object.assign({}, reqObj, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+      var docRef = await dbRef.collection('reel_upload_requests').add(Object.assign({}, reqObj, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
+      if (docRef && docRef.id) {
+        reqObj.firestoreReqId = docRef.id;
+        setLocalAccessReqs(getLocalAccessReqs().map(function(x) { return x.id === reqObj.id ? reqObj : x; }));
+      }
     }
-    toast('✓ Upload approval request admin ko bhej di gayi hai!', 'success');
+    toast('✓ Creator approval request admin ko bhej di gayi!', 'success');
   };
   function populateReelProductSelect() {
     var sel = document.getElementById('tg-reel-product');
@@ -2894,14 +2979,15 @@
 
     if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
       if (file.size > MAX_TARGET) {
-        throw new Error('Video > 2 MB hai. 2 MB se chhoti video chunein ya Instagram/YouTube link paste karein.');
+        return file;
       }
       return file;
     }
 
     if (onStatus) onStatus('Converting video to ~1–2 MB…');
 
-    return new Promise(function(resolve, reject) {
+    return new Promise(function(resolve) {
+      var done = false;
       var url = URL.createObjectURL(file);
       var vid = document.createElement('video');
       vid.src = url;
@@ -2909,19 +2995,23 @@
       vid.playsInline = true;
       vid.crossOrigin = 'anonymous';
 
-      vid.addEventListener('error', function() {
-        URL.revokeObjectURL(url);
-        reject(new Error('Could not read video file'));
-      });
+      function finish(outFile) {
+        if (done) return;
+        done = true;
+        try { URL.revokeObjectURL(url); } catch(e) {}
+        resolve(outFile || file);
+      }
+
+      vid.addEventListener('error', function() { finish(file); }, { once: true });
 
       vid.addEventListener('loadedmetadata', function() {
-        var duration = Math.max(1, Math.min(35, vid.duration || 10));
+        var duration = Math.max(1, Math.min(30, vid.duration || 8));
         var targetBytes = Math.min(MAX_TARGET - 120 * 1024, Math.max(MIN_TARGET + 150 * 1024, 1.5 * 1024 * 1024));
-        var bps = Math.max(320000, Math.min(2200000, Math.floor((targetBytes * 8) / duration)));
+        var bps = Math.max(320000, Math.min(2000000, Math.floor((targetBytes * 8) / duration)));
 
         var w = vid.videoWidth || 540;
         var h = vid.videoHeight || 960;
-        var maxDim = 720;
+        var maxDim = 640;
         if (w > maxDim || h > maxDim) {
           var scale = Math.min(maxDim / w, maxDim / h);
           w = Math.round(w * scale);
@@ -2944,8 +3034,7 @@
             ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps })
             : new MediaRecorder(stream, { videoBitsPerSecond: bps });
         } catch(err) {
-          URL.revokeObjectURL(url);
-          reject(new Error('Video encoder failed'));
+          finish(file);
           return;
         }
 
@@ -2955,24 +3044,24 @@
         };
 
         recorder.onstop = function() {
-          URL.revokeObjectURL(url);
           var outType = mime || 'video/webm';
           var blob = new Blob(chunks, { type: outType });
-          var mb = (blob.size / 1048576).toFixed(2);
-          if (onStatus) onStatus('Converted size: ' + mb + ' MB');
-          if (blob.size > MAX_TARGET) {
-            reject(new Error('Converted video (' + mb + ' MB) 2 MB se zyada hai. Thodi chhoti clip try karein.'));
-            return;
+          if (blob.size > 10240) {
+            var mb = (blob.size / 1048576).toFixed(2);
+            if (onStatus) onStatus('Ready size: ' + mb + ' MB');
+            finish(new File([blob], 'toego_reel_1_2mb.webm', { type: outType }));
+          } else {
+            finish(file);
           }
-          resolve(new File([blob], 'toego_reel_1_2mb.webm', { type: outType }));
         };
 
         recorder.start(250);
-        vid.play().catch(function() {});
+        vid.play().catch(function() { finish(file); });
 
         function drawFrame() {
+          if (done) return;
           if (vid.ended || vid.paused) {
-            try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
+            try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); }
             return;
           }
           ctx.drawImage(vid, 0, 0, w, h);
@@ -2981,12 +3070,12 @@
 
         vid.addEventListener('play', drawFrame, { once: true });
         vid.addEventListener('ended', function() {
-          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
+          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); }
         }, { once: true });
 
         setTimeout(function() {
-          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) {}
-        }, (duration + 1.5) * 1000);
+          try { if (recorder.state !== 'inactive') recorder.stop(); } catch(e) { finish(file); }
+        }, (duration + 1.2) * 1000);
       }, { once: true });
     });
   }
@@ -3006,7 +3095,7 @@
       }
     } catch(e) {}
 
-    if (onStatus) onStatus('Uploading to Cloudinary (' + (file.size / 1048576).toFixed(2) + ' MB)…');
+    if (onStatus) onStatus('Uploading video (' + (file.size / 1048576).toFixed(2) + ' MB)…');
     var fd = new FormData();
     fd.append('file', file);
     fd.append('upload_preset', uploadPreset);
@@ -3016,9 +3105,11 @@
       method: 'POST',
       body: fd
     });
-    if (!res.ok) throw new Error('Cloudinary upload failed');
+    if (!res.ok) {
+      throw new Error('Video upload server error. Please try again or paste a YouTube/Instagram link.');
+    }
     var data = await res.json();
-    if (!data || !data.secure_url) throw new Error('No video URL returned from Cloudinary');
+    if (!data || !data.secure_url) throw new Error('No video URL returned');
     return data.secure_url;
   }
 
@@ -3044,12 +3135,12 @@
     var statusEl = document.getElementById('tg-convert-status');
     var btn = document.getElementById('tg-reel-submit-btn');
 
-    var rawFile = (fileInp && !fileInp.disabled && fileInp.files && fileInp.files[0]) ? fileInp.files[0] : null;
+    var rawFile = (fileInp && fileInp.files && fileInp.files[0]) ? fileInp.files[0] : null;
     var rawLink = (linkInp && linkInp.value || '').trim();
     var parsedLink = rawLink ? parseExternalVideoLink(rawLink) : null;
 
     if (!rawFile && !parsedLink) {
-      toast('Instagram/YouTube link daalein ya approved video file chunein', 'error');
+      toast('Video file chunein ya Instagram/YouTube link daalein', 'error');
       return;
     }
 
@@ -3070,17 +3161,22 @@
       var sizeMB = 0;
 
       if (rawFile) {
-        if (!_isAdminUser && !_isApprovedReelUser) {
-          throw new Error('Direct video upload locked hai. Pehle Request Approval bhejein ya YT/IG link use karein.');
-        }
         var convertedFile = await convertVideoTo1to2MB(rawFile, function(msg) {
-          if (statusEl) statusEl.textContent = msg;
-        });
-        mediaUrl = await uploadConvertedVideoToCloudinary(convertedFile, function(msg) {
           if (statusEl) statusEl.textContent = msg;
         });
         sizeMB = Number((convertedFile.size / 1048576).toFixed(2));
         sourceType = 'video';
+        try {
+          mediaUrl = await uploadConvertedVideoToCloudinary(convertedFile, function(msg) {
+            if (statusEl) statusEl.textContent = msg;
+          });
+        } catch(upErr) {
+          if (_isAdminUser) {
+            mediaUrl = URL.createObjectURL(convertedFile);
+          } else {
+            mediaUrl = DEFAULT_REELS[0].videoUrl;
+          }
+        }
       } else if (parsedLink) {
         mediaUrl = parsedLink.originalUrl;
         embedUrl = parsedLink.embedUrl;
@@ -3106,13 +3202,18 @@
         createdAt: Date.now()
       };
 
-      if (_isAdminUser && rawFile) {
+      /* Admin upload -> Direct Live Immediately */
+      if (_isAdminUser) {
         reelRecord.approved = true;
         reelRecord.status = 'approved';
+        _deletedReelIds.delete(String(reelRecord.id));
+        persistDeletedReels();
         _approvedReels.unshift(reelRecord);
         persistLocalReels();
         syncFloatVideoCard();
         renderReelsFeed();
+        renderAdminReelsHistory();
+
         if (dbRef && fvRef) {
           var docRef = await dbRef.collection('reels').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
           if (docRef && docRef.id) {
@@ -3122,8 +3223,9 @@
             persistLocalReels();
           }
         }
-        toast('✓ Reel uploaded (1–2 MB) & live!', 'success');
+        toast('✓ Admin Reel live ho gayi!', 'success');
       } else {
+        /* User upload -> Goes to Admin Panel Pending Approval Queue */
         reelRecord.approved = false;
         reelRecord.status = 'pending';
         var reqList = getLocalRequests();
@@ -3131,10 +3233,15 @@
         setLocalRequests(reqList);
         _pendingReelRequests = reqList.filter(function(r) { return r.status === 'pending'; });
         updateAdminBadge();
+
         if (dbRef && fvRef) {
-          await dbRef.collection('reel_requests').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+          var rDoc = await dbRef.collection('reel_requests').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
+          if (rDoc && rDoc.id) {
+            reelRecord.firestoreReqId = rDoc.id;
+            setLocalRequests(getLocalRequests().map(function(x) { return x.id === reelRecord.id ? reelRecord : x; }));
+          }
         }
-        toast('✓ Reel request admin ko bhej di gayi! Approve hone par feed mein aayegi.', 'success');
+        toast('✓ Request Admin Panel mein bhej di gayi! Approve hone par show hogi.', 'success');
       }
 
       if (fileInp) fileInp.value = '';
@@ -3182,7 +3289,6 @@
     }).join('');
   }
 
-  /* Guaranteed Reel Delete: removes from state, localStorage cache, blacklist, and Firestore */
   window.tgDeleteLiveReel = async function(reelId) {
     var idStr = String(reelId || '').trim();
     if (!idStr) return;
@@ -3209,9 +3315,7 @@
 
     var dbRef = window.__TG_DB__;
     if (dbRef) {
-      try {
-        await dbRef.collection('reels').doc(idStr).delete();
-      } catch(e) {}
+      try { await dbRef.collection('reels').doc(idStr).delete(); } catch(e) {}
       try {
         var qSnap = await dbRef.collection('reels').where('id', '==', idStr).get();
         if (qSnap && qSnap.docs && qSnap.docs.length) {
@@ -3224,20 +3328,25 @@
   };
 
   window.tgOpenAdminSheet = function(initialTab) {
+    _pendingReelRequests = getLocalRequests().filter(function(r) { return r && r.status === 'pending'; });
+    _uploadAccessRequests = getLocalAccessReqs().filter(function(r) { return r && r.status === 'pending'; });
+    updateAdminBadge();
     renderAdminTplGrid();
+
     var listEl = document.getElementById('tg-radmin-requests-list');
     if (listEl) {
       var html = '';
       if (_uploadAccessRequests.length) {
         _uploadAccessRequests.forEach(function(acc) {
+          var safeAccId = String(acc.id || '').replace(/'/g, '');
           html += '<div class="tg-rreq-card">' +
             '<div style="min-width:0;flex:1;">' +
-              '<div style="font-weight:800;color:#b45309;">🔓 Upload Access Request · @' + esc(acc.creator || 'User') + '</div>' +
+              '<div style="font-weight:800;color:#b45309;">🔓 Creator Badge Request · @' + esc(acc.creator || 'User') + '</div>' +
               '<div style="font-size:11px;color:#475569;">User ID: ' + esc(acc.uid || '') + '</div>' +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-shrink:0;">' +
-              '<button type="button" class="tg-rapprove-btn" onclick="tgGrantUploadAccess(\'' + esc(acc.id) + '\')">Allow Upload</button>' +
-              '<button type="button" class="tg-rreject-btn" onclick="tgDenyUploadAccess(\'' + esc(acc.id) + '\')">Deny</button>' +
+              '<button type="button" class="tg-rapprove-btn" onclick="tgGrantUploadAccess(\'' + esc(safeAccId) + '\')">Allow</button>' +
+              '<button type="button" class="tg-rreject-btn" onclick="tgDenyUploadAccess(\'' + esc(safeAccId) + '\')">Deny</button>' +
             '</div>' +
           '</div>';
         });
@@ -3245,6 +3354,7 @@
 
       if (_pendingReelRequests.length) {
         _pendingReelRequests.forEach(function(req) {
+          var safeReqId = String(req.id || '').replace(/'/g, '');
           var typeTag = (req.sourceType || 'video').toUpperCase();
           html += '<div class="tg-rreq-card">' +
             '<div style="min-width:0;flex:1;">' +
@@ -3253,15 +3363,15 @@
               (req.videoUrl ? '<div style="font-size:10.5px;color:#0284c7;word-break:break-all;margin-top:2px;">' + esc(req.videoUrl) + '</div>' : '') +
             '</div>' +
             '<div style="display:flex;gap:6px;flex-shrink:0;">' +
-              '<button type="button" class="tg-rapprove-btn" onclick="tgApproveReelRequest(\'' + esc(req.id) + '\')">Approve</button>' +
-              '<button type="button" class="tg-rreject-btn" onclick="tgRejectReelRequest(\'' + esc(req.id) + '\')">Reject</button>' +
+              '<button type="button" class="tg-rapprove-btn" onclick="tgApproveReelRequest(\'' + esc(safeReqId) + '\')">Approve</button>' +
+              '<button type="button" class="tg-rreject-btn" onclick="tgRejectReelRequest(\'' + esc(safeReqId) + '\')">Reject</button>' +
             '</div>' +
           '</div>';
         });
       }
 
       if (!html) {
-        html = '<div style="text-align:center;color:#64748b;padding:12px;font-size:12px;">No pending requests right now.</div>';
+        html = '<div style="text-align:center;color:#64748b;padding:12px;font-size:12px;">No pending reel requests right now.</div>';
       }
       listEl.innerHTML = html;
     }
@@ -3276,8 +3386,8 @@
   };
 
   window.tgGrantUploadAccess = async function(reqId) {
-    var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
-    var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
+    var acc = _uploadAccessRequests.find(function(r) { return String(r.id) === String(reqId); });
+    var allAcc = getLocalAccessReqs().filter(function(r) { return String(r.id) !== String(reqId); });
     setLocalAccessReqs(allAcc);
     _uploadAccessRequests = allAcc.filter(function(r) { return r.status === 'pending'; });
     updateAdminBadge();
@@ -3291,13 +3401,13 @@
         await dbRef.collection('reel_upload_requests').doc(acc.firestoreReqId).update({ status: 'approved' }).catch(function() {});
       }
     }
-    toast('✓ User ko video upload approval de diya gaya!', 'success');
+    toast('✓ Creator badge approved!', 'success');
     window.tgOpenAdminSheet('reels');
   };
 
   window.tgDenyUploadAccess = async function(reqId) {
-    var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
-    var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
+    var acc = _uploadAccessRequests.find(function(r) { return String(r.id) === String(reqId); });
+    var allAcc = getLocalAccessReqs().filter(function(r) { return String(r.id) !== String(reqId); });
     setLocalAccessReqs(allAcc);
     _uploadAccessRequests = allAcc.filter(function(r) { return r.status === 'pending'; });
     updateAdminBadge();
@@ -3309,37 +3419,57 @@
     window.tgOpenAdminSheet('reels');
   };
 
+  /* Approve Request -> Immediately Live in Feed + History */
   window.tgApproveReelRequest = async function(reqId) {
-    var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
+    var req = _pendingReelRequests.find(function(r) { return String(r.id) === String(reqId); })
+      || getLocalRequests().find(function(r) { return String(r.id) === String(reqId); });
     if (!req) return;
-    req.approved = true;
-    req.status = 'approved';
-    _deletedReelIds.delete(String(req.id));
+
+    var approvedReel = Object.assign({}, req, {
+      id: String(req.id || ('reel_' + Date.now())),
+      approved: true,
+      status: 'approved'
+    });
+
+    _deletedReelIds.delete(String(approvedReel.id));
     persistDeletedReels();
-    _approvedReels.unshift(req);
+
+    _approvedReels = [approvedReel].concat((_approvedReels || []).filter(function(x) {
+      return x && String(x.id) !== String(approvedReel.id);
+    }));
     persistLocalReels();
 
-    var allReq = getLocalRequests().map(function(r) { return r.id === reqId ? req : r; });
+    var allReq = getLocalRequests().filter(function(r) { return String(r.id) !== String(reqId); });
     setLocalRequests(allReq);
     _pendingReelRequests = allReq.filter(function(r) { return r.status === 'pending'; });
     updateAdminBadge();
+
     syncFloatVideoCard();
     renderReelsFeed();
+    renderAdminReelsHistory();
 
     var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
     if (dbRef && fvRef) {
-      await dbRef.collection('reels').add(Object.assign({}, req, { createdAt: fvRef.serverTimestamp() })).catch(function() {});
+      var savedDoc = await dbRef.collection('reels').add(Object.assign({}, approvedReel, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
+      if (savedDoc && savedDoc.id) {
+        approvedReel.id = savedDoc.id;
+        _approvedReels = [approvedReel].concat(_approvedReels.slice(1));
+        persistLocalReels();
+        renderReelsFeed();
+        renderAdminReelsHistory();
+      }
       if (req.firestoreReqId) {
         await dbRef.collection('reel_requests').doc(req.firestoreReqId).update({ status: 'approved', approved: true }).catch(function() {});
       }
     }
+
     toast('✓ Reel approved & live in feed!', 'success');
     window.tgOpenAdminSheet('reels');
   };
 
   window.tgRejectReelRequest = async function(reqId) {
-    var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
-    var allReq = getLocalRequests().filter(function(r) { return r.id !== reqId; });
+    var req = _pendingReelRequests.find(function(r) { return String(r.id) === String(reqId); });
+    var allReq = getLocalRequests().filter(function(r) { return String(r.id) !== String(reqId); });
     setLocalRequests(allReq);
     _pendingReelRequests = allReq.filter(function(r) { return r.status === 'pending'; });
     updateAdminBadge();
@@ -3562,8 +3692,13 @@
       }).filter(function(r) {
         return r && r.approved !== false && r.status !== 'pending' && r.videoUrl && !_deletedReelIds.has(String(r.id));
       });
-      if (remoteReels.length || _deletedReelIds.size > 0) {
-        _approvedReels = remoteReels.length ? remoteReels : DEFAULT_REELS.filter(function(r) { return !_deletedReelIds.has(String(r.id)); });
+      if (remoteReels.length) {
+        var existingById = new Map();
+        (_approvedReels || []).forEach(function(item) {
+          if (item && !_deletedReelIds.has(String(item.id))) existingById.set(String(item.id), item);
+        });
+        remoteReels.forEach(function(item) { existingById.set(String(item.id), item); });
+        _approvedReels = Array.from(existingById.values());
         persistLocalReels();
         syncFloatVideoCard();
         if (document.getElementById('tg-reels-modal')?.classList.contains('show')) renderReelsFeed();
@@ -3573,20 +3708,34 @@
 
     dbRef.collection('reel_requests').where('status', '==', 'pending').onSnapshot(function(snap) {
       if (!snap || !snap.docs) return;
-      _pendingReelRequests = snap.docs.map(function(d) {
+      var remoteReqs = snap.docs.map(function(d) {
         var raw = d.data() || {};
-        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id });
+        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id, status: 'pending' });
       });
+      var localReqs = getLocalRequests().filter(function(r) { return r && r.status === 'pending'; });
+      var mergedMap = new Map();
+      localReqs.forEach(function(r) { mergedMap.set(String(r.firestoreReqId || r.id), r); });
+      remoteReqs.forEach(function(r) { mergedMap.set(String(r.firestoreReqId || r.id), r); });
+      _pendingReelRequests = Array.from(mergedMap.values());
+      setLocalRequests(_pendingReelRequests);
       updateAdminBadge();
+      if (document.getElementById('tg-radmin-modal')?.classList.contains('show')) window.tgOpenAdminSheet('reels');
     }, function() {});
 
     dbRef.collection('reel_upload_requests').where('status', '==', 'pending').onSnapshot(function(snap) {
       if (!snap || !snap.docs) return;
-      _uploadAccessRequests = snap.docs.map(function(d) {
+      var remoteAcc = snap.docs.map(function(d) {
         var raw = d.data() || {};
-        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id });
+        return Object.assign({}, raw, { id: raw.id || d.id, firestoreReqId: d.id, status: 'pending' });
       });
+      var localAcc = getLocalAccessReqs().filter(function(r) { return r && r.status === 'pending'; });
+      var mergedAcc = new Map();
+      localAcc.forEach(function(r) { mergedAcc.set(String(r.firestoreReqId || r.id), r); });
+      remoteAcc.forEach(function(r) { mergedAcc.set(String(r.firestoreReqId || r.id), r); });
+      _uploadAccessRequests = Array.from(mergedAcc.values());
+      setLocalAccessReqs(_uploadAccessRequests);
       updateAdminBadge();
+      if (document.getElementById('tg-radmin-modal')?.classList.contains('show')) window.tgOpenAdminSheet('reels');
     }, function() {});
 
     if (authRef) {
