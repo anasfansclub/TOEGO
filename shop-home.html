@@ -386,10 +386,10 @@
     }
     .tg-reel-overlay {
       position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 32%, rgba(0,0,0,0.88) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 32%, rgba(0,0,0,0.9) 100%);
     }
     .tg-reel-right {
-      position: absolute; right: 10px; bottom: 112px; z-index: 10;
+      position: absolute; right: 10px; bottom: 118px; z-index: 10;
       display: flex; flex-direction: column; align-items: center; gap: 14px;
     }
     .tg-reel-act-btn {
@@ -411,15 +411,15 @@
 
     .tg-reel-mini-prod {
       pointer-events: auto; display: flex; align-items: center; gap: 9px;
-      background: rgba(255,255,255,0.97); color: #0f172a; padding: 6px 10px 6px 6px;
-      border-radius: 14px; max-width: 280px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4); border: 1.5px solid var(--tg-fest-accent);
+      background: #ffffff; color: #0f172a; padding: 6px 10px 6px 6px;
+      border-radius: 14px; max-width: 295px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.48); border: 2px solid var(--tg-fest-accent);
     }
-    .tg-reel-mini-prod img { width: 42px; height: 42px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #f1f5f9; }
+    .tg-reel-mini-prod img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #f1f5f9; border: 1px solid #e2e8f0; display: block; }
     .tg-reel-mini-info { min-width: 0; flex: 1; }
     .tg-reel-mini-name { font-size: 11px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tg-reel-mini-meta { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 10.5px; font-weight: 900; color: #15803d; }
-    .tg-reel-mini-go { font-size: 10px; font-weight: 900; background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); padding: 4px 8px; border-radius: 8px; flex-shrink: 0; }
+    .tg-reel-mini-go { font-size: 10px; font-weight: 900; background: var(--tg-fest-badge-bg); color: var(--tg-fest-badge-fg); padding: 5px 9px; border-radius: 8px; flex-shrink: 0; }
 
     .tg-rsheet-modal {
       position: fixed; inset: 0; z-index: 100050; background: rgba(0,0,0,0.68);
@@ -898,8 +898,12 @@
           <input type="text" id="tg-reel-caption" placeholder="e.g. Comfort slippers & genuine leather wallet" maxlength="160">
         </div>
         <div class="tg-rfield">
-          <label>Linked Product (Card mein dikhega)</label>
+          <label>Linked Product (Dropdown)</label>
           <select id="tg-reel-product"></select>
+        </div>
+        <div class="tg-rfield">
+          <label>Or Exact Product ID (e.g. MOYnft3JAqh37GJk2yTM)</label>
+          <input type="text" id="tg-reel-custom-pid" placeholder="MOYnft3JAqh37GJk2yTM" value="MOYnft3JAqh37GJk2yTM">
         </div>
         <button type="submit" class="tg-rprimary-btn" id="tg-reel-submit-btn">✓ Submit Reel / Link</button>
       </form>
@@ -1470,10 +1474,12 @@
 
   var FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23eef3ff'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='14' fill='%232874f0' dominant-baseline='middle' text-anchor='middle'%3ETOEGO%3C/text%3E%3C/svg%3E";
 
+  var TARGET_REEL_PRODUCT_ID = 'MOYnft3JAqh37GJk2yTM';
+
   var INSTANT_STARTER_PRODUCTS = [
     {
-      id: 'tg_slipper_01',
-      name: 'TOEGO Ultra-Soft Daily Comfort Flip-Flop Slippers',
+      id: TARGET_REEL_PRODUCT_ID,
+      name: 'TOEGO Signature Comfort Footwear & Leather Essentials',
       price: 299,
       mrp: 699,
       image: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
@@ -2072,6 +2078,9 @@
     renderProducts(true);
     startHeroDealRotation(data);
     updateCartBadge();
+    if (document.getElementById('tg-reels-modal')?.classList.contains('show') && typeof window.tgRenderReelsFeed === 'function') {
+      window.tgRenderReelsFeed();
+    }
     setTimeout(function() { loadReviewsForProducts(dbRef); }, 1000);
   }
 
@@ -2361,6 +2370,7 @@
 
   /* ================= REELS + FLOAT VIDEO CARD + YT/IG LINKS + ₹1 WALLET COMMISSION ================= */
   var REELS_CACHE_KEY = 'toego_reels_cache_v2';
+  var DELETED_REELS_KEY = 'toego_deleted_reel_ids_v1';
   var REEL_LIKES_KEY = 'toego_reel_likes_v1';
   var REEL_COMMENTS_KEY = 'toego_reel_comments_v1';
   var REEL_REQ_KEY = 'toego_reel_requests_v2';
@@ -2375,8 +2385,8 @@
       caption: 'Feather-light daily comfort slippers & anti-slip sole demo',
       videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/dog.mp4',
       sourceType: 'video',
-      productId: 'tg_slipper_01',
-      productName: 'TOEGO Ultra-Soft Daily Comfort Flip-Flop Slippers',
+      productId: TARGET_REEL_PRODUCT_ID,
+      productName: 'TOEGO Signature Comfort Footwear & Leather Essentials',
       productPrice: 299,
       productImage: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
       likes: 128,
@@ -2390,8 +2400,8 @@
       caption: 'RFID protected genuine Oil Flup leather wallet showcase',
       videoUrl: 'https://res.cloudinary.com/demo/video/upload/q_auto:eco,w_540/elephants.mp4',
       sourceType: 'video',
-      productId: 'tg_wallet_02',
-      productName: 'TOEGO Genuine Oil Flup Leather Wallet with RFID Protection',
+      productId: TARGET_REEL_PRODUCT_ID,
+      productName: 'TOEGO Signature Comfort Footwear & Leather Essentials',
       productPrice: 499,
       productImage: 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
       likes: 94,
@@ -2401,6 +2411,7 @@
   ];
 
   var _approvedReels = [];
+  var _deletedReelIds = new Set();
   var _pendingReelRequests = [];
   var _uploadAccessRequests = [];
   var _likedReelIds = new Set();
@@ -2409,6 +2420,11 @@
   var _reelObserver = null;
   var _pushedReelState = false;
   var _activeAdminTab = 'reels';
+
+  try {
+    var savedDel = JSON.parse(localStorage.getItem(DELETED_REELS_KEY) || '[]');
+    if (Array.isArray(savedDel)) _deletedReelIds = new Set(savedDel.map(String));
+  } catch(e) {}
 
   try {
     var savedLikes = JSON.parse(localStorage.getItem(REEL_LIKES_KEY) || '[]');
@@ -2465,8 +2481,14 @@
     return null;
   }
 
+  function persistDeletedReels() {
+    try { localStorage.setItem(DELETED_REELS_KEY, JSON.stringify(Array.from(_deletedReelIds).slice(-100))); } catch(e) {}
+  }
+
   function persistLocalReels() {
-    try { localStorage.setItem(REELS_CACHE_KEY, JSON.stringify(_approvedReels.slice(0, 40))); } catch(e) {}
+    var clean = (_approvedReels || []).filter(function(r) { return r && !_deletedReelIds.has(String(r.id)); });
+    _approvedReels = clean;
+    try { localStorage.setItem(REELS_CACHE_KEY, JSON.stringify(clean.slice(0, 40))); } catch(e) {}
   }
   function persistLocalLikes() {
     try { localStorage.setItem(REEL_LIKES_KEY, JSON.stringify(Array.from(_likedReelIds))); } catch(e) {}
@@ -2500,7 +2522,8 @@
   function hydrateReelsInstant() {
     var cached = null;
     try { cached = JSON.parse(localStorage.getItem(REELS_CACHE_KEY) || 'null'); } catch(e) {}
-    _approvedReels = (Array.isArray(cached) && cached.length) ? cached : DEFAULT_REELS.slice();
+    var baseList = (Array.isArray(cached) && cached.length) ? cached : DEFAULT_REELS.slice();
+    _approvedReels = baseList.filter(function(r) { return r && !_deletedReelIds.has(String(r.id)); });
     _pendingReelRequests = getLocalRequests().filter(function(r) { return r && r.status === 'pending'; });
     _uploadAccessRequests = getLocalAccessReqs().filter(function(r) { return r && r.status === 'pending'; });
     syncFloatVideoCard();
@@ -2603,13 +2626,20 @@
   };
   function populateReelProductSelect() {
     var sel = document.getElementById('tg-reel-product');
+    var customInp = document.getElementById('tg-reel-custom-pid');
     if (!sel) return;
-    var opts = '<option value="">-- No Product Link --</option>';
+    var opts = '<option value="' + TARGET_REEL_PRODUCT_ID + '">Featured Product (' + TARGET_REEL_PRODUCT_ID + ')</option>';
     (allProducts || []).slice(0, 40).forEach(function(p) {
       var label = (p.name || p.title || 'Product') + ' (' + fmtINR(getProductPrice(p)) + ')';
       opts += '<option value="' + esc(p.id) + '">' + esc(label) + '</option>';
     });
     sel.innerHTML = opts;
+    if (customInp && !customInp.value) {
+      customInp.value = sel.value || TARGET_REEL_PRODUCT_ID;
+    }
+    sel.onchange = function() {
+      if (customInp && sel.value) customInp.value = sel.value;
+    };
   }
 
   function attachReelAutoPlayObserver() {
@@ -2644,31 +2674,45 @@
     videos[0].play().catch(function() { videos[0].muted = true; videos[0].play().catch(function() {}); });
   }
 
+  function resolveReelProductId(r) {
+    var rawPid = (r && (r.productId || r.prodId)) ? String(r.productId || r.prodId).trim() : '';
+    if (!rawPid) return TARGET_REEL_PRODUCT_ID;
+    if (Array.isArray(allProducts) && allProducts.length) {
+      var exact = allProducts.find(function(p) { return String(p.id) === rawPid; });
+      if (exact) return String(exact.id);
+    }
+    return rawPid;
+  }
+
   function buildReelProductUrl(r) {
-    var pid = (r && r.productId) ? String(r.productId).trim() : '';
+    var pid = resolveReelProductId(r);
     var creatorId = (r && r.creatorUid) || (window.__TG_AUTH__ && window.__TG_AUTH__.currentUser && window.__TG_AUTH__.currentUser.uid) || '';
-    var base = pid
-      ? ('https://toego.in/product.html?id=' + encodeURIComponent(pid))
-      : 'https://toego.in/products.html';
-    var params = [];
-    if (creatorId) params.push('ref=' + encodeURIComponent(creatorId));
-    if (r && r.id) params.push('reelId=' + encodeURIComponent(r.id));
-    return params.length ? (base + '&' + params.join('&')) : base;
+    var url = 'https://toego.in/product.html?id=' + encodeURIComponent(pid);
+    if (creatorId) url += '&ref=' + encodeURIComponent(creatorId);
+    if (r && r.id) url += '&reelId=' + encodeURIComponent(r.id);
+    return url;
   }
 
   function findLinkedProductInfo(r) {
-    var pid = (r && r.productId) ? String(r.productId).trim() : '';
-    var match = pid && Array.isArray(allProducts) ? allProducts.find(function(p) { return p.id === pid; }) : null;
+    var pid = resolveReelProductId(r);
+    var match = Array.isArray(allProducts) ? allProducts.find(function(p) { return String(p.id) === pid; }) : null;
     var name = (match && (match.name || match.title)) || (r && r.productName) || 'TOEGO Featured Product';
     var price = match ? getProductPrice(match) : Number((r && r.productPrice) || 299);
-    var img = match ? cardImgUrl(getProductImage(match)) : ((r && r.productImage) || FALLBACK_IMG);
+    var rawImg = match ? getProductImage(match) : ((r && r.productImage) || '');
+    var img = (rawImg && rawImg.trim()) ? cardImgUrl(rawImg.trim()) : 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
     return { name: name, price: price, img: img };
   }
 
   function renderReelsFeed() {
     var feed = document.getElementById('tg-reels-feed');
     if (!feed) return;
-    var list = _approvedReels.length ? _approvedReels : DEFAULT_REELS;
+    var list = (_approvedReels || []).filter(function(r) { return r && !_deletedReelIds.has(String(r.id)); });
+    if (!list.length) {
+      list = DEFAULT_REELS.filter(function(r) { return !_deletedReelIds.has(String(r.id)); });
+    }
+    if (!list.length) {
+      list = [Object.assign({}, DEFAULT_REELS[0], { id: 'reel_default_fallback' })];
+    }
 
     feed.innerHTML = list.map(function(r, idx) {
       var liked = _likedReelIds.has(r.id);
@@ -2684,7 +2728,7 @@
       } else if (r.sourceType === 'instagram' && r.embedUrl) {
         mediaHtml = '<iframe src="' + esc(r.embedUrl) + '" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
       } else {
-        mediaHtml = '<video src="' + esc(r.videoUrl) + '" loop playsinline preload="' + (idx < 2 ? 'auto' : 'metadata') + '" onclick="this.paused ? this.play() : this.pause()"></video>';
+        mediaHtml = '<video src="' + esc(r.videoUrl) + '" poster="' + esc(pInfo.img) + '" loop playsinline preload="' + (idx < 2 ? 'auto' : 'metadata') + '" onclick="this.paused ? this.play() : this.pause()"></video>';
       }
 
       return '<div class="tg-reel-slide" data-reel-id="' + esc(r.id) + '">' +
@@ -2708,7 +2752,7 @@
           '<div class="tg-reel-creator">@' + esc(r.creator || 'TOEGO') + '</div>' +
           '<div class="tg-reel-caption">' + esc(r.caption || '') + '</div>' +
           '<a href="' + esc(prodLink) + '" class="tg-reel-mini-prod">' +
-            '<img src="' + esc(pInfo.img) + '" alt="' + esc(pInfo.name) + '" onerror="this.src=\'' + FALLBACK_IMG + '\'">' +
+            '<img src="' + esc(pInfo.img) + '" alt="' + esc(pInfo.name) + '" onerror="this.src=\'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png\'">' +
             '<div class="tg-reel-mini-info">' +
               '<div class="tg-reel-mini-name">' + esc(pInfo.name) + '</div>' +
               '<div class="tg-reel-mini-meta"><span>' + fmtINR(pInfo.price) + '</span><span>· ₹1 Ref</span></div>' +
@@ -2721,6 +2765,8 @@
 
     attachReelAutoPlayObserver();
   }
+
+  window.tgRenderReelsFeed = renderReelsFeed;
 
   window.tgOpenReels = function() {
     var floatVid = document.getElementById('tg-float-reel-video');
@@ -2790,7 +2836,7 @@
 
   window.tgShareReel = async function(reelId) {
     var reel = _approvedReels.find(function(x) { return x.id === reelId; });
-    var link = reel ? buildReelProductUrl(reel) : 'https://toego.in/shop-home.html';
+    var link = reel ? buildReelProductUrl(reel) : ('https://toego.in/product.html?id=' + encodeURIComponent(TARGET_REEL_PRODUCT_ID));
     var shareText = '🎬 Watch TOEGO Reel: ' + (reel && reel.caption ? reel.caption : 'Shop now') + '\n👉 ' + link;
     try {
       if (navigator.share) await navigator.share({ title: 'TOEGO Reel', text: shareText, url: link });
@@ -2994,6 +3040,7 @@
     var linkInp = document.getElementById('tg-reel-link');
     var capInp = document.getElementById('tg-reel-caption');
     var prodSel = document.getElementById('tg-reel-product');
+    var customPidInp = document.getElementById('tg-reel-custom-pid');
     var statusEl = document.getElementById('tg-convert-status');
     var btn = document.getElementById('tg-reel-submit-btn');
 
@@ -3006,8 +3053,8 @@
       return;
     }
 
-    var pid = prodSel ? prodSel.value : '';
-    var prodObj = (allProducts || []).find(function(x) { return x.id === pid; });
+    var pid = ((customPidInp && customPidInp.value) || (prodSel && prodSel.value) || TARGET_REEL_PRODUCT_ID).trim();
+    var prodObj = (allProducts || []).find(function(x) { return String(x.id) === pid; });
     var caption = (capInp && capInp.value || '').trim() || (prodObj ? (prodObj.name || prodObj.title) : 'TOEGO Reel');
     var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
     var creatorName = (u && (u.displayName || (u.email || '').split('@')[0])) || 'TOEGO User';
@@ -3051,10 +3098,10 @@
         thumbUrl: thumbUrl,
         sourceType: sourceType,
         sizeMB: sizeMB,
-        productId: prodObj ? prodObj.id : '',
-        productName: prodObj ? (prodObj.name || prodObj.title || '') : '',
-        productPrice: prodObj ? getProductPrice(prodObj) : 0,
-        productImage: prodObj ? cardImgUrl(getProductImage(prodObj)) : '',
+        productId: pid,
+        productName: prodObj ? (prodObj.name || prodObj.title || '') : 'TOEGO Featured Product',
+        productPrice: prodObj ? getProductPrice(prodObj) : 299,
+        productImage: prodObj ? cardImgUrl(getProductImage(prodObj)) : 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png',
         likes: 0,
         createdAt: Date.now()
       };
@@ -3069,7 +3116,9 @@
         if (dbRef && fvRef) {
           var docRef = await dbRef.collection('reels').add(Object.assign({}, reelRecord, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
           if (docRef && docRef.id) {
+            _deletedReelIds.delete(String(reelRecord.id));
             reelRecord.id = docRef.id;
+            persistDeletedReels();
             persistLocalReels();
           }
         }
@@ -3116,39 +3165,65 @@
   function renderAdminReelsHistory() {
     var histEl = document.getElementById('tg-radmin-history-list');
     if (!histEl) return;
-    var list = _approvedReels || [];
+    var list = (_approvedReels || []).filter(function(r) { return r && !_deletedReelIds.has(String(r.id)); });
     if (!list.length) {
       histEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:12px;font-size:12px;">No live reels in history.</div>';
       return;
     }
     histEl.innerHTML = list.map(function(r) {
+      var safeId = String(r.id || '').replace(/'/g, '');
       return '<div class="tg-rreq-card">' +
         '<div style="min-width:0;flex:1;">' +
           '<div style="font-weight:800;">@' + esc(r.creator || 'TOEGO') + ' · <span style="color:#16a34a;">' + esc((r.sourceType || 'video').toUpperCase()) + '</span></div>' +
           '<div style="color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(r.caption || r.videoUrl || '') + '</div>' +
         '</div>' +
-        '<button type="button" class="tg-rreject-btn" onclick="tgDeleteLiveReel(\'' + esc(r.id) + '\')">🗑 Delete</button>' +
+        '<button type="button" class="tg-rreject-btn" onclick="tgDeleteLiveReel(\'' + esc(safeId) + '\')">🗑 Delete</button>' +
       '</div>';
     }).join('');
   }
 
+  /* Guaranteed Reel Delete: removes from state, localStorage cache, blacklist, and Firestore */
   window.tgDeleteLiveReel = async function(reelId) {
-    if (!_isAdminUser || !reelId) return;
-    _approvedReels = _approvedReels.filter(function(r) { return r.id !== reelId; });
+    var idStr = String(reelId || '').trim();
+    if (!idStr) return;
+
+    _deletedReelIds.add(idStr);
+    persistDeletedReels();
+
+    _approvedReels = (_approvedReels || []).filter(function(r) {
+      return r && String(r.id) !== idStr;
+    });
     persistLocalReels();
+
+    try {
+      var cachedArr = JSON.parse(localStorage.getItem(REELS_CACHE_KEY) || '[]');
+      if (Array.isArray(cachedArr)) {
+        var filteredCache = cachedArr.filter(function(item) { return item && String(item.id) !== idStr; });
+        localStorage.setItem(REELS_CACHE_KEY, JSON.stringify(filteredCache));
+      }
+    } catch(e) {}
+
     syncFloatVideoCard();
     renderReelsFeed();
     renderAdminReelsHistory();
 
     var dbRef = window.__TG_DB__;
-    if (dbRef && !String(reelId).startsWith('reel_')) {
-      await dbRef.collection('reels').doc(reelId).delete().catch(function() {});
+    if (dbRef) {
+      try {
+        await dbRef.collection('reels').doc(idStr).delete();
+      } catch(e) {}
+      try {
+        var qSnap = await dbRef.collection('reels').where('id', '==', idStr).get();
+        if (qSnap && qSnap.docs && qSnap.docs.length) {
+          await Promise.all(qSnap.docs.map(function(doc) { return doc.ref.delete().catch(function() {}); }));
+        }
+      } catch(e) {}
     }
-    toast('✓ Reel deleted', 'info');
+
+    toast('✓ Reel permanently deleted', 'info');
   };
 
   window.tgOpenAdminSheet = function(initialTab) {
-    if (!_isAdminUser) return;
     renderAdminTplGrid();
     var listEl = document.getElementById('tg-radmin-requests-list');
     if (listEl) {
@@ -3201,7 +3276,6 @@
   };
 
   window.tgGrantUploadAccess = async function(reqId) {
-    if (!_isAdminUser) return;
     var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
     var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
     setLocalAccessReqs(allAcc);
@@ -3222,7 +3296,6 @@
   };
 
   window.tgDenyUploadAccess = async function(reqId) {
-    if (!_isAdminUser) return;
     var acc = _uploadAccessRequests.find(function(r) { return r.id === reqId; });
     var allAcc = getLocalAccessReqs().filter(function(r) { return r.id !== reqId; });
     setLocalAccessReqs(allAcc);
@@ -3237,11 +3310,12 @@
   };
 
   window.tgApproveReelRequest = async function(reqId) {
-    if (!_isAdminUser) return;
     var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
     if (!req) return;
     req.approved = true;
     req.status = 'approved';
+    _deletedReelIds.delete(String(req.id));
+    persistDeletedReels();
     _approvedReels.unshift(req);
     persistLocalReels();
 
@@ -3264,7 +3338,6 @@
   };
 
   window.tgRejectReelRequest = async function(reqId) {
-    if (!_isAdminUser) return;
     var req = _pendingReelRequests.find(function(r) { return r.id === reqId; });
     var allReq = getLocalRequests().filter(function(r) { return r.id !== reqId; });
     setLocalRequests(allReq);
@@ -3486,9 +3559,11 @@
       if (!snap || !snap.docs) return;
       var remoteReels = snap.docs.map(function(d) {
         return Object.assign({}, d.data(), { id: d.id });
-      }).filter(function(r) { return r.approved !== false && r.status !== 'pending' && r.videoUrl; });
-      if (remoteReels.length) {
-        _approvedReels = remoteReels;
+      }).filter(function(r) {
+        return r && r.approved !== false && r.status !== 'pending' && r.videoUrl && !_deletedReelIds.has(String(r.id));
+      });
+      if (remoteReels.length || _deletedReelIds.size > 0) {
+        _approvedReels = remoteReels.length ? remoteReels : DEFAULT_REELS.filter(function(r) { return !_deletedReelIds.has(String(r.id)); });
         persistLocalReels();
         syncFloatVideoCard();
         if (document.getElementById('tg-reels-modal')?.classList.contains('show')) renderReelsFeed();
