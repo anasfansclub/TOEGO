@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Login — TOEGO</title>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 
 <!-- 🔥 ULTRA FAST — Preconnect everything Google -->
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
@@ -24,128 +24,334 @@
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js" crossorigin>
 <link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js" crossorigin>
 
-<meta name="theme-color" content="#2874f0" id="tg-theme-meta">
+<meta name="theme-color" content="#064e3b" id="tg-theme-meta">
+
+<script>
+(function() {
+  var TPL_THEMES = {
+    1:  { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#047857', fg:'#ffffff', tag:'🌙 RAMZAN KAREEM', sub:'Noor & blessings on every order with TOEGO.' },
+    2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a', tag:'🕌 EID MUBARAK', sub:'Celebrate Eid with fresh footwear & leather essentials.' },
+    3:  { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#b45309', fg:'#ffffff', tag:'✨ CHAND RAAT', sub:'Nightly festive drops & member-only perks.' },
+    4:  { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#0f766e', fg:'#ffffff', tag:'🕌 JUMMA SPECIAL', sub:'Thoughtful picks, fast delivery & easy returns.' },
+    5:  { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#1e3a8a', fg:'#fde047', tag:'🕯️ SHAB-E-BARAT', sub:'Sign in to check your orders, wishlist & deals.' },
+    6:  { top:'#14532d', mid:'#166534', tint:'#dcfce7', accent:'#fde047', badge:'#14532d', fg:'#fde047', tag:'🐑 EID-UL-ADHA', sub:'Royal comfort & everyday essentials at TOEGO.' },
+    7:  { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#ea580c', fg:'#ffffff', tag:'🪔 DIWALI DHAMAKA', sub:'Festive savings, fast shipping & trusted quality.' },
+    8:  { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#db2777', fg:'#ffffff', tag:'🎨 HOLI RANGOTSAV', sub:'Vibrant styles & colorful festive offers await.' },
+    9:  { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#c2410c', fg:'#fde047', tag:'💃 NAVRATRI UTSAV', sub:'Step into festive comfort all nine nights.' },
+    10: { top:'#7f1d1d', mid:'#dc2626', tint:'#fee2e2', accent:'#ffedd5', badge:'#dc2626', fg:'#ffffff', tag:'🏹 DUSSEHRA SALE', sub:'Big festive picks & quick pan-India delivery.' },
+    11: { top:'#0c4a6e', mid:'#0284c7', tint:'#e0f2fe', accent:'#fef08a', badge:'#0284c7', fg:'#ffffff', tag:'🪁 SANKRANTI FEST', sub:'Bright mornings & great deals across TOEGO.' },
+    12: { top:'#9a3412', mid:'#ea580c', tint:'#ffedd5', accent:'#fde047', badge:'#ea580c', fg:'#fde047', tag:'🐘 GANESH CHATURTHI', sub:'Auspicous beginnings with your TOEGO account.' },
+    13: { top:'#881337', mid:'#e11d48', tint:'#ffe4e6', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff', tag:'🎀 RAKHI SPECIAL', sub:'Gift comfort & style with hassle-free delivery.' },
+    14: { top:'#172554', mid:'#1d4ed8', tint:'#dbeafe', accent:'#fef08a', badge:'#1d4ed8', fg:'#fef08a', tag:'🪈 JANMASHTAMI', sub:'Special festive favorites curated for you.' },
+    15: { top:'#1e3a8a', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff', tag:'⚡ MEGA FLASH SALE', sub:'Get access to your Orders, Wishlist and Recommendations.' },
+    16: { top:'#451a03', mid:'#b45309', tint:'#fef3c7', accent:'#ffd700', badge:'#b45309', fg:'#fef08a', tag:'🏆 GOLD DHAMAKA', sub:'Golden value on footwear, wallets & accessories.' },
+    17: { top:'#78350f', mid:'#d97706', tint:'#fef3c7', accent:'#fef08a', badge:'#d97706', fg:'#ffffff', tag:'🚀 RUSH 4HR EXPRESS', sub:'Quick access to saved items & instant checkout.' },
+    18: { top:'#0c4a6e', mid:'#0369a1', tint:'#e0f2fe', accent:'#bae6fd', badge:'#0369a1', fg:'#ffffff', tag:'❄️ WINTER COZY SALE', sub:'Cozy daily wear & smooth pan-India shipping.' },
+    19: { top:'#115e59', mid:'#0d9488', tint:'#ccfbf1', accent:'#fef08a', badge:'#0d9488', fg:'#ffffff', tag:'☀️ SUMMER BREEZE', sub:'Light, breathable picks for sunny days.' },
+    20: { top:'#0f172a', mid:'#1d4ed8', tint:'#dbeafe', accent:'#a5f3fc', badge:'#0284c7', fg:'#ffffff', tag:'🌧️ MONSOON SPLASH', sub:'All-weather essentials delivered right to your door.' },
+    21: { top:'#2e1065', mid:'#6d28d9', tint:'#ede9fe', accent:'#ffe500', badge:'#7c3aed', fg:'#ffffff', tag:'🎉 NEW YEAR GOLD', sub:'Start fresh with exclusive TOEGO member deals.' },
+    22: { top:'#14532d', mid:'#15803d', tint:'#dcfce7', accent:'#ffe500', badge:'#15803d', fg:'#ffffff', tag:'🇮🇳 INDEPENDENCE DAY', sub:'Proudly Made in India footwear & lifestyle.' },
+    23: { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#fed7aa', badge:'#ea580c', fg:'#ffffff', tag:'🇮🇳 REPUBLIC PRIDE', sub:'Celebrate Republic Day with trusted TOEGO quality.' },
+    24: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#dc2626', fg:'#ffffff', tag:'🔥 LOOT CLEARANCE', sub:'Limited-time markdowns on top-selling picks.' },
+    25: { top:'#3b0764', mid:'#9333ea', tint:'#f3e8ff', accent:'#ffe500', badge:'#9333ea', fg:'#ffffff', tag:'🎊 WEEKEND DHAMAKA', sub:'Weekend specials & fast order tracking.' },
+    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde047', tag:'👑 ROYAL COLLECTION', sub:'Refined essentials crafted for everyday comfort.' },
+    27: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff', tag:'👟 STREET STYLE SALE', sub:'Bold streetwear & daily comfort in one place.' },
+    28: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#059669', fg:'#ffffff', tag:'🎁 FESTIVE COMBO', sub:'Bundle savings & seamless shopping on TOEGO.' },
+    29: { top:'#14532d', mid:'#16a34a', tint:'#dcfce7', accent:'#86efac', badge:'#16a34a', fg:'#ffffff', tag:'💚 SUPER SAVER', sub:'Everyday low prices & easy 7-day returns.' },
+    30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffe500', tag:'✨ GRAND UTSAV FEST', sub:'Grand festive edition — login to explore deals.' }
+  };
+  window.__TOEGO_TPL_THEMES__ = TPL_THEMES;
+
+  function parseTpl(raw) {
+    if (raw == null) return 15;
+    var m = String(raw).match(/(\d+)/);
+    if (!m) return 15;
+    var n = parseInt(m[1], 10);
+    return (n >= 1 && n <= 30) ? n : 15;
+  }
+
+  var bootTid = 15;
+  try {
+    var qp = new URLSearchParams(window.location.search).get('tpl');
+    if (qp) bootTid = parseTpl(qp);
+    else bootTid = parseTpl(
+      localStorage.getItem('toego_anim_template_30') ||
+      localStorage.getItem('toego_active_tpl') ||
+      sessionStorage.getItem('toego_anim_template_30') ||
+      '15'
+    );
+  } catch(e) {}
+
+  window.__TOEGO_APPLY_LOGIN_THEME__ = function(rawVal, opts) {
+    opts = opts || {};
+    var tid = parseTpl(rawVal);
+    var th = TPL_THEMES[tid] || TPL_THEMES[15];
+    var r = document.documentElement;
+    r.style.setProperty('--tg-hero-top', th.top);
+    r.style.setProperty('--tg-hero-mid', th.mid);
+    r.style.setProperty('--tg-primary', th.mid);
+    r.style.setProperty('--tg-primary-dark', th.top);
+    r.style.setProperty('--tg-page-tint', th.tint);
+    r.style.setProperty('--tg-fest-accent', th.accent);
+    r.style.setProperty('--tg-fest-badge-bg', th.badge);
+    r.style.setProperty('--tg-fest-badge-fg', th.fg);
+
+    var meta = document.getElementById('tg-theme-meta');
+    if (meta) meta.setAttribute('content', th.top);
+
+    var wrap = document.getElementById('tg-wrap');
+    if (wrap) wrap.style.background = 'radial-gradient(circle at 15% 15%, ' + th.tint + ' 0%, #eef2f7 65%, #e2e8f0 100%)';
+
+    var left = document.getElementById('tg-left');
+    if (left) left.style.background = 'linear-gradient(145deg, ' + th.top + ' 0%, ' + th.mid + ' 100%)';
+
+    var pill = document.getElementById('tg-left-pill');
+    if (pill) {
+      pill.textContent = th.tag;
+      pill.style.background = th.accent;
+      pill.style.color = '#0f172a';
+    }
+
+    if (!opts.keepCustomSub) {
+      var subEl = document.getElementById('tg-left-sub');
+      if (subEl && !subEl.dataset.customMode) subEl.textContent = th.sub;
+    }
+
+    try {
+      localStorage.setItem('toego_anim_template_30', String(tid));
+      localStorage.setItem('toego_active_tpl', String(tid));
+      sessionStorage.setItem('toego_anim_template_30', String(tid));
+    } catch(e) {}
+  };
+
+  window.__TOEGO_APPLY_LOGIN_THEME__(bootTid);
+})();
+</script>
+
 <style>
+:root {
+  --tg-hero-top: #1e3a8a;
+  --tg-hero-mid: #2563eb;
+  --tg-primary: #2563eb;
+  --tg-primary-dark: #1e3a8a;
+  --tg-page-tint: #eff6ff;
+  --tg-fest-accent: #ffe500;
+  --tg-fest-badge-bg: #fb641b;
+  --tg-fest-badge-fg: #ffffff;
+}
+
 *,*::before,*::after{box-sizing:border-box;}
-html,body{margin:0!important;padding:0!important;width:100%!important;max-width:100vw;overflow-x:hidden;min-height:100vh;font-family:'Roboto',Arial,sans-serif;color:#212121;background:#f1f3f6;-webkit-font-smoothing:antialiased;}
+html,body{
+  margin:0!important;padding:0!important;width:100%!important;max-width:100vw;overflow-x:hidden;
+  min-height:100vh;font-family:'Inter','Roboto',Arial,sans-serif;color:#0f172a;
+  background:#eef2f7;-webkit-font-smoothing:antialiased;
+}
 img{max-width:100%;display:block;}
 button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
 input{font:inherit;}
 a{color:inherit;text-decoration:none;}
 header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#footer,.o_breadcrumb,.breadcrumb{display:none!important;}
 
-.tg-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(135deg,#f1f3f6 0%,#e8ecf4 100%);}
-.tg-card{width:100%;max-width:820px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(15,23,41,0.12);display:flex;overflow:hidden;}
-.tg-left{flex:0 0 40%;max-width:40%;background:linear-gradient(135deg,#2874f0 0%,#1a5dc7 100%);color:#fff;padding:40px 34px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;}
-.tg-left::before{content:'';position:absolute;top:-100px;right:-80px;width:280px;height:280px;background:radial-gradient(circle,rgba(255,255,255,0.12),transparent 70%);border-radius:50%;pointer-events:none;}
-.tg-left::after{content:'';position:absolute;bottom:-80px;left:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(255,229,0,0.15),transparent 70%);border-radius:50%;pointer-events:none;}
-.tg-left-logo{font-weight:900;font-style:italic;font-size:28px;letter-spacing:-0.4px;position:relative;z-index:2;}
-.tg-left-logo span{color:#ffe500;}
-.tg-left-content{position:relative;z-index:2;margin-top:auto;margin-bottom:auto;padding:32px 0;}
-.tg-left-title{font-size:28px;font-weight:700;line-height:1.2;margin:0 0 14px;letter-spacing:-0.3px;}
-.tg-left-sub{font-size:14.5px;line-height:1.55;opacity:0.92;margin:0;max-width:280px;font-weight:400;}
-.tg-left-foot{font-size:11px;opacity:0.7;position:relative;z-index:2;}
-.tg-right{flex:1 1 auto;padding:44px 48px 40px;display:flex;flex-direction:column;justify-content:center;}
-.tg-field{position:relative;margin-bottom:26px;}
-.tg-field input{width:100%;height:46px;border:none;border-bottom:1.5px solid #d4d5d9;background:transparent;font-size:15px;color:#212121;padding:8px 0 10px;outline:none;border-radius:0;transition:border-color .2s;}
-.tg-field input:focus{border-bottom-color:#2874f0;}
-.tg-field label{position:absolute;left:0;top:14px;font-size:15px;color:#878787;pointer-events:none;transition:all .2s ease;background:#fff;padding:0 4px;margin-left:-4px;font-weight:400;}
-.tg-field input:focus+label,.tg-field input:not(:placeholder-shown)+label,.tg-field input.filled+label{top:-8px;font-size:12px;color:#2874f0;font-weight:600;}
+.tg-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:24px 16px;
+  background:radial-gradient(circle at 15% 15%, var(--tg-page-tint) 0%, #eef2f7 65%, #e2e8f0 100%);
+  transition:background .3s ease;
+}
+
+.tg-card{
+  width:100%;max-width:860px;background:rgba(255,255,255,0.97);
+  border-radius:20px;border:1px solid rgba(255,255,255,0.85);
+  box-shadow:0 20px 50px rgba(15,23,42,0.14), 0 4px 14px rgba(15,23,42,0.06);
+  display:flex;overflow:hidden;
+}
+
+.tg-left{
+  flex:0 0 41%;max-width:41%;
+  background:linear-gradient(145deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 100%);
+  color:#fff;padding:34px 30px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;transition:background .3s ease;
+}
+.tg-left::before{
+  content:'';position:absolute;top:-95px;right:-75px;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(255,255,255,0.16),transparent 70%);
+  border-radius:50%;pointer-events:none;
+}
+.tg-left::after{
+  content:'';position:absolute;bottom:-85px;left:-65px;width:230px;height:230px;
+  background:radial-gradient(circle,var(--tg-fest-accent),transparent 72%);
+  opacity:0.22;border-radius:50%;pointer-events:none;transition:background .3s ease;
+}
+
+.tg-left-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:2;}
+.tg-left-logo{font-weight:900;font-style:italic;font-size:28px;letter-spacing:-0.6px;line-height:1;}
+.tg-left-logo span{color:var(--tg-fest-accent);transition:color .3s ease;}
+.tg-left-pill{
+  font-size:10px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;background:var(--tg-fest-accent);color:#0f172a;
+  box-shadow:0 3px 10px rgba(0,0,0,.18);white-space:nowrap;transition:all .25s ease;
+}
+
+.tg-left-content{position:relative;z-index:2;margin-top:auto;margin-bottom:auto;padding:28px 0;}
+.tg-left-title{font-size:27px;font-weight:900;line-height:1.18;margin:0 0 12px;letter-spacing:-0.4px;}
+.tg-left-sub{font-size:14px;line-height:1.58;opacity:0.94;margin:0 0 18px;max-width:290px;font-weight:400;}
+
+.tg-perks{display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;}
+.tg-perk{
+  display:flex;align-items:center;gap:9px;font-size:12px;font-weight:600;
+  background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);
+  padding:7px 11px;border-radius:10px;backdrop-filter:blur(4px);
+}
+.tg-perk-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--tg-fest-accent);flex-shrink:0;
+}
+
+.tg-left-foot{font-size:11.5px;opacity:0.78;position:relative;z-index:2;font-weight:500;}
+
+.tg-right{flex:1 1 auto;padding:38px 44px 36px;display:flex;flex-direction:column;justify-content:center;background:#ffffff;}
+
+.tg-form-head{margin-bottom:22px;}
+.tg-form-eyebrow{
+  display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--tg-hero-mid);background:var(--tg-page-tint);padding:4px 10px;border-radius:999px;
+  margin-bottom:8px;transition:all .25s ease;
+}
+.tg-form-heading{margin:0;font-size:21px;font-weight:900;color:#0f172a;letter-spacing:-0.3px;}
+
+.tg-field{position:relative;margin-bottom:22px;}
+.tg-field input{
+  width:100%;height:48px;border:none;border-bottom:1.8px solid #cbd5e1;
+  background:transparent;font-size:15px;color:#0f172a;padding:10px 0 8px;
+  outline:none;border-radius:0;transition:border-color .2s ease;
+}
+.tg-field input:focus{border-bottom-color:var(--tg-hero-mid);}
+.tg-field label{
+  position:absolute;left:0;top:14px;font-size:14.5px;color:#64748b;
+  pointer-events:none;transition:all .2s ease;background:#fff;padding:0 4px;margin-left:-4px;font-weight:500;
+}
+.tg-field input:focus+label,
+.tg-field input:not(:placeholder-shown)+label,
+.tg-field input.filled+label{
+  top:-8px;font-size:11.5px;color:var(--tg-hero-mid);font-weight:700;
+}
 .tg-field-pass{position:relative;}
-.tg-pass-toggle{position:absolute;right:0;top:12px;font-size:13px;color:#2874f0;font-weight:700;padding:4px 0;letter-spacing:0.2px;}
-.tg-pass-toggle:hover{color:#1a5dc7;}
-.tg-terms{font-size:11.5px;color:#878787;line-height:1.6;margin:6px 0 22px;}
-.tg-terms a{color:#2874f0;font-weight:600;}
-.tg-submit{width:100%;padding:15px 20px;border-radius:6px;font-size:15.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#fb641b 0%,#e04e0a 100%);display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 2px 8px rgba(251,100,27,0.3);transition:all .15s;letter-spacing:0.3px;}
-.tg-submit:hover:not(:disabled){filter:brightness(1.05);box-shadow:0 4px 14px rgba(251,100,27,0.4);transform:translateY(-1px);}
+.tg-pass-toggle{
+  position:absolute;right:0;top:12px;font-size:12.5px;color:var(--tg-hero-mid);
+  font-weight:800;padding:4px 8px;border-radius:6px;transition:background .15s;
+}
+.tg-pass-toggle:hover{background:var(--tg-page-tint);}
+
+.tg-terms{font-size:11.5px;color:#64748b;line-height:1.6;margin:4px 0 18px;}
+.tg-terms a{color:var(--tg-hero-mid);font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+
+.tg-submit{
+  width:100%;padding:14px 20px;border-radius:12px;font-size:15px;font-weight:800;
+  color:var(--tg-fest-badge-fg);
+  background:linear-gradient(135deg, var(--tg-fest-badge-bg) 0%, #ea580c 100%);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 8px 20px rgba(251,100,27,0.28);
+  transition:all .18s ease;letter-spacing:0.2px;min-height:50px;
+}
+.tg-submit:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 10px 24px rgba(251,100,27,0.34);}
 .tg-submit:active:not(:disabled){transform:translateY(0);}
 .tg-submit:disabled{opacity:0.75;cursor:not-allowed;}
 .tg-submit.loading{pointer-events:none;}
-.tg-spinner{width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:tgSpin .7s linear infinite;display:none;}
+
+.tg-spinner{width:17px;height:17px;border:2.5px solid rgba(255,255,255,0.35);border-top-color:#fff;border-radius:50%;animation:tgSpin .7s linear infinite;display:none;}
 @keyframes tgSpin{to{transform:rotate(360deg);}}
 .tg-submit.loading .tg-spinner{display:block;}
-.tg-div{display:flex;align-items:center;gap:14px;margin:22px 0 16px;color:#999;font-size:11px;text-transform:uppercase;font-weight:600;letter-spacing:0.6px;}
-.tg-div::before,.tg-div::after{content:'';flex:1;height:1px;background:#e5e7eb;}
-.tg-alt-btn{width:100%;padding:13px 20px;border-radius:6px;background:#fff;border:1.5px solid #d4d5d9;font-size:14.5px;font-weight:700;color:#2874f0;display:flex;align-items:center;justify-content:center;gap:12px;transition:all .15s;min-height:50px;}
-.tg-alt-btn:hover:not(:disabled){background:#f8faff;border-color:#2874f0;box-shadow:0 2px 8px rgba(40,116,240,0.12);}
+
+.tg-div{display:flex;align-items:center;gap:14px;margin:18px 0 14px;color:#94a3b8;font-size:11px;text-transform:uppercase;font-weight:700;letter-spacing:0.8px;}
+.tg-div::before,.tg-div::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+
+.tg-alt-btn{
+  width:100%;padding:12px 18px;border-radius:12px;background:#ffffff;
+  border:1.5px solid #cbd5e1;font-size:14px;font-weight:700;color:#0f172a;
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  transition:all .18s ease;min-height:50px;box-shadow:0 2px 6px rgba(15,23,42,0.04);
+}
+.tg-alt-btn:hover:not(:disabled){
+  background:var(--tg-page-tint);border-color:var(--tg-hero-mid);color:var(--tg-hero-top);
+  box-shadow:0 6px 16px rgba(15,23,42,0.08);
+}
 .tg-alt-btn svg{width:20px;height:20px;flex-shrink:0;}
 .tg-alt-btn.loading{pointer-events:none;opacity:0.7;}
-.tg-forgot-row{text-align:right;margin:-14px 0 20px;}
-.tg-forgot{font-size:13.5px;color:#2874f0;font-weight:700;}
+
+.tg-forgot-row{text-align:right;margin:-10px 0 16px;}
+.tg-forgot{font-size:13px;color:var(--tg-hero-mid);font-weight:700;}
 .tg-forgot:hover{text-decoration:underline;}
-.tg-mode{text-align:center;margin-top:24px;font-size:14px;color:#878787;}
-.tg-mode button{color:#2874f0;font-weight:800;margin-left:6px;}
+
+.tg-mode{text-align:center;margin-top:20px;font-size:13.5px;color:#64748b;font-weight:500;}
+.tg-mode button{color:var(--tg-hero-mid);font-weight:800;margin-left:5px;}
 .tg-mode button:hover{text-decoration:underline;}
+
 .tg-field-name{display:none;}
 .tg-card.signup .tg-field-name{display:block;}
 .tg-card.signup .tg-forgot-row{display:none;}
+
 .tg-toasts{position:fixed;top:20px;right:20px;z-index:999999;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 40px);pointer-events:none;}
-.tg-toast{padding:13px 20px;border-radius:8px;background:#212121;color:#fff;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,0.25);pointer-events:auto;animation:tgToastIn .3s;max-width:380px;line-height:1.4;font-weight:500;}
+.tg-toast{padding:13px 20px;border-radius:12px;background:#0f172a;color:#fff;font-size:13.5px;box-shadow:0 10px 26px rgba(0,0,0,0.24);pointer-events:auto;animation:tgToastIn .3s;max-width:380px;line-height:1.4;font-weight:600;}
 @keyframes tgToastIn{from{transform:translateX(130%);opacity:0;}to{transform:translateX(0);opacity:1;}}
-.tg-toast.success{background:linear-gradient(135deg,#388e3c,#2e7d32);}
-.tg-toast.error{background:linear-gradient(135deg,#d32f2f,#b71c1c);}
-.tg-toast.info{background:linear-gradient(135deg,#2874f0,#1a5dc7);}
-.tg-auth-loading{position:fixed;inset:0;background:#fff;z-index:99999998;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px;padding:20px;}
+.tg-toast.success{background:linear-gradient(135deg,#16a34a,#15803d);}
+.tg-toast.error{background:linear-gradient(135deg,#dc2626,#b91c1c);}
+.tg-toast.info{background:linear-gradient(135deg,var(--tg-hero-mid),var(--tg-hero-top));}
+
+.tg-auth-loading{position:fixed;inset:0;background:#fff;z-index:99999998;display:none;align-items:center;justify-content:center;flex-direction:column;gap:20px;padding:20px;}
 .tg-auth-loading.show{display:flex;}
-.tg-auth-loading-logo{font-weight:900;font-style:italic;font-size:36px;color:#2874f0;margin-bottom:6px;letter-spacing:-0.5px;}
-.tg-auth-loading-logo span{color:#ffe500;}
-.tg-auth-loading-spinner{width:52px;height:52px;border:4px solid #e0e0e0;border-top-color:#2874f0;border-radius:50%;animation:tgSpin .85s linear infinite;}
-.tg-auth-loading-text{font-size:15px;color:#666;font-weight:500;text-align:center;padding:0 20px;line-height:1.5;max-width:320px;}
-.tg-auth-loading-check{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;margin-bottom:6px;animation:tgCheckPop .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 12px 40px rgba(34,197,94,0.4);}
+.tg-auth-loading-logo{font-weight:900;font-style:italic;font-size:36px;color:var(--tg-hero-mid);margin-bottom:4px;letter-spacing:-0.5px;}
+.tg-auth-loading-logo span{color:var(--tg-fest-badge-bg);}
+.tg-auth-loading-spinner{width:50px;height:50px;border:4px solid #e2e8f0;border-top-color:var(--tg-hero-mid);border-radius:50%;animation:tgSpin .85s linear infinite;}
+.tg-auth-loading-text{font-size:15px;color:#475569;font-weight:600;text-align:center;padding:0 20px;line-height:1.5;max-width:320px;}
+.tg-auth-loading-check{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;margin-bottom:4px;animation:tgCheckPop .35s cubic-bezier(.34,1.56,.64,1);box-shadow:0 12px 36px rgba(34,197,94,0.35);}
 @keyframes tgCheckPop{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
 .tg-auth-loading-check svg{width:40px;height:40px;stroke:#fff;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:tgCheckDraw .35s .1s ease forwards;}
 @keyframes tgCheckDraw{to{stroke-dashoffset:0;}}
+
 .tg-modal{position:fixed;inset:0;background:rgba(15,23,41,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:999999999;display:none;align-items:center;justify-content:center;padding:20px;}
 .tg-modal.show{display:flex;}
-.tg-modal-box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:34px 28px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.35);animation:tgModalPop .3s cubic-bezier(.34,1.56,.64,1);}
+.tg-modal-box{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:32px 26px 24px;text-align:center;box-shadow:0 22px 60px rgba(0,0,0,0.32);animation:tgModalPop .3s cubic-bezier(.34,1.56,.64,1);}
 @keyframes tgModalPop{from{transform:scale(0.9);opacity:0;}to{transform:scale(1);opacity:1;}}
-.tg-modal-icon{width:76px;height:76px;border-radius:50%;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900;}
+.tg-modal-icon{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;}
 .tg-modal-icon.warn{background:linear-gradient(135deg,#fff3e0,#ffe0b2);color:#f57c00;}
 .tg-modal-icon.error{background:linear-gradient(135deg,#ffebee,#ffcdd2);color:#d32f2f;}
-.tg-modal-icon.info{background:linear-gradient(135deg,#e3f2fd,#bbdefb);color:#1565c0;}
+.tg-modal-icon.info{background:var(--tg-page-tint);color:var(--tg-hero-mid);}
 .tg-modal-icon.success{background:linear-gradient(135deg,#e6f7ec,#c8e6c9);color:#1b8a3a;}
-.tg-modal-title{font-size:20px;font-weight:800;color:#212121;margin:0 0 12px;line-height:1.3;letter-spacing:-0.2px;}
-.tg-modal-desc{font-size:14px;color:#555;line-height:1.6;margin:0 0 24px;}
-.tg-modal-desc b{color:#212121;font-weight:800;word-break:break-word;}
+.tg-modal-title{font-size:20px;font-weight:900;color:#0f172a;margin:0 0 10px;line-height:1.3;letter-spacing:-0.2px;}
+.tg-modal-desc{font-size:14px;color:#475569;line-height:1.6;margin:0 0 22px;}
+.tg-modal-desc b{color:#0f172a;font-weight:800;word-break:break-word;}
 .tg-modal-actions{display:flex;gap:10px;flex-direction:column;}
-.tg-modal-btn{padding:13px 20px;border-radius:10px;font-size:14.5px;font-weight:800;display:flex;align-items:center;justify-content:center;width:100%;transition:all .15s;min-height:48px;}
-.tg-modal-btn:hover{filter:brightness(1.05);transform:translateY(-1px);}
-.tg-modal-btn.primary{background:linear-gradient(135deg,#2874f0,#1a5dc7);color:#fff;box-shadow:0 4px 12px rgba(40,116,240,0.3);}
-.tg-modal-btn.orange{background:linear-gradient(135deg,#fb641b,#e65100);color:#fff;box-shadow:0 4px 12px rgba(251,100,27,0.3);}
-.tg-modal-btn.danger{background:linear-gradient(135deg,#d32f2f,#b71c1c);color:#fff;box-shadow:0 4px 12px rgba(211,47,47,0.3);}
-.tg-modal-btn.ghost{background:#f1f3f6;color:#212121;}
+.tg-modal-btn{padding:13px 20px;border-radius:12px;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;width:100%;transition:all .15s;min-height:48px;}
+.tg-modal-btn:hover{filter:brightness(1.04);transform:translateY(-1px);}
+.tg-modal-btn.primary{background:linear-gradient(135deg,var(--tg-hero-mid),var(--tg-hero-top));color:#fff;box-shadow:0 6px 16px rgba(15,23,42,0.2);}
+.tg-modal-btn.orange{background:linear-gradient(135deg,#fb641b,#ea580c);color:#fff;box-shadow:0 6px 16px rgba(251,100,27,0.28);}
+.tg-modal-btn.danger{background:linear-gradient(135deg,#dc2626,#b91c1c);color:#fff;box-shadow:0 6px 16px rgba(220,38,38,0.28);}
+.tg-modal-btn.ghost{background:#f1f5f9;color:#0f172a;}
+
 @media (max-width:768px){
-  .tg-wrap{padding:16px 12px;align-items:flex-start;padding-top:24px;min-height:100vh;}
-  .tg-card{max-width:100%;flex-direction:column;border-radius:14px;}
-  .tg-left{flex:0 0 auto;max-width:100%;padding:24px 22px 22px;}
-  .tg-left-content{display:none;}
-  .tg-left-logo{font-size:24px;text-align:center;}
-  .tg-left-foot{display:none;}
-  .tg-right{padding:28px 24px 32px;}
-  .tg-field input{height:50px;font-size:16px;padding:10px 0 12px;}
-  .tg-field label{font-size:15.5px;top:16px;}
-  .tg-field input:focus+label,.tg-field input:not(:placeholder-shown)+label,.tg-field input.filled+label{top:-8px;font-size:12.5px;}
-  .tg-field{margin-bottom:24px;}
-  .tg-submit{padding:16px 20px;font-size:16px;min-height:54px;border-radius:8px;}
-  .tg-alt-btn{padding:15px 20px;font-size:15px;min-height:54px;border-radius:8px;}
-  .tg-alt-btn svg{width:22px;height:22px;}
-  .tg-pass-toggle{font-size:13.5px;top:14px;padding:6px 0;}
-  .tg-terms{font-size:12px;margin:8px 0 20px;}
-  .tg-forgot{font-size:14px;}
-  .tg-mode{font-size:14.5px;margin-top:22px;}
+  .tg-wrap{padding:14px 12px;align-items:flex-start;padding-top:18px;min-height:100vh;}
+  .tg-card{max-width:100%;flex-direction:column;border-radius:18px;}
+  .tg-left{flex:0 0 auto;max-width:100%;padding:20px 18px;border-radius:18px 18px 0 0;}
+  .tg-left-content,.tg-perks,.tg-left-foot{display:none;}
+  .tg-left-logo{font-size:24px;}
+  .tg-right{padding:24px 20px 28px;border-radius:0 0 18px 18px;}
+  .tg-form-heading{font-size:19px;}
+  .tg-field input{height:50px;font-size:16px;padding:10px 0 10px;}
+  .tg-field label{font-size:15px;top:15px;}
+  .tg-field input:focus+label,.tg-field input:not(:placeholder-shown)+label,.tg-field input.filled+label{top:-8px;font-size:12px;}
+  .tg-field{margin-bottom:22px;}
+  .tg-submit{padding:15px 20px;font-size:15.5px;min-height:52px;}
+  .tg-alt-btn{padding:14px 18px;font-size:14.5px;min-height:52px;}
+  .tg-alt-btn svg{width:21px;height:21px;}
+  .tg-pass-toggle{font-size:13px;top:13px;}
   .tg-toasts{top:12px;right:12px;left:12px;max-width:none;align-items:stretch;}
   .tg-toast{max-width:none;font-size:13px;padding:12px 16px;}
-  .tg-modal-box{padding:28px 22px 22px;border-radius:14px;}
-  .tg-modal-icon{width:68px;height:68px;font-size:34px;margin-bottom:16px;}
-  .tg-modal-title{font-size:18px;}
-  .tg-modal-desc{font-size:13.5px;margin-bottom:20px;}
-  .tg-modal-btn{font-size:14px;min-height:50px;padding:14px 18px;}
-  .tg-auth-loading-logo{font-size:30px;}
+  .tg-modal-box{padding:26px 20px 20px;border-radius:16px;}
+  .tg-auth-loading-logo{font-size:32px;}
   .tg-auth-loading-text{font-size:14px;}
 }
 @media (max-width:380px){
-  .tg-right{padding:22px 18px 26px;}
-  .tg-left{padding:20px 18px;}
+  .tg-right{padding:20px 16px 24px;}
+  .tg-left{padding:18px 16px;}
   .tg-left-logo{font-size:22px;}
   .tg-submit{font-size:15px;min-height:50px;}
   .tg-alt-btn{font-size:14px;}
@@ -181,14 +387,28 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 <div class="tg-wrap" id="tg-wrap">
   <div class="tg-card" id="tg-card">
     <aside class="tg-left" id="tg-left">
-      <div class="tg-left-logo">TOE<span>GO</span></div>
-      <div class="tg-left-content">
-        <h1 class="tg-left-title" id="tg-left-title">Login</h1>
-        <p class="tg-left-sub" id="tg-left-sub">Get access to your Orders, Wishlist and Recommendations</p>
+      <div class="tg-left-top">
+        <div class="tg-left-logo">TOE<span>GO</span></div>
+        <span class="tg-left-pill" id="tg-left-pill">⚡ FLASH SALE</span>
       </div>
-      <div class="tg-left-foot">© 2025 TOEGO.com</div>
+      <div class="tg-left-content">
+        <h1 class="tg-left-title" id="tg-left-title">Welcome Back</h1>
+        <p class="tg-left-sub" id="tg-left-sub">Get access to your Orders, Wishlist and Recommendations.</p>
+        <div class="tg-perks">
+          <div class="tg-perk"><span class="tg-perk-dot"></span><span>Track live orders & easy 7-day returns</span></div>
+          <div class="tg-perk"><span class="tg-perk-dot"></span><span>Saved wishlist & exclusive member offers</span></div>
+          <div class="tg-perk"><span class="tg-perk-dot"></span><span>Fast pan-India delivery & secure checkout</span></div>
+        </div>
+      </div>
+      <div class="tg-left-foot">© 2026 TOEGO.in · Made in India</div>
     </aside>
+
     <main class="tg-right">
+      <div class="tg-form-head">
+        <span class="tg-form-eyebrow" id="tg-form-eyebrow">TOEGO ACCOUNT</span>
+        <h2 class="tg-form-heading" id="tg-form-heading">Sign in to continue</h2>
+      </div>
+
       <form id="tg-form" autocomplete="on" novalidate>
         <div class="tg-field tg-field-name">
           <input type="text" name="name" id="tg-name" placeholder=" " autocomplete="name" maxlength="60">
@@ -206,7 +426,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
         <div class="tg-forgot-row" id="tg-forgot-row">
           <a href="#" class="tg-forgot" id="tg-forgot">Forgot Password?</a>
         </div>
-        <div class="tg-terms">By continuing, you agree to TOEGO's <a href="terms.html">Terms of Use</a>.</div>
+        <div class="tg-terms">By continuing, you agree to TOEGO's <a href="terms.html">Terms of Use</a> and <a href="privacy-policy.html">Privacy Policy</a>.</div>
         <button type="submit" class="tg-submit" id="tg-submit">
           <span class="tg-spinner"></span>
           <span id="tg-submit-text">Login</span>
@@ -224,7 +444,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     </main>
   </div>
 </div>
-
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -235,22 +454,26 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
   const API_KEY = "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8";
   const PROJECT_ID = "toego-ecommerce";
-  const REDIRECT_URL = 'shop-home.html';
   const AUTH_CACHE_KEY = 'toego_auth_cache';
   const SESSION_KEY = 'toego_session_v2';
   const GOOGLE_PENDING_KEY = 'tg_google_pending';
   const LOGIN_SUCCESS_KEY = 'tg_login_success';
+
+  function resolveRedirectUrl() {
+    try {
+      const r = new URLSearchParams(window.location.search).get('redirect');
+      if (r && !/^https?:\/\//i.test(r) && !/^javascript:/i.test(r)) return r;
+    } catch(e) {}
+    return 'shop-home.html';
+  }
+  const REDIRECT_URL = resolveRedirectUrl();
 
   const REST_SIGNUP = `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`;
   const REST_LOGIN = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`;
   const REST_RESET = `https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${API_KEY}`;
   const REST_PROFILE = `https://identitytoolkit.googleapis.com/v1/accounts:update?key=${API_KEY}`;
 
-  const IS_MOBILE = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|mobile|CriOS/i.test(navigator.userAgent);
-  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const IS_IN_APP = /FBAN|FBAV|Instagram|Line|WhatsApp|Twitter/i.test(navigator.userAgent);
-
-  console.log('[device]', { IS_MOBILE, IS_IOS, IS_IN_APP });
 
   const _mem = new Map();
   function safeGet(k) {
@@ -284,6 +507,18 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   function markLoginSuccess(name) {
     safeSet(LOGIN_SUCCESS_KEY, JSON.stringify({ name: name || 'User', ts: Date.now() }));
   }
+
+  function applyLoginTemplate(rawVal, opts) {
+    if (typeof window.__TOEGO_APPLY_LOGIN_THEME__ === 'function') {
+      window.__TOEGO_APPLY_LOGIN_THEME__(rawVal, opts || {});
+    }
+  }
+
+  window.addEventListener('storage', function(e) {
+    if (e.key === 'toego_anim_template_30' || e.key === 'toego_active_tpl') {
+      applyLoginTemplate(e.newValue, { keepCustomSub: mode === 'signup' });
+    }
+  });
 
   function mapRestError(msg) {
     msg = String(msg || '').toUpperCase();
@@ -374,9 +609,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     } catch(e) {}
   }
 
-  /* ═══════════════════════════════════════════════════════════
-     🔥 FIREBASE INIT — NO AWAIT BLOCKING for popup
-     ═══════════════════════════════════════════════════════════ */
+  /* FIREBASE INIT */
   let auth, db, FV;
 
   const persistencePromise = (async () => {
@@ -397,26 +630,21 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
       try {
         await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-        console.log('[persistence] ✓ LOCAL');
         return 'LOCAL';
       } catch(e) {
         try {
           await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-          console.log('[persistence] ✓ SESSION');
           return 'SESSION';
         } catch(e2) {
           return 'NONE';
         }
       }
     } catch(e) {
-      console.error('[init]', e);
       return 'ERROR';
     }
   })();
 
-  /* ═══════════════════════════════════════════════════════════
-     🔥🔥 ULTRA FAST — WARM UP GOOGLE OAUTH
-     ═══════════════════════════════════════════════════════════ */
+  /* WARM UP GOOGLE OAUTH */
   function warmUpGoogleOAuth() {
     try {
       const iframe = document.createElement('iframe');
@@ -425,7 +653,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       iframe.setAttribute('aria-hidden', 'true');
       iframe.setAttribute('tabindex', '-1');
       document.body.appendChild(iframe);
-      console.log('[warmup] Google OAuth iframe pre-heated');
       setTimeout(() => { try { iframe.remove(); } catch(e) {} }, 30000);
     } catch(e) {}
   }
@@ -435,17 +662,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     document.getElementById('tg-auth-loading').classList.add('show');
     document.getElementById('tg-wrap').style.display = 'none';
     document.body.style.overflow = 'hidden';
-  }
-
-  function toast(msg, type) {
-    type = type || 'info';
-    const w = document.getElementById('tg-toasts');
-    if (!w || !msg) return;
-    const el = document.createElement('div');
-    el.className = 'tg-toast ' + type;
-    el.textContent = msg;
-    w.appendChild(el);
-    setTimeout(() => { el.style.transition = 'transform .3s, opacity .3s'; el.style.transform = 'translateX(130%)'; el.style.opacity = '0'; setTimeout(() => el.remove(), 320); }, 2500);
   }
 
   function showAuthLoading(text, showCheck) {
@@ -501,7 +717,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
   function showError(err) {
     const code = (err && err.code) || 'unknown';
-    console.warn('[auth-error]', code, err && err.message);
     if (code === 'auth/web-storage-unsupported' || code === 'auth/internal-error') return;
     if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
     if (code === 'auth/no-auth-event') return;
@@ -528,6 +743,8 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   const card = document.getElementById('tg-card');
   const leftTitle = document.getElementById('tg-left-title');
   const leftSub = document.getElementById('tg-left-sub');
+  const formHeading = document.getElementById('tg-form-heading');
+  const formEyebrow = document.getElementById('tg-form-eyebrow');
   const form = document.getElementById('tg-form');
   const nameInput = document.getElementById('tg-name');
   const emailInput = document.getElementById('tg-email');
@@ -547,8 +764,11 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     mode = m;
     if (m === 'signup') {
       card.classList.add('signup');
-      leftTitle.textContent = 'Looks like you\'re new here!';
-      leftSub.textContent = 'Sign up with TOEGO and unlock exclusive deals.';
+      leftTitle.textContent = "Looks like you're new here!";
+      leftSub.dataset.customMode = '1';
+      leftSub.textContent = 'Create your TOEGO account and unlock exclusive festive deals.';
+      if (formEyebrow) formEyebrow.textContent = 'NEW MEMBER';
+      if (formHeading) formHeading.textContent = 'Create your TOEGO account';
       submitText.textContent = 'Sign Up';
       modeLabel.textContent = 'Already have an account?';
       modeSwitch.textContent = 'Log in';
@@ -556,8 +776,12 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       forgotRow.style.display = 'none';
     } else {
       card.classList.remove('signup');
-      leftTitle.textContent = 'Login';
-      leftSub.textContent = 'Get access to your Orders, Wishlist and Recommendations';
+      leftTitle.textContent = 'Welcome Back';
+      delete leftSub.dataset.customMode;
+      const curTid = localStorage.getItem('toego_anim_template_30') || '15';
+      applyLoginTemplate(curTid);
+      if (formEyebrow) formEyebrow.textContent = 'TOEGO ACCOUNT';
+      if (formHeading) formHeading.textContent = 'Sign in to continue';
       submitText.textContent = 'Login';
       modeLabel.textContent = 'New to TOEGO?';
       modeSwitch.textContent = 'Create an account';
@@ -595,8 +819,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     if (_redirected) return;
     _redirected = true;
 
-    console.log('[handleSuccess] user:', userData.email);
-
     showAuthLoading('Login successful! Redirecting…', true);
 
     const sessionData = {
@@ -626,7 +848,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     }
 
     setTimeout(() => {
-      console.log('[handleSuccess] redirecting to', REDIRECT_URL);
       try { window.location.replace(REDIRECT_URL); } catch(e) { window.location.href = REDIRECT_URL; }
     }, 300);
   }
@@ -634,7 +855,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   async function recoverFromCurrentUser(reason) {
     if (!auth || !auth.currentUser) return false;
     if (_redirected) return true;
-    console.log('[recover]', reason, '→', auth.currentUser.email);
     let idToken = '';
     try { idToken = await auth.currentUser.getIdToken(); } catch(e) {}
     await handleSuccess({
@@ -649,7 +869,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
   async function handleGoogleUser(user) {
     if (!user || _redirected) return;
-    console.log('[google-user]', user.email);
     let idToken = '';
     try { idToken = await user.getIdToken(); } catch(e) {}
     await handleSuccess({
@@ -661,9 +880,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     });
   }
 
-  /* ═══════════════════════════════════════════════════════════
-     EMAIL/PASSWORD SUBMIT (persistence awaited — expected UX)
-     ═══════════════════════════════════════════════════════════ */
+  /* EMAIL/PASSWORD SUBMIT */
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = (emailInput.value || '').trim();
@@ -731,16 +948,9 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     }
   });
 
-  /* ═══════════════════════════════════════════════════════════
-     🔥🔥 ULTRA FAST GOOGLE LOGIN
-     - NO await persistencePromise (biggest delay removed!)
-     - Instant loading state (before any checks)
-     - Popup opens immediately
-     ═══════════════════════════════════════════════════════════ */
+  /* ULTRA FAST GOOGLE LOGIN */
   googleBtn.addEventListener('click', async function() {
     if (googleBtn.disabled) return;
-
-    // 🔥 INSTANT loading state (before anything)
     setGoogleLoading(true);
 
     if (IS_IN_APP) {
@@ -754,21 +964,17 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       return;
     }
 
-    // Instant currentUser check
-    if (auth.currentUser) {
+    if (auth && auth.currentUser) {
       return recoverFromCurrentUser('pre-click');
     }
 
-    // 🔥 NO AWAIT persistencePromise — popup OPENS IMMEDIATELY
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
 
     try {
-      console.log('[google] popup opening instantly...');
       const result = await auth.signInWithPopup(provider);
 
       if (result && result.user) {
-        console.log('[google] ✓ popup success');
         return handleGoogleUser(result.user);
       }
 
@@ -788,27 +994,22 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
     } catch (err) {
       const code = err && err.code;
-      console.log('[google] popup error:', code);
 
-      // Instant recovery
       if (await recoverFromCurrentUser('popup-err-1')) return;
       await new Promise(r => setTimeout(r, 400));
       if (await recoverFromCurrentUser('popup-err-2')) return;
 
-      // User cancelled
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setGoogleLoading(false);
         return;
       }
 
-      // Popup blocked → redirect fallback
       if (code === 'auth/popup-blocked' ||
           code === 'auth/operation-not-supported-in-this-environment' ||
           code === 'auth/missing-initial-state' ||
           code === 'auth/web-storage-unsupported' ||
           code === 'auth/internal-error' ||
           code === 'auth/network-request-failed') {
-        console.log('[google] → redirect fallback');
         setPendingGoogle();
         try {
           await auth.signInWithRedirect(provider);
@@ -842,36 +1043,22 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     }
   });
 
-  /* REDIRECT RETURN HANDLER — awaits persistence (necessary for page reload) */
+  /* REDIRECT RETURN HANDLER */
   (async function handleRedirectReturn() {
-    const persistMode = await persistencePromise;
-    console.log('[redirect-return] persistence mode:', persistMode);
-
-    if (!isPendingGoogle()) {
-      console.log('[redirect-return] not pending — skipping');
-      return;
-    }
-
-    console.log('[redirect-return] pending — checking');
+    await persistencePromise;
+    if (!isPendingGoogle()) return;
 
     let resolvedUser = null;
-
     try {
       const result = await auth.getRedirectResult();
-      if (result && result.user) {
-        console.log('[redirect-return] ✓ redirect result has user');
-        resolvedUser = result.user;
-      }
-    } catch (err) {
-      console.warn('[redirect-return] error:', err && err.code);
-    }
+      if (result && result.user) resolvedUser = result.user;
+    } catch (err) {}
 
     if (!resolvedUser && auth.currentUser) {
       resolvedUser = auth.currentUser;
     }
 
     if (!resolvedUser) {
-      console.log('[redirect-return] polling (10s max)…');
       const start = Date.now();
       while (Date.now() - start < 10000) {
         if (!isPendingGoogle()) break;
@@ -882,7 +1069,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
     if (resolvedUser) return handleGoogleUser(resolvedUser);
 
-    console.log('[redirect-return] ✗ no user');
     clearPendingGoogle();
     hideAuthLoading();
     setGoogleLoading(false);
@@ -900,8 +1086,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   (async () => {
     await persistencePromise;
     auth.onAuthStateChanged(async (user) => {
-      console.log('[auth-state]', user ? user.email : 'null');
-
       if (_redirected) return;
 
       if (user) {
@@ -932,7 +1116,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   /* FAILSAFE */
   setTimeout(() => {
     if (isPendingGoogle() && (!auth || !auth.currentUser) && !_redirected) {
-      console.log('[failsafe] restoring form');
       clearPendingGoogle();
       hideAuthLoading();
       setGoogleLoading(false);
@@ -960,23 +1143,38 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
   }
   forgotLink.addEventListener('click', (e) => { e.preventDefault(); doForgotPassword(); });
 
-  /* THEME */
-  setTimeout(async () => {
+  /* LIVE 30-TEMPLATE SYNC FROM FIRESTORE */
+  (async () => {
     try {
       await persistencePromise;
-      db.collection('siteSettings').doc('theme').get()
-        .then(snap => {
-          if (snap.exists) {
-            const p = snap.data().themeColor || '#2874f0';
-            const left = document.getElementById('tg-left');
-            if (left) left.style.background = 'linear-gradient(135deg, ' + p + ' 0%, ' + p + ' 100%)';
-            document.documentElement.style.setProperty('--tg-primary', p);
-            const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', p);
-          }
-        }).catch(() => {});
+      db.collection('siteSettings').doc('theme').onSnapshot(snap => {
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        const tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+        if (tpl != null) {
+          applyLoginTemplate(tpl, { keepCustomSub: mode === 'signup' });
+        } else if (d.themeColor) {
+          const p = d.themeColor;
+          const left = document.getElementById('tg-left');
+          if (left) left.style.background = 'linear-gradient(145deg, ' + p + ' 0%, ' + p + ' 100%)';
+          document.documentElement.style.setProperty('--tg-hero-top', p);
+          document.documentElement.style.setProperty('--tg-hero-mid', p);
+          document.documentElement.style.setProperty('--tg-primary', p);
+          const meta = document.getElementById('tg-theme-meta');
+          if (meta) meta.setAttribute('content', p);
+        }
+      }, () => {});
+
+      db.collection('siteSettings').doc('shopHome').onSnapshot(snap => {
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        const tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
+        if (tpl != null) {
+          applyLoginTemplate(tpl, { keepCustomSub: mode === 'signup' });
+        }
+      }, () => {});
     } catch(e) {}
-  }, 500);
+  })();
 
 })();
 </script>
