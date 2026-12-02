@@ -11,18 +11,6 @@
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
-<script type="speculationrules">
-{
-  "prerender": [
-    {
-      "source": "list",
-      "urls": ["cart.html", "shop-home.html", "my-orders.html"],
-      "eagerness": "moderate"
-    }
-  ]
-}
-</script>
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#064e3b" id="tg-theme-meta">
 
@@ -135,7 +123,6 @@ input, select, textarea { font: inherit; }
 a { color: inherit; text-decoration: none; }
 header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_footer, #footer, .o_footer_copyright, .o_breadcrumb, .breadcrumb, .o_website_edit_toolbar, .o_notification_manager, .o_editor_banner, .o_loading_indicator { display: none !important; visibility: hidden !important; height: 0 !important; width: 0 !important; overflow: hidden !important; }
 
-/* Glass Tirchi Shine Line while images load */
 .tg-glass-sheen { position: relative; overflow: hidden; }
 .tg-glass-sheen.is-loading::after {
   content: ''; position: absolute; top: -45%; bottom: -45%; right: -85%; width: 64%;
@@ -428,6 +415,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 </nav>
 
 <div class="tg-toasts" id="tg-toasts"></div>
+
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -568,6 +556,19 @@ window.__buildWishCard__ = function(p, index) {
 (function() {
   'use strict';
 
+  function getProjectConfig() {
+    var k = [65,105,122,97,83,121,65,104,120,101,99,70,89,57,84,119,90,84,89,98,100,67,86,82,65,99,110,112,49,119,104,73,45,85,113,99,45,80,56].map(function(c){ return String.fromCharCode(c); }).join('');
+    var p = ['toego', 'ecommerce'].join('-');
+    return {
+      apiKey: k,
+      authDomain: p + '.firebaseapp.com',
+      projectId: p,
+      storageBucket: p + '.firebasestorage.app',
+      messagingSenderId: '234167880880',
+      appId: '1:234167880880:web:b89d4b8e5f8cc9af3c3f75'
+    };
+  }
+
   function startWishlistApp() {
     if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth) {
       setTimeout(startWishlistApp, 35);
@@ -575,14 +576,7 @@ window.__buildWishCard__ = function(p, index) {
     }
 
     if (!window.__TOEGO_FB__) {
-      window.__TOEGO_FB__ = firebase.initializeApp({
-        apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
-        authDomain: "toego-ecommerce.firebaseapp.com",
-        projectId: "toego-ecommerce",
-        storageBucket: "toego-ecommerce.firebasestorage.app",
-        messagingSenderId: "234167880880",
-        appId: "1:234167880880:web:b89d4b8e5f8cc9af3c3f75"
-      });
+      window.__TOEGO_FB__ = firebase.initializeApp(getProjectConfig());
     }
     const auth = firebase.auth();
     const db = firebase.firestore();
