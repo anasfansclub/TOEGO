@@ -51,9 +51,14 @@
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Instant Pre-Render Template & Browser Header Color Sync (Zero Wrong-Template Flash) -->
+  <!-- Instant Pre-Render Template & Browser Header Color Sync (Laptop + Mobile Exact Sync) -->
   <script>
   (function() {
+    window.tgOn = function(el, evt, fn, opts) {
+      if (!el || typeof el.addEventListener !== 'function' || !evt || typeof fn !== 'function') return;
+      try { el.addEventListener(evt, fn, opts); } catch(e) {}
+    };
+
     var PRESETS = {
       1:  { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#047857', fg:'#ffffff' },
       2:  { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#065f46', fg:'#fef08a' },
@@ -87,27 +92,52 @@
       30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffe500' }
     };
     window.__TOEGO_TPL_PRESETS__ = PRESETS;
-    var id = 1;
+
+    function parseTplId(v) {
+      if (v == null) return 0;
+      var m = String(v).match(/(\d+)/);
+      if (!m) return 0;
+      var n = parseInt(m[1], 10);
+      return (n >= 1 && n <= 30) ? n : 0;
+    }
+
+    var id = 0;
     try {
-      var raw = localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '';
-      if (!raw) {
+      var qp = new URLSearchParams(window.location.search).get('tpl');
+      if (qp) id = parseTplId(qp);
+    } catch(e) {}
+
+    if (!id) {
+      try {
+        id = parseTplId(localStorage.getItem('toego_anim_template_30'))
+          || parseTplId(localStorage.getItem('toego_active_tpl'))
+          || parseTplId(sessionStorage.getItem('toego_anim_template_30'))
+          || 0;
+      } catch(e) {}
+    }
+
+    if (!id) {
+      try {
         var cfgRaw = localStorage.getItem('toego_home_cfg_v46');
         if (cfgRaw) {
           var cfgParsed = JSON.parse(cfgRaw);
           var cfgData = (cfgParsed && cfgParsed.data) ? cfgParsed.data : cfgParsed;
-          raw = (cfgData && (cfgData.animationTemplate ?? cfgData.animTemplate ?? cfgData.templateId)) || '1';
-        } else {
-          raw = '1';
+          id = parseTplId(cfgData && (cfgData.animationTemplate ?? cfgData.animTemplate ?? cfgData.templateId));
         }
-      }
-      var m = String(raw).match(/(\d+)/);
-      if (m) {
-        var n = parseInt(m[1], 10);
-        if (n >= 1 && n <= 30) id = n;
-      }
-    } catch(e) {}
+      } catch(e) {}
+    }
+
+    if (!id) {
+      try {
+        var ck = document.cookie.match(/(?:^|;\s*)toego_tpl=(\d+)/);
+        if (ck && ck[1]) id = parseTplId(ck[1]);
+      } catch(e) {}
+    }
+
+    if (!id) id = 15;
     window.__TOEGO_BOOT_TPL_ID__ = id;
-    var p = PRESETS[id] || PRESETS[1];
+
+    var p = PRESETS[id] || PRESETS[15];
     var r = document.documentElement;
     r.style.setProperty('--tg-hero-top', p.top);
     r.style.setProperty('--tg-hero-mid', p.mid);
@@ -860,7 +890,7 @@
       <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg><span>Account</span></a>
     </nav>
 
-    <!-- Admin Panel Modal: [🎨 Template] & [🛍️ Product Card Upload (Image + Link + Tag + Timer) & History] -->
+    <!-- Admin Panel Modal: [🎨 Template] & [🛍️ Product Card Upload (~80KB Cloudinary Auto-Convert + Link + Tag + Timer) & History] -->
     <div class="tg-rsheet-modal" id="tg-radmin-modal" onclick="if(event.target.id==='tg-radmin-modal') tgCloseAdminSheet()">
       <div class="tg-rsheet-card">
         <div class="tg-rsheet-head">
@@ -874,10 +904,10 @@
         </div>
 
         <div id="tgAdminPanelSpotlight">
-          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">➕ Upload Offer Product Card (Admin Only)</div>
+          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">➕ Upload Offer Product Card (~80 KB Cloudinary Auto-Convert)</div>
           <form id="tg-spotlight-form" onsubmit="tgSaveSpotlightProduct(event)">
             <div class="tg-rfield">
-              <label>Product Image (Upload Photo OR Paste Image URL)</label>
+              <label>Product Image (Auto-Convert to ~80 KB & Upload OR Paste URL)</label>
               <input type="file" id="tg-spot-file" accept="image/*" style="margin-bottom:6px;">
               <input type="url" id="tg-spot-img-url" placeholder="https://res.cloudinary.com/...">
             </div>
@@ -991,6 +1021,11 @@
 (function() {
   'use strict';
 
+  var safeOn = window.tgOn || function(el, evt, fn, opts) {
+    if (!el || typeof el.addEventListener !== 'function' || !evt || typeof fn !== 'function') return;
+    try { el.addEventListener(evt, fn, opts); } catch(e) {}
+  };
+
   function toast(msg, type) {
     type = type || 'info';
     var w = document.getElementById('tg-mtoasts');
@@ -1086,7 +1121,7 @@
       }
     }
 
-    window.addEventListener('scroll', function() {
+    safeOn(window, 'scroll', function() {
       if (!raf) raf = requestAnimationFrame(applySmoothScroll);
     }, { passive: true });
   })();
@@ -1127,7 +1162,7 @@
     var canvas = document.getElementById('bkWeatherCanvas');
     var hero = document.getElementById('bkHeroZone');
     if (!canvas || !hero) return;
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext ? canvas.getContext('2d') : null;
     if (!ctx) return;
 
     var w = 0, h = 0, items = [], meteors = [];
@@ -1160,7 +1195,7 @@
     }
 
     resize();
-    window.addEventListener('resize', resize, { passive: true });
+    safeOn(window, 'resize', resize, { passive: true });
     if (window.ResizeObserver) {
       try { new ResizeObserver(resize).observe(hero); } catch(e) {}
     }
@@ -1318,12 +1353,12 @@
       var n = parseInt(m[1], 10);
       if (n >= 1 && n <= 30) return n;
     }
-    return 1;
+    return 15;
   }
 
   function applyAnimationTemplate(rawVal, showToast) {
     var id = resolveAnimId(rawVal);
-    var tpl = ANIM_TEMPLATES_30.find(function(t) { return t.id === id; }) || ANIM_TEMPLATES_30[0];
+    var tpl = ANIM_TEMPLATES_30.find(function(t) { return t.id === id; }) || ANIM_TEMPLATES_30[14];
     var shell = document.getElementById('tg-meesho');
     if (shell) {
       for (var i = 1; i <= 30; i++) shell.classList.remove('anim-t' + i);
@@ -1352,6 +1387,8 @@
     try {
       localStorage.setItem('toego_anim_template_30', String(tpl.id));
       localStorage.setItem('toego_active_tpl', String(tpl.id));
+      sessionStorage.setItem('toego_anim_template_30', String(tpl.id));
+      document.cookie = 'toego_tpl=' + tpl.id + ';path=/;max-age=2592000';
     } catch(e) {}
 
     if (_activeAnimId !== tpl.id) {
@@ -1362,7 +1399,7 @@
     renderAdminTplGrid();
   }
 
-  applyAnimationTemplate(window.__TOEGO_BOOT_TPL_ID__ || 1, false);
+  applyAnimationTemplate(window.__TOEGO_BOOT_TPL_ID__ || 15, false);
 
   function setAdminButtonVisible(flag) {
     _isAdminUser = !!flag;
@@ -1777,25 +1814,23 @@
     if (!slider || !track) return;
 
     var prevBtn = document.getElementById('tgBannerPrev');
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function(e) {
-        e.stopPropagation(); e.preventDefault();
-        if (MAB_COUNT <= 1) return;
-        MAB_INDEX = (MAB_INDEX - 1 + MAB_COUNT) % MAB_COUNT;
-        updateMAB(); restartBannerAuto();
-      });
-    }
+    safeOn(prevBtn, 'click', function(e) {
+      e.stopPropagation(); e.preventDefault();
+      if (MAB_COUNT <= 1) return;
+      MAB_INDEX = (MAB_INDEX - 1 + MAB_COUNT) % MAB_COUNT;
+      updateMAB(); restartBannerAuto();
+    });
+
     var nextBtn = document.getElementById('tgBannerNext');
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function(e) {
-        e.stopPropagation(); e.preventDefault();
-        if (MAB_COUNT <= 1) return;
-        MAB_INDEX = (MAB_INDEX + 1) % MAB_COUNT;
-        updateMAB(); restartBannerAuto();
-      });
-    }
+    safeOn(nextBtn, 'click', function(e) {
+      e.stopPropagation(); e.preventDefault();
+      if (MAB_COUNT <= 1) return;
+      MAB_INDEX = (MAB_INDEX + 1) % MAB_COUNT;
+      updateMAB(); restartBannerAuto();
+    });
+
     document.querySelectorAll('#tg-mabanner-dots .tg-mabanner-dot').forEach(function(dot) {
-      dot.addEventListener('click', function(e) {
+      safeOn(dot, 'click', function(e) {
         e.stopPropagation(); e.preventDefault();
         var idx = Number(dot.dataset.dotIdx);
         if (!isNaN(idx) && idx >= 0 && idx < MAB_COUNT) {
@@ -1807,7 +1842,7 @@
 
     var startX = 0, startY = 0, deltaX = 0, dragging = false, moved = false;
 
-    slider.addEventListener('touchstart', function(e) {
+    safeOn(slider, 'touchstart', function(e) {
       if (e.touches.length !== 1) return;
       startX = e.touches[0].clientX; startY = e.touches[0].clientY;
       deltaX = 0; moved = false; dragging = true;
@@ -1815,7 +1850,7 @@
       if (MAB_AUTO) { clearInterval(MAB_AUTO); MAB_AUTO = null; }
     }, { passive: true });
 
-    slider.addEventListener('touchmove', function(e) {
+    safeOn(slider, 'touchmove', function(e) {
       if (!dragging || e.touches.length !== 1) return;
       var dx = e.touches[0].clientX - startX; var dy = e.touches[0].clientY - startY;
       if (Math.abs(dx) < Math.abs(dy)) return;
@@ -1825,7 +1860,7 @@
       track.style.transform = 'translate3d(' + (-MAB_INDEX * w + deltaX) + 'px, 0, 0)';
     }, { passive: true });
 
-    slider.addEventListener('touchend', function() {
+    safeOn(slider, 'touchend', function() {
       if (!dragging) return;
       dragging = false;
       track.classList.remove('no-trans');
@@ -1839,7 +1874,7 @@
       restartBannerAuto();
     });
 
-    slider.addEventListener('click', function(e) {
+    safeOn(slider, 'click', function(e) {
       if (moved) { moved = false; return; }
       if (e.target.closest('.tg-mabanner-arrow') || e.target.closest('.tg-mabanner-dot')) return;
       var slide = e.target.closest('.tg-mabanner-slide');
@@ -1847,7 +1882,7 @@
     });
   }
 
-  window.addEventListener('resize', function() {
+  safeOn(window, 'resize', function() {
     if (MAB_COUNT > 0) { updateMAB(); adjustBannerSlidesFit(); }
   }, { passive: true });
 
@@ -1922,10 +1957,8 @@
     tgSearchPopupSubmit();
   };
 
-  var spBack = document.getElementById('tg-sp-back');
-  if (spBack) spBack.addEventListener('click', tgCloseSearchModal);
-  var spOverlay = document.getElementById('tg-search-popup');
-  if (spOverlay) spOverlay.addEventListener('click', function(e) { if (e.target && e.target.id === 'tg-search-popup') tgCloseSearchModal(); });
+  safeOn(document.getElementById('tg-sp-back'), 'click', tgCloseSearchModal);
+  safeOn(document.getElementById('tg-search-popup'), 'click', function(e) { if (e.target && e.target.id === 'tg-search-popup') tgCloseSearchModal(); });
 
   var Voice = window.SpeechRecognition || window.webkitSpeechRecognition;
   function runVoiceSearch() {
@@ -1950,8 +1983,7 @@
     }
   }
   window.tgStartVoiceDirect = runVoiceSearch;
-  var spMic = document.getElementById('tg-search-popup-mic');
-  if (spMic) spMic.addEventListener('click', runVoiceSearch);
+  safeOn(document.getElementById('tg-search-popup-mic'), 'click', runVoiceSearch);
 
   /* First-6 Instant Product Render + Glass Tirchi Shine Sweep + Scroll Batching */
   function sortChipsHtml() {
@@ -1992,13 +2024,13 @@
         if (parentCard) parentCard.classList.remove('is-loading');
       } else {
         box.classList.add('is-loading');
-        img.addEventListener('load', function() {
+        safeOn(img, 'load', function() {
           img.style.opacity = '1';
           box.classList.remove('is-loading');
           var parentCard = box.closest('.tg-mini, .tg-mcard, .tg-lcard');
           if (parentCard) parentCard.classList.remove('is-loading');
         }, { once: true });
-        img.addEventListener('error', function() {
+        safeOn(img, 'error', function() {
           box.classList.remove('is-loading');
           img.style.display = 'none';
         }, { once: true });
@@ -2031,7 +2063,7 @@
     _renderAllSig = sig;
 
     var html = '<div id="tg-banner-wrap"></div>';
-    if (secs.quickPicks?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.quickPicks?.title || '⚡ Quick Picks') + '</h3><div class="tg-msec-head-sub">Loading products…</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mmini" id="tg-mquick"></div></div>';
+    if (secs.quickPicks?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.quickPicks?.title || '⚡ Quick Picks') + '</h3><div class="tg-msec-head-sub">Instant one-click load</div></div><a href="https://toego.in/products.html" class="tg-msec-btn">View All</a></div><div class="tg-mmini" id="tg-mquick"></div></div>';
     html += '<div class="tg-mchips" id="tg-mhome-chips">' + sortChipsHtml() + '</div>';
     if (secs.trending?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.trending?.title || 'Trending Now') + '</h3><div class="tg-msec-head-sub">Shuffled on refresh</div></div><a href="https://toego.in/products.html?sort=popular" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mtrending"></div></div>';
     if (secs.bestsellers?.enabled !== false) html += '<div class="tg-msec"><div class="tg-msec-head"><div><h3>' + esc(secs.bestsellers?.title || 'Bestsellers') + '</h3><div class="tg-msec-head-sub">Top picks</div></div><a href="https://toego.in/products.html?sort=best" class="tg-msec-btn">View All</a></div><div class="tg-mgrid scroll" id="tg-mbest"></div></div>';
@@ -2171,7 +2203,7 @@
   }
 
   (function initSmoothScrollBatching() {
-    window.addEventListener('scroll', function() {
+    safeOn(window, 'scroll', function() {
       if (_scrollBatchRaf) return;
       _scrollBatchRaf = requestAnimationFrame(function() {
         _scrollBatchRaf = null;
@@ -2369,7 +2401,7 @@
   window.tgMToggleBell = function(e) { e.stopPropagation(); var p = document.getElementById('tg-mnotif-panel'); if (!p) return; p.classList.toggle('show'); if (p.classList.contains('show')) loadNotifs(); };
   window.tgMCloseBell = function(e) { if (e) e.stopPropagation(); var p = document.getElementById('tg-mnotif-panel'); if (p) p.classList.remove('show'); };
   window.tgMMarkAllRead = function(e) { if (e) e.stopPropagation(); toast('All read', 'success'); };
-  document.addEventListener('click', function(e) { var p = document.getElementById('tg-mnotif-panel'), b = document.getElementById('tg-mbell'); if (p?.classList.contains('show') && !p.contains(e.target) && !b?.contains(e.target)) p.classList.remove('show'); });
+  safeOn(document, 'click', function(e) { var p = document.getElementById('tg-mnotif-panel'), b = document.getElementById('tg-mbell'); if (p?.classList.contains('show') && !p.contains(e.target) && !b?.contains(e.target)) p.classList.remove('show'); });
   window.tgMShowTopNotif = function(title, body, url) {
     var el = document.getElementById('tg-mtopnotif');
     if (!el) return;
@@ -2382,7 +2414,7 @@
   };
   window.tgMHideTopNotif = function() { var el = document.getElementById('tg-mtopnotif'); if (el) el.classList.remove('show'); };
 
-  /* ================= BLINKIT-STYLE FLOATING PRODUCT SPOTLIGHT + TIMER + ADMIN UPLOAD & HISTORY ================= */
+  /* ================= BLINKIT-STYLE FLOATING PRODUCT SPOTLIGHT + TIMER + ~80KB CLOUDINARY UPLOAD + HISTORY ================= */
   var SPOT_CACHE_KEY = 'toego_spotlight_items_v2';
   var SPOT_CLOSED_KEY = 'toego_float_spot_closed_v2';
 
@@ -2581,7 +2613,74 @@
     toast('✓ Product card deleted from history', 'info');
   };
 
-  async function uploadSpotlightImageFile(file) {
+  /* Convert Image File to ~80 KB Blob/File before Cloudinary Upload */
+  async function compressImageToApprox80KB(file, onStatus) {
+    var TARGET_BYTES = 80 * 1024;
+    if (!file) throw new Error('No file selected');
+    if (onStatus) onStatus('⏳ Converting image to ~80 KB…');
+
+    var dataUrl = await new Promise(function(resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function(ev) { resolve(ev.target.result); };
+      reader.onerror = function() { reject(new Error('Image read failed')); };
+      reader.readAsDataURL(file);
+    });
+
+    var img = await new Promise(function(resolve, reject) {
+      var im = new Image();
+      im.onload = function() { resolve(im); };
+      im.onerror = function() { reject(new Error('Invalid image file')); };
+      im.src = dataUrl;
+    });
+
+    var maxSide = 800;
+    var w = img.naturalWidth || img.width || 600;
+    var h = img.naturalHeight || img.height || 600;
+    if (w > maxSide || h > maxSide) {
+      var ratio = Math.min(maxSide / w, maxSide / h);
+      w = Math.max(120, Math.round(w * ratio));
+      h = Math.max(120, Math.round(h * ratio));
+    }
+
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var bestBlob = null;
+    var quality = 0.82;
+    var scaleStep = 1;
+
+    for (var attempt = 0; attempt < 8; attempt++) {
+      var cw = Math.max(160, Math.round(w * scaleStep));
+      var ch = Math.max(160, Math.round(h * scaleStep));
+      canvas.width = cw;
+      canvas.height = ch;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+
+      var blob = await new Promise(function(res) {
+        canvas.toBlob(function(b) { res(b); }, 'image/jpeg', quality);
+      });
+      if (!blob) break;
+      bestBlob = blob;
+      if (blob.size <= TARGET_BYTES) break;
+
+      if (quality > 0.35) {
+        quality = Math.max(0.25, quality - 0.12);
+      } else {
+        scaleStep = scaleStep * 0.82;
+        quality = 0.68;
+      }
+    }
+
+    var finalBlob = bestBlob || file;
+    var kb = Math.max(1, Math.round(finalBlob.size / 1024));
+    if (onStatus) onStatus('✓ Ready (' + kb + ' KB) — Uploading to Cloudinary…');
+    return new File([finalBlob], (file.name || 'product').replace(/\.[^.]+$/, '') + '_80kb.jpg', {
+      type: finalBlob.type || 'image/jpeg'
+    });
+  }
+
+  async function uploadSpotlightImageToCloudinary(file, onStatus) {
+    var compressedFile = await compressImageToApprox80KB(file, onStatus);
     var cloudName = 'dkbytis5y';
     var uploadPreset = 'toego_unsigned';
     try {
@@ -2595,15 +2694,18 @@
         }
       }
     } catch(e) {}
+
+    if (onStatus) onStatus('☁️ Uploading ~80 KB image to Cloudinary…');
     var fd = new FormData();
-    fd.append('file', file);
+    fd.append('file', compressedFile);
     fd.append('upload_preset', uploadPreset);
     fd.append('folder', 'toego/spotlight');
+
     var res = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/image/upload', {
       method: 'POST',
       body: fd
     });
-    if (!res.ok) throw new Error('Image upload failed');
+    if (!res.ok) throw new Error('Cloudinary upload failed');
     var json = await res.json();
     if (!json || !json.secure_url) throw new Error('No image URL returned');
     return json.secure_url;
@@ -2612,7 +2714,7 @@
   window.tgSaveSpotlightProduct = async function(e) {
     e.preventDefault();
     if (!_isAdminUser) {
-      toast('Sirf Admin product upload kar sakta hai', 'error');
+      toast('Admin login active nahi hai', 'error');
       return;
     }
     var fileInp = document.getElementById('tg-spot-file');
@@ -2639,11 +2741,13 @@
     btn.disabled = true;
     try {
       if (file) {
-        if (statusEl) statusEl.textContent = 'Uploading product image…';
-        imgUrl = await uploadSpotlightImageFile(file);
+        imgUrl = await uploadSpotlightImageToCloudinary(file, function(msg) {
+          if (statusEl) statusEl.textContent = msg;
+        });
       }
       if (!imgUrl) imgUrl = SPOT_DEFAULT_IMG;
 
+      if (statusEl) statusEl.textContent = '💾 Saving product card…';
       var expiresAt = timerMin > 0 ? (Date.now() + timerMin * 60 * 1000) : 0;
 
       var newItem = {
@@ -2728,9 +2832,43 @@
     var mod = document.getElementById('tg-radmin-modal');
     if (mod) mod.classList.remove('show');
   };
+  var ADMIN_SESSION_KEY = 'toego_admin_session_v1';
+
+  function saveAdminSession(flag, userObj) {
+    try {
+      if (flag) {
+        localStorage.setItem('toego_is_admin', '1');
+        localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({
+          isAdmin: true,
+          uid: (userObj && userObj.uid) || '',
+          email: (userObj && userObj.email) || '',
+          savedAt: Date.now()
+        }));
+      } else {
+        localStorage.removeItem('toego_is_admin');
+        localStorage.removeItem(ADMIN_SESSION_KEY);
+      }
+    } catch(e) {}
+  }
+
+  function hasSavedAdminSession() {
+    try {
+      if (localStorage.getItem('toego_is_admin') === '1') return true;
+      var raw = localStorage.getItem(ADMIN_SESSION_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.isAdmin === true) return true;
+      }
+    } catch(e) {}
+    return false;
+  }
+
   function hydrateInstantState() {
     _refreshSeed = Math.floor(Math.random() * 1000000000);
-    applyAnimationTemplate(window.__TOEGO_BOOT_TPL_ID__ || 1, false);
+    if (hasSavedAdminSession()) {
+      setAdminButtonVisible(true);
+    }
+    applyAnimationTemplate(window.__TOEGO_BOOT_TPL_ID__ || 15, false);
     cartItems = getGuestCart();
     _spotlightList = readSpotlightCache();
     startSpotlightRotation();
@@ -2771,7 +2909,7 @@
       if (registration.installing || registration.waiting) {
         await new Promise(function(resolve) {
           var worker = registration.installing || registration.waiting;
-          worker.addEventListener('statechange', function() { if (this.state === 'activated') resolve(); });
+          safeOn(worker, 'statechange', function() { if (this.state === 'activated') resolve(); });
         });
       }
       var token = await _messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
@@ -2914,10 +3052,11 @@
     if (authRef) {
       authRef.onAuthStateChanged(async function(u) {
         var lb = document.getElementById('tg-mlogin-btn'), am = document.getElementById('tg-maccount-btn-m');
+        var urlAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
+
         try {
-          var urlAdmin = new URLSearchParams(window.location.search).get('admin') === '1';
-          var flagAdmin = localStorage.getItem('toego_is_admin') === '1';
-          if (urlAdmin || flagAdmin) {
+          if (urlAdmin) {
+            saveAdminSession(true, u);
             setAdminButtonVisible(true);
           } else if (u) {
             var res = await Promise.all([
@@ -2926,11 +3065,23 @@
             ]);
             var admDoc = res[0], usrDoc = res[1];
             var uData = (usrDoc && usrDoc.exists && usrDoc.data()) || {};
-            setAdminButtonVisible(!!(admDoc && admDoc.exists) || !!(usrDoc && usrDoc.exists && (uData.isAdmin === true || String(uData.role || '').toLowerCase() === 'admin')));
+            var confirmedAdmin = !!(admDoc && admDoc.exists) || !!(usrDoc && usrDoc.exists && (uData.isAdmin === true || String(uData.role || '').toLowerCase() === 'admin'));
+            if (confirmedAdmin) {
+              saveAdminSession(true, u);
+              setAdminButtonVisible(true);
+            } else if (hasSavedAdminSession()) {
+              setAdminButtonVisible(true);
+            } else {
+              setAdminButtonVisible(false);
+            }
+          } else if (hasSavedAdminSession()) {
+            setAdminButtonVisible(true);
           } else {
             setAdminButtonVisible(false);
           }
-        } catch(e) {}
+        } catch(e) {
+          if (hasSavedAdminSession()) setAdminButtonVisible(true);
+        }
 
         if (u) {
           if (lb) lb.href = 'account.html'; if (am) am.href = 'account.html';
@@ -3014,7 +3165,7 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() { bootFirebaseWhenReady(0); });
+    safeOn(document, 'DOMContentLoaded', function() { bootFirebaseWhenReady(0); });
   } else {
     bootFirebaseWhenReady(0);
   }
