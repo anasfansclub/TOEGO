@@ -418,9 +418,9 @@
     .bk-fc-sub { font-size: 10.5px; color: var(--tg-fest-accent); font-weight: 700; }
     .bk-fc-arrow { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 900; }
 
-    /* Blinkit-Style Floating Product Spotlight Card (Replaces Reels Card — Picture + Offer Tag + Countdown Timer + Link) */
+    /* Blinkit-Style Floating Product Spotlight Card (Picture + Offer Tag + Countdown Timer + Link) */
     .tg-float-prod-card {
-      position: fixed; right: 12px; bottom: 126px; z-index: 9991;
+      position: fixed; right: 12px; bottom: 126px; z-index: 9995;
       width: 108px; border-radius: 16px; overflow: hidden;
       border: 2px solid var(--tg-fest-accent);
       background: #ffffff;
@@ -567,20 +567,49 @@
     .tg-notif-banner-btn { background: var(--tg-fest-accent); color: #0f172a; padding: 6px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 900; flex-shrink: 0; }
     .tg-notif-banner-close { color: rgba(255,255,255,.85); font-size: 14px; padding: 4px; flex-shrink: 0; }
 
-    .tg-mnotif-panel { position: fixed; top: 64px; right: 12px; width: 340px; max-width: calc(100vw - 24px); max-height: 460px; background: #fff; border-radius: 14px; box-shadow: 0 12px 28px rgba(0,0,0,.2); z-index: 9998; display: none; flex-direction: column; overflow: hidden; }
+    /* Mobile + Laptop Fixed Notification Panel */
+    .tg-mnotif-panel {
+      position: fixed; top: 64px; right: 14px;
+      width: 360px; max-width: calc(100vw - 24px); max-height: 70dvh;
+      background: #ffffff; color: #0f172a; border: 1.5px solid #e2e8f0;
+      border-radius: 16px; box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+      z-index: 2147483640; display: none; flex-direction: column; overflow: hidden;
+    }
     .tg-mnotif-panel.show { display: flex; }
+    @media (max-width: 768px) {
+      .tg-mnotif-panel {
+        top: 62px; left: 12px; right: 12px; width: auto; max-width: none;
+        max-height: 62dvh;
+      }
+    }
     .tg-mnotif-head { padding: 11px 14px; background: var(--tg-hero-mid); color: #fff; display: flex; align-items: center; justify-content: space-between; }
     .tg-mnotif-list { flex: 1; overflow-y: auto; }
     .tg-mnotif-item { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
     .tg-mnotif-item-img { width: 42px; height: 42px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #f1f5f9; display: flex; align-items: center; justify-content: center; }
     .tg-mnotif-item-img img { width: 100%; height: 100%; object-fit: cover; }
 
-    .tg-mtopnotif { position: fixed; top: 10px; left: 50%; transform: translateX(-50%) translateY(-140%); max-width: 400px; width: calc(100% - 24px); background: #fff; border-left: 4px solid var(--tg-fest-badge-bg); border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.22); z-index: 99999; display: flex; transition: transform .25s ease; }
-    .tg-mtopnotif.show { transform: translateX(-50%) translateY(0); }
-    .tg-mtopnotif-body { flex: 1; padding: 9px 30px 9px 12px; cursor: pointer; }
-    .tg-mtopnotif-title { font-size: 12px; font-weight: 800; color: #0f172a; }
-    .tg-mtopnotif-text { font-size: 11px; color: #64748b; }
-    .tg-mtopnotif-close { position: absolute; top: 6px; right: 8px; color: #64748b; }
+    /* Mobile + Laptop Fixed Top Notification Popup */
+    .tg-mtopnotif {
+      position: fixed; top: 14px; left: 50%;
+      transform: translate3d(-50%, -160%, 0);
+      width: 420px; max-width: calc(100vw - 24px);
+      background: #ffffff; color: #0f172a;
+      border-left: 5px solid var(--tg-fest-badge-bg);
+      border-radius: 14px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.34);
+      border-top: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;
+      z-index: 2147483647; display: flex; align-items: flex-start;
+      opacity: 0; visibility: hidden;
+      transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, visibility .22s ease;
+    }
+    .tg-mtopnotif.show {
+      transform: translate3d(-50%, 0, 0);
+      opacity: 1; visibility: visible;
+    }
+    .tg-mtopnotif-body { flex: 1; padding: 11px 34px 11px 13px; cursor: pointer; min-width: 0; }
+    .tg-mtopnotif-title { font-size: 13px; font-weight: 900; color: #0f172a; line-height: 1.25; }
+    .tg-mtopnotif-text { font-size: 11.5px; color: #475569; margin-top: 2px; line-height: 1.35; }
+    .tg-mtopnotif-close { position: absolute; top: 8px; right: 10px; color: #475569; font-size: 14px; font-weight: 800; padding: 2px 6px; }
 
     .tg-mvoice { position: fixed; inset: 0; background: rgba(15,23,42,.65); z-index: 99999; display: none; align-items: center; justify-content: center; }
     .tg-mvoice.show { display: flex; }
@@ -2438,6 +2467,28 @@
     try { localStorage.setItem(SPOT_CACHE_KEY, JSON.stringify(list.slice(0, 25))); } catch(e) {}
   }
 
+  function mergeSpotlightLists(primaryArr, secondaryArr) {
+    var map = new Map();
+    var addList = function(arr) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(function(item) {
+        if (!item || !item.title || !item.link) return;
+        var key = String(item.id || (item.title + '|' + item.link));
+        var existing = map.get(key);
+        var tsA = Number(item.createdAt || 0);
+        var tsB = existing ? Number(existing.createdAt || 0) : -1;
+        if (!existing || tsA >= tsB) {
+          map.set(key, Object.assign({}, existing || {}, item));
+        }
+      });
+    };
+    addList(secondaryArr);
+    addList(primaryArr);
+    return Array.from(map.values()).sort(function(a, b) {
+      return Number(b.createdAt || 0) - Number(a.createdAt || 0);
+    }).slice(0, 25);
+  }
+
   function formatRemainingTime(endTs) {
     var remMs = Number(endTs || 0) - Date.now();
     if (remMs <= 0) return '';
@@ -2498,7 +2549,7 @@
         imgEl.style.display = '';
         imgEl.onload = function() { imgEl.style.opacity = '1'; if (imgWrap) imgWrap.classList.remove('is-loading'); };
         imgEl.onerror = function() { if (imgWrap) imgWrap.classList.remove('is-loading'); imgEl.style.display = 'none'; };
-        imgEl.src = cardImgUrl(item.image);
+        imgEl.src = item.image.indexOf('data:') === 0 ? item.image : cardImgUrl(item.image);
         if (imgEl.complete && imgEl.naturalWidth > 0) {
           imgEl.style.opacity = '1';
           if (imgWrap) imgWrap.classList.remove('is-loading');
@@ -2582,7 +2633,7 @@
     }
     histEl.innerHTML = _spotlightList.map(function(item) {
       var safeId = String(item.id || '').replace(/'/g, '');
-      var thumb = item.image ? '<img src="' + esc(cardImgUrl(item.image)) + '" alt="" style="width:38px;height:38px;border-radius:8px;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
+      var thumb = item.image ? '<img src="' + esc(item.image.indexOf('data:') === 0 ? item.image : cardImgUrl(item.image)) + '" alt="" style="width:38px;height:38px;border-radius:8px;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
       var rem = item.expiresAt ? formatRemainingTime(item.expiresAt) : '';
       return '<div class="tg-rreq-card">' +
         '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
@@ -2606,9 +2657,17 @@
     startSpotlightRotation();
     window.tgRenderSpotlightHistory();
 
-    var dbRef = window.__TG_DB__;
-    if (dbRef && !idStr.startsWith('sp_')) {
-      try { await dbRef.collection('spotlight_products').doc(idStr).delete(); } catch(e) {}
+    var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
+    if (dbRef) {
+      if (!idStr.startsWith('sp_')) {
+        try { await dbRef.collection('spotlight_products').doc(idStr).delete(); } catch(e) {}
+      }
+      try {
+        await dbRef.collection('siteSettings').doc('shopHome').set({
+          spotlightCards: _spotlightList.slice(0, 15),
+          updatedAt: fvRef ? fvRef.serverTimestamp() : Date.now()
+        }, { merge: true });
+      } catch(e) {}
     }
     toast('✓ Product card deleted from history', 'info');
   };
@@ -2682,33 +2741,69 @@
   async function uploadSpotlightImageToCloudinary(file, onStatus) {
     var compressedFile = await compressImageToApprox80KB(file, onStatus);
     var cloudName = 'dkbytis5y';
-    var uploadPreset = 'toego_unsigned';
+    var presetsToTry = ['toego_unsigned'];
+
     try {
       var dbRef = window.__TG_DB__;
       if (dbRef) {
         var snap = await dbRef.collection('siteSettings').doc('cloudinary').get().catch(function() { return null; });
         if (snap && snap.exists) {
           var d = snap.data() || {};
-          if (d.cloudName) cloudName = d.cloudName;
-          if (d.uploadPreset) uploadPreset = d.uploadPreset;
+          if (d.cloudName) cloudName = String(d.cloudName).trim();
+          if (d.uploadPreset) {
+            var dbPreset = String(d.uploadPreset).trim();
+            if (dbPreset && presetsToTry.indexOf(dbPreset) === -1) {
+              presetsToTry.unshift(dbPreset);
+            }
+          }
         }
       }
     } catch(e) {}
 
-    if (onStatus) onStatus('☁️ Uploading ~80 KB image to Cloudinary…');
-    var fd = new FormData();
-    fd.append('file', compressedFile);
-    fd.append('upload_preset', uploadPreset);
-    fd.append('folder', 'toego/spotlight');
+    var lastErrMsg = 'Cloudinary upload failed';
 
-    var res = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/image/upload', {
-      method: 'POST',
-      body: fd
+    for (var i = 0; i < presetsToTry.length; i++) {
+      var presetName = presetsToTry[i];
+      if (onStatus) onStatus('☁️ Uploading ~80 KB image (' + presetName + ')…');
+
+      try {
+        var fd = new FormData();
+        fd.append('file', compressedFile);
+        fd.append('upload_preset', presetName);
+
+        var res = await fetch('https://api.cloudinary.com/v1_1/' + encodeURIComponent(cloudName) + '/image/upload', {
+          method: 'POST',
+          body: fd
+        });
+
+        var json = null;
+        try { json = await res.json(); } catch(parseErr) {}
+
+        if (res.ok && json && json.secure_url) {
+          if (onStatus) onStatus('✓ Uploaded to Cloudinary!');
+          return json.secure_url;
+        }
+
+        if (json && json.error && json.error.message) {
+          lastErrMsg = json.error.message;
+        } else {
+          lastErrMsg = 'HTTP ' + res.status + ' upload error';
+        }
+      } catch(netErr) {
+        lastErrMsg = (netErr && netErr.message) ? netErr.message : 'Network error';
+      }
+    }
+
+    if (onStatus) onStatus('⚡ Using ~80 KB instant image fallback…');
+    var fallbackDataUrl = await new Promise(function(resolve, reject) {
+      var r = new FileReader();
+      r.onload = function(ev) { resolve(ev.target.result); };
+      r.onerror = function() { reject(new Error(lastErrMsg)); };
+      r.readAsDataURL(compressedFile);
     });
-    if (!res.ok) throw new Error('Cloudinary upload failed');
-    var json = await res.json();
-    if (!json || !json.secure_url) throw new Error('No image URL returned');
-    return json.secure_url;
+
+    if (fallbackDataUrl) return fallbackDataUrl;
+    throw new Error(lastErrMsg);
   }
 
   window.tgSaveSpotlightProduct = async function(e) {
@@ -2747,35 +2842,43 @@
       }
       if (!imgUrl) imgUrl = SPOT_DEFAULT_IMG;
 
-      if (statusEl) statusEl.textContent = '💾 Saving product card…';
+      if (statusEl) statusEl.textContent = '💾 Saving product card for all users…';
       var expiresAt = timerMin > 0 ? (Date.now() + timerMin * 60 * 1000) : 0;
+      var nowTs = Date.now();
 
       var newItem = {
-        id: 'sp_' + Date.now(),
+        id: 'sp_' + nowTs,
         title: title,
         tag: tag,
         image: imgUrl,
         link: link,
         expiresAt: expiresAt,
         priceText: tag.indexOf('₹') !== -1 ? tag : 'Shop Now',
-        createdAt: Date.now()
+        createdAt: nowTs
       };
 
-      _spotlightList = [newItem].concat(_spotlightList);
+      try { sessionStorage.removeItem(SPOT_CLOSED_KEY); } catch(err0) {}
+      _spotlightList = mergeSpotlightLists([newItem], _spotlightList);
       saveSpotlightCache(_spotlightList);
       _spotRotateIdx = 0;
       startSpotlightRotation();
       window.tgRenderSpotlightHistory();
 
       var dbRef = window.__TG_DB__, fvRef = window.__TG_FV__;
-      if (dbRef && fvRef) {
-        var saved = await dbRef.collection('spotlight_products').add(Object.assign({}, newItem, { createdAt: fvRef.serverTimestamp() })).catch(function() { return null; });
+      if (dbRef) {
+        var saved = await dbRef.collection('spotlight_products').add(Object.assign({}, newItem, {
+          createdAt: nowTs,
+          serverCreatedAt: fvRef ? fvRef.serverTimestamp() : nowTs
+        })).catch(function() { return null; });
         if (saved && saved.id) {
           newItem.id = saved.id;
-          _spotlightList[0] = newItem;
+          _spotlightList = mergeSpotlightLists([newItem], _spotlightList.filter(function(x) { return x.id !== ('sp_' + nowTs); }));
           saveSpotlightCache(_spotlightList);
           window.tgRenderSpotlightHistory();
         }
+        await dbRef.collection('siteSettings').doc('shopHome').set({
+          spotlightCards: _spotlightList.slice(0, 15)
+        }, { merge: true }).catch(function() {});
       }
 
       if (fileInp) fileInp.value = '';
@@ -2785,7 +2888,7 @@
       if (timerInp) timerInp.value = '';
       if (linkInp) linkInp.value = '';
       if (statusEl) statusEl.textContent = '';
-      toast('✓ Floating product card live ho gaya!', 'success');
+      toast('✓ Floating product card sabhi users ke liye live ho gaya!', 'success');
     } catch(err) {
       if (statusEl) statusEl.textContent = '⚠ ' + (err.message || 'Upload failed');
       toast(err.message || 'Upload failed', 'error');
@@ -3030,23 +3133,34 @@
       }
     };
 
+    function syncRemoteSpotlightItems(incomingList) {
+      if (!Array.isArray(incomingList) || !incomingList.length) return;
+      var normalized = incomingList.map(function(item) {
+        var ts = Number(
+          item.createdAt ||
+          (item.serverCreatedAt && item.serverCreatedAt.toDate ? item.serverCreatedAt.toDate().getTime() : 0) ||
+          (item.serverCreatedAt && item.serverCreatedAt.seconds ? item.serverCreatedAt.seconds * 1000 : 0) ||
+          0
+        );
+        return Object.assign({}, item, { createdAt: ts });
+      }).filter(function(item) { return item && item.title && item.link; });
+
+      if (!normalized.length) return;
+      _spotlightList = mergeSpotlightLists(normalized, _spotlightList);
+      saveSpotlightCache(_spotlightList);
+      _spotRotateIdx = 0;
+      startSpotlightRotation();
+      if (document.getElementById('tg-radmin-modal')?.classList.contains('show')) {
+        window.tgRenderSpotlightHistory();
+      }
+    }
+
     dbRef.collection('spotlight_products').limit(20).onSnapshot(function(snap) {
       if (!snap || !snap.docs) return;
       var remoteItems = snap.docs.map(function(d) {
         return Object.assign({}, d.data(), { id: d.id });
-      }).filter(function(item) { return item && item.title && item.link; });
-      if (remoteItems.length) {
-        remoteItems.sort(function(a, b) {
-          return (b.createdAt?.toDate?.()?.getTime?.() || b.createdAt?.seconds || 0) - (a.createdAt?.toDate?.()?.getTime?.() || a.createdAt?.seconds || 0);
-        });
-        _spotlightList = remoteItems;
-        saveSpotlightCache(_spotlightList);
-        _spotRotateIdx = 0;
-        startSpotlightRotation();
-        if (document.getElementById('tg-radmin-modal')?.classList.contains('show')) {
-          window.tgRenderSpotlightHistory();
-        }
-      }
+      });
+      syncRemoteSpotlightItems(remoteItems);
     }, function() {});
 
     if (authRef) {
@@ -3154,6 +3268,7 @@
       setCache(CFG_CACHE, CONFIG);
       var tpl = d.animationTemplate ?? d.animTemplate ?? d.templateId;
       if (tpl != null) applyAnimationTemplate(tpl, false);
+      if (Array.isArray(d.spotlightCards) && d.spotlightCards.length) syncRemoteSpotlightItems(d.spotlightCards);
       render3DCategories();
       renderAll(true);
     }, function() {});
