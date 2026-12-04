@@ -139,7 +139,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important;
-      overflow-x: hidden !important; background-color: #f1f5f9 !important; color: #0f172a;
+      overflow-x: hidden !important; background-color: var(--tg-page-tint) !important; color: #0f172a;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent; scroll-behavior: smooth;
     }
@@ -162,8 +162,11 @@
     .tg-splash-logo span { color: var(--tg-fest-accent); }
     .tg-splash-tag { color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 3px; text-transform: uppercase; margin-top: 6px; opacity: .92; }
 
-    /* App Shell */
-    #tg-meesho { background: #f1f5f9; color: #0f172a; min-height: 100dvh; padding-bottom: 66px; width: 100%; max-width: 100%; position: relative; }
+    /* App Shell with Full-Page Admin Theme Background Tint */
+    #tg-meesho {
+      background: linear-gradient(180deg, var(--tg-page-tint) 0%, #f8fafc 48%, var(--tg-page-tint) 100%);
+      color: #0f172a; min-height: 100dvh; padding-bottom: 72px; width: 100%; max-width: 100%; position: relative;
+    }
     #tg-meesho img { max-width: 100%; display: block; }
     #tg-meesho a { color: inherit; text-decoration: none; }
     #tg-meesho button { font: inherit; cursor: pointer; border: none; background: none; touch-action: manipulation; }
@@ -184,12 +187,13 @@
     }
     @keyframes tgGlassTirchi { 0% { right: -75%; opacity: .25; } 50% { opacity: 1; } 100% { right: 125%; opacity: .15; } }
 
-    /* Top Hero Zone */
+    /* Top Hero Zone with Rounded Bottom Corners */
     .fk-hero-zone {
       width: 100%;
-      background: linear-gradient(180deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 76%, var(--tg-page-tint) 100%);
-      position: relative; overflow: hidden; padding-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      background: linear-gradient(180deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 84%, var(--tg-page-tint) 100%);
+      position: relative; overflow: hidden; padding-bottom: 16px;
+      border-radius: 0 0 28px 28px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
     }
     #bkWeatherCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .fk-hero-inner { position: relative; z-index: 3; max-width: 1280px; margin: 0 auto; }
@@ -246,7 +250,7 @@
     }
     .tg-admin-tpl-btn.show { display: inline-flex; }
 
-    /* 2. Search Bar + Solid High-Contrast TG DEAL Square Next to Search */
+    /* 2. Clean Search Bar + Solid High-Contrast TG DEAL Square Next to Search */
     .fk-search-wrap {
       padding: 4px 12px 8px; display: flex; align-items: center; gap: 8px;
       position: sticky; top: 0; z-index: 900; transition: padding .2s ease, background .2s ease;
@@ -331,7 +335,7 @@
       box-shadow: 0 0 0 2px var(--tg-fest-accent), 0 10px 18px rgba(15,23,42,0.26);
     }
 
-    /* 4. Larger Festival Split Reveal Banner with Generous Top & Bottom Spacing */
+    /* 4. Larger Festival Split Reveal Banner + Admin-Controlled Clickable PNG/Image Tags Below */
     .fk-fest-reveal-wrap {
       padding: 12px 14px 10px;
       margin: 4px 0 6px;
@@ -384,8 +388,13 @@
     }
     .fk-assured-pill {
       background: #ffffff; color: #0f172a; font-size: 9.5px; font-weight: 900;
-      padding: 3.5px 9px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.14);
-      white-space: nowrap;
+      padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+      white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+      transition: transform .15s ease;
+    }
+    .fk-assured-pill:active { transform: scale(0.95); }
+    .fk-assured-pill img {
+      width: 16px; height: 16px; object-fit: contain; border-radius: 3px; display: inline-block;
     }
 
     /* 5. "Sale starts in" Countdown Card (Below Festival Banner + 24 Admin Countdown Templates) */
@@ -601,7 +610,7 @@
     .fk-five-small-img img { width: 100%; height: 100%; object-fit: cover; }
     .fk-five-lbl { font-size: 10px; font-weight: 800; color: #0f172a; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
-    /* "Upcoming everyday deals" Blue Section */
+    /* "Upcoming everyday deals" Horizontal Product Slider */
     .fk-upcoming-wrap {
       background: linear-gradient(180deg, #dbeafe 0%, #bfdbfe 100%);
       border-radius: 18px; padding: 12px; margin: 12px 0;
@@ -609,12 +618,21 @@
     }
     .fk-upcoming-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .fk-upcoming-head h3 { margin: 0; font-size: 15px; font-weight: 900; color: #0f172a; }
-    .fk-upcoming-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (min-width: 769px) { .fk-upcoming-grid { gap: 14px; } }
+    .fk-upcoming-slider {
+      display: flex; align-items: stretch; gap: 10px;
+      overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; padding-bottom: 2px;
+    }
+    .fk-upcoming-slider::-webkit-scrollbar { display: none; }
     .fk-up-card {
+      flex: 0 0 124px; width: 124px; scroll-snap-align: start;
       background: #ffffff; border-radius: 14px; overflow: hidden;
       border: 1px solid #bfdbfe; cursor: pointer; display: flex; flex-direction: column;
       box-shadow: 0 5px 14px rgba(15,23,42,0.08); transition: transform .18s ease;
+    }
+    @media (min-width: 769px) {
+      .fk-up-card { flex: 0 0 176px; width: 176px; }
     }
     .fk-up-card:hover { transform: translateY(-3px); }
     .fk-up-img { width: 100%; aspect-ratio: 1 / 1; background: #eff6ff; position: relative; overflow: hidden; }
@@ -637,7 +655,7 @@
     }
     .tg-mchip.active { background: var(--tg-hero-top); color: #ffffff; border-color: var(--tg-hero-top); }
 
-    /* 2-Column Main Product Feed with 3D Pop-Out MEGA SALE Tag & Clip-Free Add to Cart Button */
+    /* 2-Column Main Product Feed with 3D Pop-Out MEGA SALE Tag & Centered Clip-Free Add to Cart Button */
     .fk-feed-sec {
       background: #ffffff; border-radius: 16px; padding: 14px 10px 14px; margin: 8px 0 12px;
       border: 1px solid #e2e8f0; box-shadow: 0 6px 16px rgba(15,23,42,0.06);
@@ -693,6 +711,11 @@
       display: inline-block; background: #fef3c7; color: #92400e;
       font-size: 8.5px; font-weight: 800; padding: 2px 5.5px; border-radius: 5px; line-height: 1.2;
     }
+    .fk-earn-pill {
+      display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+      font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; line-height: 1.2;
+      align-self: flex-start;
+    }
     .fk-pcard-title {
       font-size: 11px; font-weight: 600; color: #0f172a; line-height: 1.3;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 28px;
@@ -702,31 +725,32 @@
     .fk-pcard-price { font-size: 13.5px; font-weight: 900; color: #0f172a; }
     .fk-pcard-bank { font-size: 9px; font-weight: 800; color: #059669; line-height: 1.25; }
 
-    /* Clip-Free Add to Cart & Share Buttons Inside Mobile & Desktop Cards */
+    /* Centered, Clip-Free Add to Cart & Share Buttons Inside Mobile & Desktop Cards */
     .fk-pcard-actions {
-      display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 5px;
-      width: 100%; max-width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box;
+      display: flex; align-items: center; gap: 5px; margin-top: auto; padding-top: 5px;
+      width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
     }
-    .fk-btn-add {
-      flex: 1 1 0; min-width: 0; max-width: calc(100% - 29px); height: 26px; padding: 0 5px; border-radius: 7px;
-      font-size: 8.5px; font-weight: 800; letter-spacing: 0.1px; text-transform: uppercase;
+    #tg-meesho .fk-btn-add {
+      flex: 1 1 0%; min-width: 0; width: auto; height: 27px; padding: 0 6px !important; border-radius: 7px;
+      font-size: 9.5px !important; font-weight: 800 !important; letter-spacing: 0 !important;
+      text-transform: none !important;
       background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid)); color: #ffffff;
-      display: inline-flex; align-items: center; justify-content: center;
+      display: inline-flex; align-items: center; justify-content: center; text-align: center;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14); box-sizing: border-box;
     }
     @media (min-width: 769px) {
-      .fk-btn-add { height: 28px; padding: 0 9px; font-size: 10px; max-width: calc(100% - 33px); }
+      #tg-meesho .fk-btn-add { height: 29px; padding: 0 10px !important; font-size: 10.5px !important; }
     }
-    .fk-btn-share {
-      flex: 0 0 25px; width: 25px; height: 26px; border-radius: 7px; background: #f8fafc; color: #0f172a;
+    #tg-meesho .fk-btn-share {
+      flex: 0 0 27px; width: 27px; height: 27px; border-radius: 7px; background: #f8fafc; color: #0f172a;
       border: 1px solid #cbd5e1; display: inline-flex; align-items: center; justify-content: center;
       box-sizing: border-box;
     }
     @media (min-width: 769px) {
-      .fk-btn-share { flex: 0 0 28px; width: 28px; height: 28px; }
+      #tg-meesho .fk-btn-share { flex: 0 0 29px; width: 29px; height: 29px; }
     }
-    .fk-btn-share svg { width: 10.5px; height: 10.5px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+    .fk-btn-share svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.2; }
     .fk-pcard.out-of-stock, .fk-up-card.out-of-stock { filter: grayscale(1); opacity: 0.58; pointer-events: none; }
 
     /* Skeleton Cards */
@@ -739,7 +763,7 @@
     .tg-skel-line.w-90 { width: 90%; height: 12px; }
 
     /* Floating View Cart Pill */
-    .bk-float-cart { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 9990; background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid)); color: #ffffff; border-radius: 999px; padding: 7px 14px 7px 8px; display: none; align-items: center; gap: 10px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35); transition: transform .25s cubic-bezier(.22,1,.36,1); cursor: pointer; min-width: 195px; }
+    .bk-float-cart { position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(120px); z-index: 9990; background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid)); color: #ffffff; border-radius: 999px; padding: 7px 14px 7px 8px; display: none; align-items: center; gap: 10px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.35); transition: transform .25s cubic-bezier(.22,1,.36,1); cursor: pointer; min-width: 195px; }
     .bk-float-cart.show { display: flex; transform: translateX(-50%) translateY(0); }
     .bk-fc-thumbs { display: inline-flex; align-items: center; }
     .bk-fc-info { display: flex; flex-direction: column; line-height: 1.15; }
@@ -749,7 +773,7 @@
 
     /* Continuous Video-Style Moving / Drifting Spotlight Card */
     .tg-float-prod-card {
-      position: fixed; right: 14px; bottom: 124px; z-index: 9995;
+      position: fixed; right: 14px; bottom: 128px; z-index: 9995;
       width: 118px; border-radius: 16px; overflow: hidden;
       border: 2px solid var(--tg-fest-accent); background: #ffffff;
       box-shadow: 0 14px 30px rgba(15, 23, 42, 0.3), 0 4px 0 #cbd5e1;
@@ -809,12 +833,38 @@
     .tg-mft a:hover { color: var(--tg-fest-accent); }
     .tg-mft-bottom { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.14); text-align: center; font-size: 11px; color: #cbd5e1; }
 
-    /* Bottom Navigation Bar */
-    .tg-mbnav { position: fixed; bottom: 0; left: 0; right: 0; height: 56px; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; z-index: 9999; padding-bottom: env(safe-area-inset-bottom, 0); }
-    .tg-mbnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 9.5px; font-weight: 700; color: #64748b; position: relative; }
+    /* Flipkart-Style Rock-Solid Fixed Bottom Navigation Bar (Never Shifts on Fast Scroll) */
+    .tg-mbnav {
+      position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff; border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      display: flex; align-items: stretch; z-index: 99999;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateZ(0); -webkit-transform: translateZ(0);
+      will-change: transform; backface-visibility: hidden;
+    }
+    .tg-mbnav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-size: 10px; font-weight: 700; color: #475569; position: relative;
+      padding: 4px 2px; transition: color .16s ease;
+    }
+    .tg-bnav-pill {
+      padding: 3px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background .16s ease;
+    }
     .tg-mbnav-item.active { color: var(--tg-hero-top); font-weight: 900; }
-    .tg-mbnav-item svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
-    .tg-mbnav-badge { position: absolute; top: 3px; right: calc(50% - 17px); background: var(--tg-off-red); color: #ffffff; font-size: 8px; font-weight: 800; min-width: 15px; height: 15px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+    .tg-mbnav-item.active .tg-bnav-pill { background: var(--tg-page-tint); }
+    .tg-mbnav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2.1; }
+    .tg-mbnav-item.active svg { stroke-width: 2.5; }
+    .tg-mbnav-badge {
+      position: absolute; top: 4px; right: calc(50% - 19px);
+      background: var(--tg-off-red); color: #ffffff; font-size: 8.5px; font-weight: 900;
+      min-width: 16px; height: 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center; padding: 0 3px;
+      border: 1.5px solid #ffffff;
+    }
 
     /* Admin Modal */
     .tg-rsheet-modal { position: fixed; inset: 0; z-index: 100050; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; padding: 12px; }
@@ -874,16 +924,16 @@
     .tg-mvoice-mic svg { width: 24px; height: 24px; stroke: #fff; fill: none; stroke-width: 2; }
     .tg-mvoice-cancel { margin-top: 10px; padding: 7px 16px; background: var(--tg-hero-top); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; }
 
-    .tg-mtoasts { position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%); z-index: 999999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .tg-mtoasts { position: fixed; bottom: 136px; left: 50%; transform: translateX(-50%); z-index: 999999; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
     .tg-mtoast { padding: 9px 16px; background: #1e293b; color: #fff; font-size: 12px; font-weight: 700; border-radius: 999px; border-left: 3px solid var(--tg-fest-accent); white-space: nowrap; }
     .tg-mtoast.success { background: #15803d; } .tg-mtoast.error { background: #b91c1c; }
     .tg-mempty { text-align: center; padding: 24px 14px; color: #64748b; grid-column: 1 / -1; }
 
     /* ============================================================================
-       TEMPLATE #01: FLIPKART ORANGE FEST (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #01: FLIPKART ORANGE FEST (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t1 .fk-hero-zone {
-      background: linear-gradient(180deg, #ff6a00 0%, #ff8c1a 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #ff6a00 0%, #ff8c1a 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t1 .tg-page-motion-layer::before {
       content: '';
@@ -939,6 +989,13 @@
       background: #ff6a00;
       color: #ffffff;
     }
+    #tg-meesho.anim-t1 .tg-mbnav-item.active {
+      color: #ff6a00;
+    }
+    #tg-meesho.anim-t1 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #ff6a0033;
+    }
     #tg-meesho.anim-t1 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -959,10 +1016,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #02: RAMZAN NOOR EMERALD (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #02: RAMZAN NOOR EMERALD (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t2 .fk-hero-zone {
-      background: linear-gradient(180deg, #064e3b 0%, #047857 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #064e3b 0%, #047857 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t2 .tg-page-motion-layer::before {
       content: '';
@@ -1018,6 +1075,13 @@
       background: #064e3b;
       color: #ffffff;
     }
+    #tg-meesho.anim-t2 .tg-mbnav-item.active {
+      color: #064e3b;
+    }
+    #tg-meesho.anim-t2 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #064e3b33;
+    }
     #tg-meesho.anim-t2 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1038,10 +1102,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #03: EID MUBARAK ROYAL (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #03: EID MUBARAK ROYAL (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t3 .fk-hero-zone {
-      background: linear-gradient(180deg, #022c22 0%, #065f46 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #022c22 0%, #065f46 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t3 .tg-page-motion-layer::before {
       content: '';
@@ -1097,6 +1161,13 @@
       background: #022c22;
       color: #ffffff;
     }
+    #tg-meesho.anim-t3 .tg-mbnav-item.active {
+      color: #022c22;
+    }
+    #tg-meesho.anim-t3 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #022c2233;
+    }
     #tg-meesho.anim-t3 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1117,10 +1188,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #04: CHAND RAAT INDIGO (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #04: CHAND RAAT INDIGO (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t4 .fk-hero-zone {
-      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t4 .tg-page-motion-layer::before {
       content: '';
@@ -1176,6 +1247,13 @@
       background: #1e1b4b;
       color: #ffffff;
     }
+    #tg-meesho.anim-t4 .tg-mbnav-item.active {
+      color: #1e1b4b;
+    }
+    #tg-meesho.anim-t4 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #1e1b4b33;
+    }
     #tg-meesho.anim-t4 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1196,10 +1274,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #05: JUMMA TEAL BLESSINGS (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #05: JUMMA TEAL BLESSINGS (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t5 .fk-hero-zone {
-      background: linear-gradient(180deg, #134e4a 0%, #0f766e 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #134e4a 0%, #0f766e 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t5 .tg-page-motion-layer::before {
       content: '';
@@ -1255,6 +1333,13 @@
       background: #134e4a;
       color: #ffffff;
     }
+    #tg-meesho.anim-t5 .tg-mbnav-item.active {
+      color: #134e4a;
+    }
+    #tg-meesho.anim-t5 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #134e4a33;
+    }
     #tg-meesho.anim-t5 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1275,10 +1360,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #06: SHAB-E-BARAT NAVY (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #06: SHAB-E-BARAT NAVY (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t6 .fk-hero-zone {
-      background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t6 .tg-page-motion-layer::before {
       content: '';
@@ -1334,6 +1419,13 @@
       background: #0f172a;
       color: #ffffff;
     }
+    #tg-meesho.anim-t6 .tg-mbnav-item.active {
+      color: #0f172a;
+    }
+    #tg-meesho.anim-t6 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #0f172a33;
+    }
     #tg-meesho.anim-t6 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1354,10 +1446,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #07: DIWALI DHAMAKA SAFFRON (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #07: DIWALI DHAMAKA SAFFRON (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t7 .fk-hero-zone {
-      background: linear-gradient(180deg, #7c2d12 0%, #ea580c 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #7c2d12 0%, #ea580c 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t7 .tg-page-motion-layer::before {
       content: '';
@@ -1413,6 +1505,13 @@
       background: #7c2d12;
       color: #ffffff;
     }
+    #tg-meesho.anim-t7 .tg-mbnav-item.active {
+      color: #7c2d12;
+    }
+    #tg-meesho.anim-t7 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #7c2d1233;
+    }
     #tg-meesho.anim-t7 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1433,10 +1532,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #08: HOLI RANGOTSAV PINK (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #08: HOLI RANGOTSAV PINK (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t8 .fk-hero-zone {
-      background: linear-gradient(180deg, #831843 0%, #db2777 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #831843 0%, #db2777 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t8 .tg-page-motion-layer::before {
       content: '';
@@ -1492,6 +1591,13 @@
       background: #831843;
       color: #ffffff;
     }
+    #tg-meesho.anim-t8 .tg-mbnav-item.active {
+      color: #831843;
+    }
+    #tg-meesho.anim-t8 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #83184333;
+    }
     #tg-meesho.anim-t8 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1512,10 +1618,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #09: NAVRATRI GARBA UTSAV (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #09: NAVRATRI GARBA UTSAV (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t9 .fk-hero-zone {
-      background: linear-gradient(180deg, #7c2d12 0%, #c2410c 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #7c2d12 0%, #c2410c 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t9 .tg-page-motion-layer::before {
       content: '';
@@ -1571,6 +1677,13 @@
       background: #7c2d12;
       color: #ffffff;
     }
+    #tg-meesho.anim-t9 .tg-mbnav-item.active {
+      color: #7c2d12;
+    }
+    #tg-meesho.anim-t9 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #7c2d1233;
+    }
     #tg-meesho.anim-t9 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1591,10 +1704,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #10: DUSSEHRA VIJAY CRIMSON (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #10: DUSSEHRA VIJAY CRIMSON (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t10 .fk-hero-zone {
-      background: linear-gradient(180deg, #7f1d1d 0%, #dc2626 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #7f1d1d 0%, #dc2626 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t10 .tg-page-motion-layer::before {
       content: '';
@@ -1650,6 +1763,13 @@
       background: #7f1d1d;
       color: #ffffff;
     }
+    #tg-meesho.anim-t10 .tg-mbnav-item.active {
+      color: #7f1d1d;
+    }
+    #tg-meesho.anim-t10 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #7f1d1d33;
+    }
     #tg-meesho.anim-t10 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1670,10 +1790,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #11: MAKAR SANKRANTI SKY (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #11: MAKAR SANKRANTI SKY (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t11 .fk-hero-zone {
-      background: linear-gradient(180deg, #0c4a6e 0%, #0284c7 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #0c4a6e 0%, #0284c7 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t11 .tg-page-motion-layer::before {
       content: '';
@@ -1729,6 +1849,13 @@
       background: #0c4a6e;
       color: #ffffff;
     }
+    #tg-meesho.anim-t11 .tg-mbnav-item.active {
+      color: #0c4a6e;
+    }
+    #tg-meesho.anim-t11 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #0c4a6e33;
+    }
     #tg-meesho.anim-t11 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1749,10 +1876,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #12: GANESH CHATURTHI GOLD (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #12: GANESH CHATURTHI GOLD (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t12 .fk-hero-zone {
-      background: linear-gradient(180deg, #9a3412 0%, #ea580c 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #9a3412 0%, #ea580c 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t12 .tg-page-motion-layer::before {
       content: '';
@@ -1808,6 +1935,13 @@
       background: #9a3412;
       color: #ffffff;
     }
+    #tg-meesho.anim-t12 .tg-mbnav-item.active {
+      color: #9a3412;
+    }
+    #tg-meesho.anim-t12 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #9a341233;
+    }
     #tg-meesho.anim-t12 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1828,10 +1962,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #13: RAKSHA BANDHAN ROSE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #13: RAKSHA BANDHAN ROSE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t13 .fk-hero-zone {
-      background: linear-gradient(180deg, #881337 0%, #e11d48 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #881337 0%, #e11d48 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t13 .tg-page-motion-layer::before {
       content: '';
@@ -1887,6 +2021,13 @@
       background: #881337;
       color: #ffffff;
     }
+    #tg-meesho.anim-t13 .tg-mbnav-item.active {
+      color: #881337;
+    }
+    #tg-meesho.anim-t13 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #88133733;
+    }
     #tg-meesho.anim-t13 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1907,10 +2048,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #14: JANMASHTAMI MIDNIGHT (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #14: JANMASHTAMI MIDNIGHT (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t14 .fk-hero-zone {
-      background: linear-gradient(180deg, #172554 0%, #1d4ed8 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #172554 0%, #1d4ed8 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t14 .tg-page-motion-layer::before {
       content: '';
@@ -1966,6 +2107,13 @@
       background: #172554;
       color: #ffffff;
     }
+    #tg-meesho.anim-t14 .tg-mbnav-item.active {
+      color: #172554;
+    }
+    #tg-meesho.anim-t14 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #17255433;
+    }
     #tg-meesho.anim-t14 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -1986,10 +2134,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #15: MEGA FLASH SALE BLUE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #15: MEGA FLASH SALE BLUE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t15 .fk-hero-zone {
-      background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t15 .tg-page-motion-layer::before {
       content: '';
@@ -2045,6 +2193,13 @@
       background: #1e3a8a;
       color: #ffffff;
     }
+    #tg-meesho.anim-t15 .tg-mbnav-item.active {
+      color: #1e3a8a;
+    }
+    #tg-meesho.anim-t15 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #1e3a8a33;
+    }
     #tg-meesho.anim-t15 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2065,10 +2220,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #16: ROYAL GOLD DHAMAKA (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #16: ROYAL GOLD DHAMAKA (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t16 .fk-hero-zone {
-      background: linear-gradient(180deg, #451a03 0%, #b45309 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #451a03 0%, #b45309 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t16 .tg-page-motion-layer::before {
       content: '';
@@ -2124,6 +2279,13 @@
       background: #451a03;
       color: #ffffff;
     }
+    #tg-meesho.anim-t16 .tg-mbnav-item.active {
+      color: #451a03;
+    }
+    #tg-meesho.anim-t16 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #451a0333;
+    }
     #tg-meesho.anim-t16 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2144,10 +2306,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #17: RUSH 4HR EXPRESS (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #17: RUSH 4HR EXPRESS (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t17 .fk-hero-zone {
-      background: linear-gradient(180deg, #78350f 0%, #d97706 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #78350f 0%, #d97706 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t17 .tg-page-motion-layer::before {
       content: '';
@@ -2203,6 +2365,13 @@
       background: #78350f;
       color: #ffffff;
     }
+    #tg-meesho.anim-t17 .tg-mbnav-item.active {
+      color: #78350f;
+    }
+    #tg-meesho.anim-t17 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #78350f33;
+    }
     #tg-meesho.anim-t17 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2223,10 +2392,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #18: WINTER FROST COZY (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #18: WINTER FROST COZY (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t18 .fk-hero-zone {
-      background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t18 .tg-page-motion-layer::before {
       content: '';
@@ -2282,6 +2451,13 @@
       background: #0c4a6e;
       color: #ffffff;
     }
+    #tg-meesho.anim-t18 .tg-mbnav-item.active {
+      color: #0c4a6e;
+    }
+    #tg-meesho.anim-t18 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #0c4a6e33;
+    }
     #tg-meesho.anim-t18 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2302,10 +2478,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #19: SUMMER BREEZE MINT (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #19: SUMMER BREEZE MINT (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t19 .fk-hero-zone {
-      background: linear-gradient(180deg, #115e59 0%, #0d9488 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #115e59 0%, #0d9488 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t19 .tg-page-motion-layer::before {
       content: '';
@@ -2361,6 +2537,13 @@
       background: #115e59;
       color: #ffffff;
     }
+    #tg-meesho.anim-t19 .tg-mbnav-item.active {
+      color: #115e59;
+    }
+    #tg-meesho.anim-t19 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #115e5933;
+    }
     #tg-meesho.anim-t19 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2381,10 +2564,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #20: MONSOON SPLASH STORM (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #20: MONSOON SPLASH STORM (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t20 .fk-hero-zone {
-      background: linear-gradient(180deg, #0f172a 0%, #1d4ed8 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #0f172a 0%, #1d4ed8 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t20 .tg-page-motion-layer::before {
       content: '';
@@ -2440,6 +2623,13 @@
       background: #0f172a;
       color: #ffffff;
     }
+    #tg-meesho.anim-t20 .tg-mbnav-item.active {
+      color: #0f172a;
+    }
+    #tg-meesho.anim-t20 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #0f172a33;
+    }
     #tg-meesho.anim-t20 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2460,10 +2650,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #21: NEW YEAR VELVET VIOLET (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #21: NEW YEAR VELVET VIOLET (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t21 .fk-hero-zone {
-      background: linear-gradient(180deg, #2e1065 0%, #6d28d9 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #2e1065 0%, #6d28d9 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t21 .tg-page-motion-layer::before {
       content: '';
@@ -2519,6 +2709,13 @@
       background: #2e1065;
       color: #ffffff;
     }
+    #tg-meesho.anim-t21 .tg-mbnav-item.active {
+      color: #2e1065;
+    }
+    #tg-meesho.anim-t21 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #2e106533;
+    }
     #tg-meesho.anim-t21 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2539,10 +2736,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #22: TIRANGA FREEDOM GREEN (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #22: TIRANGA FREEDOM GREEN (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t22 .fk-hero-zone {
-      background: linear-gradient(180deg, #14532d 0%, #15803d 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #14532d 0%, #15803d 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t22 .tg-page-motion-layer::before {
       content: '';
@@ -2598,6 +2795,13 @@
       background: #14532d;
       color: #ffffff;
     }
+    #tg-meesho.anim-t22 .tg-mbnav-item.active {
+      color: #14532d;
+    }
+    #tg-meesho.anim-t22 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #14532d33;
+    }
     #tg-meesho.anim-t22 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2618,10 +2822,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #23: REPUBLIC PRIDE SAFFRON (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #23: REPUBLIC PRIDE SAFFRON (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t23 .fk-hero-zone {
-      background: linear-gradient(180deg, #c2410c 0%, #f97316 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #c2410c 0%, #f97316 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t23 .tg-page-motion-layer::before {
       content: '';
@@ -2677,6 +2881,13 @@
       background: #c2410c;
       color: #ffffff;
     }
+    #tg-meesho.anim-t23 .tg-mbnav-item.active {
+      color: #c2410c;
+    }
+    #tg-meesho.anim-t23 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #c2410c33;
+    }
     #tg-meesho.anim-t23 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2697,10 +2908,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #24: LOOT CLEARANCE FIRE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #24: LOOT CLEARANCE FIRE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t24 .fk-hero-zone {
-      background: linear-gradient(180deg, #450a0a 0%, #b91c1c 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #450a0a 0%, #b91c1c 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t24 .tg-page-motion-layer::before {
       content: '';
@@ -2756,6 +2967,13 @@
       background: #450a0a;
       color: #ffffff;
     }
+    #tg-meesho.anim-t24 .tg-mbnav-item.active {
+      color: #450a0a;
+    }
+    #tg-meesho.anim-t24 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #450a0a33;
+    }
     #tg-meesho.anim-t24 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2776,10 +2994,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #25: WEEKEND PARTY PURPLE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #25: WEEKEND PARTY PURPLE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t25 .fk-hero-zone {
-      background: linear-gradient(180deg, #4c1d95 0%, #7c3aed 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #4c1d95 0%, #7c3aed 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t25 .tg-page-motion-layer::before {
       content: '';
@@ -2835,6 +3053,13 @@
       background: #4c1d95;
       color: #ffffff;
     }
+    #tg-meesho.anim-t25 .tg-mbnav-item.active {
+      color: #4c1d95;
+    }
+    #tg-meesho.anim-t25 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #4c1d9533;
+    }
     #tg-meesho.anim-t25 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2855,10 +3080,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #26: VELVET PLUM ROYALE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #26: VELVET PLUM ROYALE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t26 .fk-hero-zone {
-      background: linear-gradient(180deg, #311042 0%, #6d28d9 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #311042 0%, #6d28d9 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t26 .tg-page-motion-layer::before {
       content: '';
@@ -2914,6 +3139,13 @@
       background: #311042;
       color: #ffffff;
     }
+    #tg-meesho.anim-t26 .tg-mbnav-item.active {
+      color: #311042;
+    }
+    #tg-meesho.anim-t26 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #31104233;
+    }
     #tg-meesho.anim-t26 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -2934,10 +3166,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #27: STREET URBAN SLATE (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #27: STREET URBAN SLATE (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t27 .fk-hero-zone {
-      background: linear-gradient(180deg, #1e293b 0%, #334155 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #1e293b 0%, #334155 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t27 .tg-page-motion-layer::before {
       content: '';
@@ -2993,6 +3225,13 @@
       background: #1e293b;
       color: #ffffff;
     }
+    #tg-meesho.anim-t27 .tg-mbnav-item.active {
+      color: #1e293b;
+    }
+    #tg-meesho.anim-t27 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #1e293b33;
+    }
     #tg-meesho.anim-t27 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -3013,10 +3252,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #28: FESTIVE COMBO EMERALD (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #28: FESTIVE COMBO EMERALD (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t28 .fk-hero-zone {
-      background: linear-gradient(180deg, #064e3b 0%, #059669 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #064e3b 0%, #059669 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t28 .tg-page-motion-layer::before {
       content: '';
@@ -3072,6 +3311,13 @@
       background: #064e3b;
       color: #ffffff;
     }
+    #tg-meesho.anim-t28 .tg-mbnav-item.active {
+      color: #064e3b;
+    }
+    #tg-meesho.anim-t28 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #064e3b33;
+    }
     #tg-meesho.anim-t28 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -3092,10 +3338,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #29: SUPER SAVER LEAF (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #29: SUPER SAVER LEAF (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t29 .fk-hero-zone {
-      background: linear-gradient(180deg, #14532d 0%, #16a34a 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #14532d 0%, #16a34a 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t29 .tg-page-motion-layer::before {
       content: '';
@@ -3151,6 +3397,13 @@
       background: #14532d;
       color: #ffffff;
     }
+    #tg-meesho.anim-t29 .tg-mbnav-item.active {
+      color: #14532d;
+    }
+    #tg-meesho.anim-t29 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #14532d33;
+    }
     #tg-meesho.anim-t29 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -3171,10 +3424,10 @@
     }
 
     /* ============================================================================
-       TEMPLATE #30: GRAND UTSAV MEGA FEST (Larger Festival Banner + Fixed Red % OFF)
+       TEMPLATE #30: GRAND UTSAV MEGA FEST (Rounded Hero End + Full Page Theme Tint)
        ============================================================================ */
     #tg-meesho.anim-t30 .fk-hero-zone {
-      background: linear-gradient(180deg, #4c0519 0%, #be123c 76%, var(--tg-page-tint) 100%);
+      background: linear-gradient(180deg, #4c0519 0%, #be123c 84%, var(--tg-page-tint) 100%);
     }
     #tg-meesho.anim-t30 .tg-page-motion-layer::before {
       content: '';
@@ -3230,6 +3483,13 @@
       background: #4c0519;
       color: #ffffff;
     }
+    #tg-meesho.anim-t30 .tg-mbnav-item.active {
+      color: #4c0519;
+    }
+    #tg-meesho.anim-t30 .tg-mbnav-item.active .tg-bnav-pill {
+      background: var(--tg-page-tint);
+      border: 1px solid #4c051933;
+    }
     #tg-meesho.anim-t30 .fk-red-off {
       background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
       color: #ffffff !important;
@@ -3284,7 +3544,7 @@
   <div id="tg-meesho">
     <div class="tg-page-motion-layer"></div>
 
-    <!-- Top Festive Hero Zone -->
+    <!-- Top Festive Hero Zone (Rounded Bottom Corners) -->
     <section class="fk-hero-zone" id="fkHeroZone">
       <canvas id="bkWeatherCanvas"></canvas>
 
@@ -3319,7 +3579,7 @@
           </div>
         </div>
 
-        <!-- 2. Search Bar + Solid High-Contrast TG DEAL Square Next to Search -->
+        <!-- 2. Clean Search Bar + Solid High-Contrast TG DEAL Square Next to Search -->
         <div class="fk-search-wrap" id="fkSearchWrap">
           <div class="fk-search-box" onclick="tgOpenSearchModal()" role="button" tabindex="0" aria-label="Search products">
             <span class="fk-search-ic">
@@ -3346,14 +3606,14 @@
         <!-- 3. 3D Pop-Out Category Cards Strip (White Bottom Plate Fixed Across All Themes) -->
         <div class="fk-3dcat-strip" id="fkCatStrip"></div>
 
-        <!-- 4. Larger Looping Left & Right Festival Split Reveal Banner with Generous Spacing -->
+        <!-- 4. Larger Looping Left & Right Festival Split Reveal Banner + Admin-Controlled PNG Tags Below -->
         <div class="fk-fest-reveal-wrap" id="fkFestRevealWrap">
           <div class="fk-fest-split-box" id="fkFestSplitBox">
             <span class="fk-fest-png-art" id="fkFestArtBadge" aria-hidden="true">⭐</span>
             <span class="fk-fest-wing-left" id="fkFestWingLeft">WEEKEND</span>
             <span class="fk-fest-wing-right" id="fkFestWingRight">DHAMAKA</span>
           </div>
-          <div class="fk-assured-strip">
+          <div class="fk-assured-strip" id="fkAssuredStrip">
             <span class="fk-assured-pill">TOEGO Assured</span>
             <span class="fk-assured-pill">Best Prices</span>
             <span class="fk-assured-pill">Free Delivery</span>
@@ -3424,13 +3684,13 @@
         <div class="fk-five-grid" id="fkFiveBentoGrid"></div>
       </section>
 
-      <!-- "Upcoming everyday deals" Blue Section -->
+      <!-- "Upcoming everyday deals" Horizontal Product Slider -->
       <section class="fk-upcoming-wrap" id="fkUpcomingDealsSec">
         <div class="fk-upcoming-head">
           <h3>Upcoming everyday deals</h3>
           <button type="button" class="fk-arrow-circle" onclick="location.href='https://toego.in/products.html?sale=50'" aria-label="See more">›</button>
         </div>
-        <div class="fk-upcoming-grid" id="fkUpcomingDealsGrid"></div>
+        <div class="fk-upcoming-slider" id="fkUpcomingDealsGrid"></div>
       </section>
 
       <!-- Slim Flipkart-Style Firebase Banners Between Product Sections -->
@@ -3490,13 +3750,29 @@
       <div class="tg-mft-bottom">© 2026 TOEGO.in · Made in India</div>
     </footer>
 
-    <!-- Bottom Navigation Bar -->
-    <nav class="tg-mbnav">
-      <a href="shop-home.html" class="tg-mbnav-item active"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"></path><path d="M5 10v10h14V10"></path></svg><span>Home</span></a>
-      <a href="categories.html" class="tg-mbnav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg><span>Categories</span></a>
-      <a href="cart.html" class="tg-mbnav-item"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Cart</span><span class="tg-mbnav-badge" id="tg-mcart-badge-m" style="display:none;">0</span></a>
-      <a href="my-orders.html" class="tg-mbnav-item"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"></path><path d="M4 8v12h16V8"></path><path d="M10 12h4"></path></svg><span>Orders</span></a>
-      <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg><span>Account</span></a>
+    <!-- Flipkart-Style Fixed Bottom Navigation Bar (Never Shifts on Fast Scroll) -->
+    <nav class="tg-mbnav" aria-label="Bottom Navigation">
+      <a href="shop-home.html" class="tg-mbnav-item active">
+        <span class="tg-bnav-pill"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"></path><path d="M5 10v10h14V10"></path></svg></span>
+        <span>Home</span>
+      </a>
+      <a href="categories.html" class="tg-mbnav-item">
+        <span class="tg-bnav-pill"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+        <span>Categories</span>
+      </a>
+      <a href="cart.html" class="tg-mbnav-item">
+        <span class="tg-bnav-pill"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg></span>
+        <span>Cart</span>
+        <span class="tg-mbnav-badge" id="tg-mcart-badge-m" style="display:none;">0</span>
+      </a>
+      <a href="my-orders.html" class="tg-mbnav-item">
+        <span class="tg-bnav-pill"><svg viewBox="0 0 24 24"><path d="M6 2h12l2 6H4z"></path><path d="M4 8v12h16V8"></path><path d="M10 12h4"></path></svg></span>
+        <span>Orders</span>
+      </a>
+      <a href="account.html" class="tg-mbnav-item" id="tg-maccount-btn-m">
+        <span class="tg-bnav-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg></span>
+        <span>Account</span>
+      </a>
     </nav>
 
     <!-- Admin Panel Modal -->
@@ -3509,7 +3785,7 @@
 
         <div class="tg-admin-mode-bar">
           <button type="button" class="tg-admin-mode-btn" id="tgAdminTabTplBtn" onclick="tgSwitchAdminTab('template')">🎨 30 Themes</button>
-          <button type="button" class="tg-admin-mode-btn" id="tgAdminTabAnimBtn" onclick="tgSwitchAdminTab('countdown_anim')">⏱️ 24 Timers</button>
+          <button type="button" class="tg-admin-mode-btn" id="tgAdminTabAnimBtn" onclick="tgSwitchAdminTab('countdown_anim')">⏱️ Timers & Tags</button>
           <button type="button" class="tg-admin-mode-btn active" id="tgAdminTabSpotBtn" onclick="tgSwitchAdminTab('spotlight')">🛍️ Card</button>
         </div>
 
@@ -3553,28 +3829,58 @@
           </div>
         </div>
 
-        <!-- Tab 2: 24 Countdown / Timer Banner Templates + Custom Sale Timer -->
+        <!-- Tab 2: 24 Countdown Templates + Sale Timer + Clickable PNG/Image Tags Under Festival Banner -->
         <div id="tgAdminPanelCountdownAnim" style="display:none;">
-          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">⏱️ 24 Countdown Banner Templates & Sale Timer</div>
-          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Change sale countdown style, heading, timer duration & right slot badge live</div>
+          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">⏱️ Sale Timer & Festival PNG Image Tags</div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Set live sale countdown timer, heading, or add/delete clickable PNG tags under Festival Name (synced for all users)</div>
+
           <div class="tg-rfield">
             <label>Sale Countdown Heading (Default: Sale starts in)</label>
-            <input type="text" id="tg-cd-custom-title" placeholder="e.g. Sale starts in or Weekend Dhamaka">
+            <input type="text" id="tg-cd-custom-title" placeholder="e.g. Sale starts in or Mega Sale Live">
           </div>
           <div class="tg-rfield">
-            <label>Set Sale Duration (Minutes — Optional, e.g. 90 for 1h 30m)</label>
-            <input type="number" id="tg-cd-duration-min" min="1" max="10080" placeholder="Leave blank to keep current timer">
+            <label>Set Sale Duration (Minutes — e.g. 90 for 1h 30m)</label>
+            <input type="number" id="tg-cd-duration-min" min="1" max="10080" placeholder="e.g. 90">
           </div>
           <div class="tg-rfield">
-            <label>Custom Right Slot Image URL (Optional)</label>
-            <input type="url" id="tg-cd-custom-img" placeholder="https://res.cloudinary.com/... (leave blank for badge mode)">
+            <label>Or Pick Exact Sale End Date & Time</label>
+            <input type="datetime-local" id="tg-cd-end-datetime">
           </div>
-          <div class="tg-tpl-grid" id="tgCdTplGrid"></div>
+          <button type="button" class="tg-rprimary-btn" style="margin-bottom:12px;" onclick="tgApplySaleTimerFromAdmin()">✓ Update Live Sale Timer</button>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e2e8f0;">
+            <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">🏷️ Add PNG / Image Tag Below Festival Name (Global for All Users)</div>
+            <div class="tg-rfield">
+              <label>Tag Label (e.g. TOEGO Assured, Free Delivery, 7-Day Return)</label>
+              <input type="text" id="tg-fest-tag-label" placeholder="e.g. TOEGO Assured">
+            </div>
+            <div class="tg-rfield">
+              <label>Tag Link URL (Optional — Opens when user taps tag)</label>
+              <input type="url" id="tg-fest-tag-link" placeholder="https://toego.in/products.html?sale=50">
+            </div>
+            <div class="tg-rfield">
+              <label>PNG / Image File (Auto ~80 KB) OR Direct PNG/Image URL</label>
+              <input type="file" id="tg-fest-tag-file" accept="image/png,image/*" style="margin-bottom:6px;">
+              <input type="url" id="tg-fest-tag-url" placeholder="https://res.cloudinary.com/.../badge.png">
+            </div>
+            <button type="button" class="tg-rprimary-btn" id="tg-fest-tag-add-btn" onclick="tgAddFestImageTag()">+ Add PNG Tag for All Users</button>
+            <div style="font-size:11px;font-weight:900;color:#475569;text-transform:uppercase;margin-top:10px;margin-bottom:4px;">📜 Festival Tags History (Delete Removes for Everyone)</div>
+            <div id="tg-fest-tag-list"></div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+            <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:6px;">⏱️ 24 Countdown Banner Styles</div>
+            <div class="tg-rfield">
+              <label>Custom Right Slot Image URL (Optional)</label>
+              <input type="url" id="tg-cd-custom-img" placeholder="https://res.cloudinary.com/... (leave blank for badge mode)">
+            </div>
+            <div class="tg-tpl-grid" id="tgCdTplGrid"></div>
+          </div>
         </div>
 
         <!-- Tab 3: 30 Theme Templates -->
         <div id="tgAdminPanelTemplate" style="display:none;">
-          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">🎨 30 Theme Templates (Red % OFF Badge Fixed)</div>
+          <div style="font-size:11.5px;font-weight:900;color:#0f172a;text-transform:uppercase;margin-bottom:4px;">🎨 30 Theme Templates (Full-Page Theme Background + Red % OFF)</div>
           <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap any template to apply across TOEGO & Chrome header</div>
           <div class="tg-tpl-grid" id="tgTplGrid"></div>
         </div>
@@ -3691,6 +3997,129 @@
       if (savedBal != null) window.tgSetCommissionWalletBalance(savedBal);
     } catch(e) {}
 
+    /* Admin-Controlled Clickable PNG / Image Tags Below Festival Name (Global for All Users) */
+    var FEST_TAGS_KEY = 'toego_fest_img_tags_v2';
+    var DEFAULT_FEST_TAGS = [
+      { id: 'ft_1', label: 'TOEGO Assured', img: '', url: '' },
+      { id: 'ft_2', label: 'Best Prices', img: '', url: '' },
+      { id: 'ft_3', label: 'Free Delivery', img: '', url: '' },
+      { id: 'ft_4', label: '7-Day Return', img: '', url: '' }
+    ];
+    var _festImageTags = [];
+    var _hasRemoteFestTags = false;
+
+    function loadFestTagsCache() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(FEST_TAGS_KEY) || 'null');
+        if (Array.isArray(raw)) return raw;
+      } catch(e) {}
+      return DEFAULT_FEST_TAGS.slice();
+    }
+
+    function renderFestImageTags() {
+      var strip = document.getElementById('fkAssuredStrip');
+      if (strip) {
+        var list = _festImageTags;
+        strip.innerHTML = list.map(function(t) {
+          var iconHtml = t.img ? '<img src="' + esc(t.img) + '" alt="' + esc(t.label || 'Tag') + '" onerror="this.style.display=\'none\'">' : '';
+          var linkAttr = t.url ? ' onclick="location.href=\'' + esc(String(t.url).replace(/'/g, '')) + '\'" style="cursor:pointer;"' : '';
+          return '<span class="fk-assured-pill"' + linkAttr + '>' + iconHtml + '<span>' + esc(t.label || 'Tag') + '</span></span>';
+        }).join('');
+      }
+      var adminList = document.getElementById('tg-fest-tag-list');
+      if (adminList) {
+        if (!_festImageTags.length) {
+          adminList.innerHTML = '<div style="font-size:11.5px;color:#64748b;padding:8px;text-align:center;">No festival tags active. Add a PNG tag above.</div>';
+        } else {
+          adminList.innerHTML = _festImageTags.map(function(t) {
+            var safeId = esc(String(t.id || '').replace(/'/g, ''));
+            var thumb = t.img ? '<img src="' + esc(t.img) + '" alt="" style="width:28px;height:28px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid #e2e8f0;flex-shrink:0;" onerror="this.style.display=\'none\'">' : '';
+            var urlSub = t.url ? '<div style="font-size:10px;color:#2563eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.url) + '</div>' : '';
+            return '<div class="tg-rreq-card">' +
+              '<div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">' +
+                thumb +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(t.label || 'Tag') + '</div>' +
+                  urlSub +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="tg-rreject-btn" onclick="tgDeleteFestImageTag(\'' + safeId + '\')">🗑 Delete</button>' +
+            '</div>';
+          }).join('');
+        }
+      }
+    }
+
+    window.tgSetFestImageTags = function(arr, persistLocal) {
+      if (!Array.isArray(arr)) return;
+      _festImageTags = arr.slice(0, 12);
+      if (persistLocal) {
+        try { localStorage.setItem(FEST_TAGS_KEY, JSON.stringify(_festImageTags)); } catch(e) {}
+      }
+      renderFestImageTags();
+    };
+
+    window.tgAddFestImageTag = async function() {
+      var lblInp = document.getElementById('tg-fest-tag-label');
+      var linkInp = document.getElementById('tg-fest-tag-link');
+      var fileInp = document.getElementById('tg-fest-tag-file');
+      var urlInp = document.getElementById('tg-fest-tag-url');
+      var btn = document.getElementById('tg-fest-tag-add-btn');
+
+      var lbl = (lblInp && lblInp.value || '').trim();
+      var tagLink = (linkInp && linkInp.value || '').trim();
+      var imgUrl = (urlInp && urlInp.value || '').trim();
+      var file = (fileInp && fileInp.files && fileInp.files[0]) ? fileInp.files[0] : null;
+
+      if (!lbl && !imgUrl && !file) { toast('Tag label ya PNG image chuno', 'error'); return; }
+      if (btn) btn.disabled = true;
+      try {
+        if (file) {
+          imgUrl = await uploadSpotlightImageToCloudinary(file, function(m) { toast(m, 'info'); });
+        }
+        var newTag = {
+          id: 'ft_' + Date.now(),
+          label: lbl || 'Special Offer',
+          img: imgUrl || '',
+          url: tagLink || ''
+        };
+        var next = _festImageTags.concat([newTag]);
+        window.tgSetFestImageTags(next, true);
+        var dbRef = window.__TG_DB__;
+        if (dbRef) {
+          await dbRef.collection('siteSettings').doc('shopHome').set({
+            festImageTags: _festImageTags,
+            festTagsUpdatedAt: Date.now()
+          }, { merge: true }).catch(function() {});
+        }
+        if (lblInp) lblInp.value = '';
+        if (linkInp) linkInp.value = '';
+        if (fileInp) fileInp.value = '';
+        if (urlInp) urlInp.value = '';
+        toast('✓ Festival PNG tag sabhi users ke liye live ho gaya!', 'success');
+      } catch(e) {
+        toast(e.message || 'Tag add failed', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
+    window.tgDeleteFestImageTag = async function(tagId) {
+      var next = _festImageTags.filter(function(x) { return String(x.id) !== String(tagId); });
+      window.tgSetFestImageTags(next, true);
+      var dbRef = window.__TG_DB__;
+      if (dbRef) {
+        await dbRef.collection('siteSettings').doc('shopHome').set({
+          festImageTags: _festImageTags,
+          festTagsUpdatedAt: Date.now()
+        }, { merge: true }).catch(function() {});
+      }
+      toast('✓ Tag sabhi users se delete ho gaya!', 'info');
+    };
+
+    _festImageTags = loadFestTagsCache();
+    renderFestImageTags();
+
     /* 24 Countdown / Timer Banner Templates (Controllable Live from Admin Panel) */
     var CD_TEMPLATES_24 = [
       { id: 1,  name: 'Sale Starts',      title: 'Sale starts in',        badge: 'SALE<br>#01',  code: 'LIVE', sub: 'DEAL',  cls: 'cd-tpl-scan' },
@@ -3798,6 +4227,32 @@
             countdownCustomImg: customImg,
             countdownTitle: customTitle
           };
+          if (nextEndTs) payload.saleEndTimestamp = nextEndTs;
+          await dbRef.collection('siteSettings').doc('shopHome').set(payload, { merge: true });
+        } catch(e) {}
+      }
+    };
+
+    window.tgApplySaleTimerFromAdmin = async function() {
+      var customTitle = (document.getElementById('tg-cd-custom-title')?.value || '').trim();
+      var durMin = parseInt((document.getElementById('tg-cd-duration-min')?.value || '0'), 10) || 0;
+      var dtVal = (document.getElementById('tg-cd-end-datetime')?.value || '').trim();
+
+      var nextEndTs = null;
+      if (durMin > 0) {
+        nextEndTs = Date.now() + durMin * 60 * 1000;
+      } else if (dtVal) {
+        var parsedMs = new Date(dtVal).getTime();
+        if (!isNaN(parsedMs) && parsedMs > Date.now()) nextEndTs = parsedMs;
+      }
+
+      if (nextEndTs) window.tgUpdateSaleCountdown(nextEndTs);
+      window.tgApplyCountdownTemplate(_activeCdTplId, _customCdImg, true, customTitle || _customCdTitle);
+
+      var dbRef = window.__TG_DB__;
+      if (dbRef) {
+        try {
+          var payload = { countdownTitle: customTitle || _customCdTitle };
           if (nextEndTs) payload.saleEndTimestamp = nextEndTs;
           await dbRef.collection('siteSettings').doc('shopHome').set(payload, { merge: true });
         } catch(e) {}
@@ -4138,6 +4593,33 @@
       var price = getProductPrice(p), old = getProductMrp(p);
       return old > price && price > 0 ? Math.round((1 - price / old) * 100) : 0;
     }
+
+    function rebuildRatingsMapFromDocs(docs) {
+      var buckets = new Map();
+      (docs || []).forEach(function(doc) {
+        var d = doc.data ? doc.data() : doc;
+        if (!d) return;
+        var pid = String(d.productId || d.pid || d.itemId || '').trim();
+        var ratingVal = Number(d.rating ?? d.stars ?? d.score ?? 0);
+        if (!pid || isNaN(ratingVal) || ratingVal <= 0 || ratingVal > 5) return;
+        var b = buckets.get(pid) || { sum: 0, count: 0 };
+        b.sum += ratingVal;
+        b.count += 1;
+        buckets.set(pid, b);
+      });
+      _ratingsMap = new Map();
+      buckets.forEach(function(b, pid) {
+        _ratingsMap.set(pid, { avg: b.sum / b.count, count: b.count });
+      });
+      document.querySelectorAll('[data-rating-pid]').forEach(function(el) {
+        var pid = el.getAttribute('data-rating-pid');
+        var r = _ratingsMap.get(pid);
+        if (r && r.count > 0) {
+          el.innerHTML = r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')';
+        }
+      });
+    }
+
     function getProductRating(pid) {
       var r = _ratingsMap.get(pid);
       return r && r.count > 0 ? { avg: r.avg, count: r.count, hasRating: true } : { avg: 0, count: 0, hasRating: false };
@@ -4399,11 +4881,16 @@
       var r = getProductRating(p.id);
       var oos = getProductStock(p) <= 0;
       var tagText = p.saleTag || (disc >= 30 ? 'Lowest price' : 'New Arrival');
+      var earnAmt = Math.max(1, Math.round(price * 0.05));
       var pnameEsc = esc(title.replace(/'/g, ''));
 
       var imgTag = img
         ? '<img src="' + esc(cardImgUrl(img)) + '" alt="' + esc(title) + '" style="opacity:0;" loading="lazy" decoding="async" onload="tgClearSheen(this)" onerror="tgClearSheen(this);this.style.display=\'none\'">'
         : '';
+
+      var ratingBadgeHtml = r.hasRating
+        ? (r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')')
+        : ('4.5 ' + starSvg());
 
       return '<div class="fk-pcard ' + (oos ? 'out-of-stock' : '') + '" onclick="location.href=\'product.html?id=' + encodeURIComponent(p.id) + '\'">' +
         '<span class="fk-3d-mega-tag">MEGA SALE</span>' +
@@ -4415,7 +4902,7 @@
         '</div>' +
         '<div class="fk-pcard-body">' +
           '<div class="fk-meta-pills">' +
-            '<span class="fk-rating-pill" data-rating-pid="' + esc(p.id) + '">' + (r.hasRating ? (r.avg.toFixed(1) + ' ' + starSvg() + ' (' + r.count + ')') : ('4.5 ' + starSvg() + ' (24)')) + '</span>' +
+            '<span class="fk-rating-pill" data-rating-pid="' + esc(p.id) + '">' + ratingBadgeHtml + '</span>' +
             '<span class="fk-tag-pill">' + esc(tagText) + '</span>' +
             (disc > 0 ? '<span class="fk-red-off">' + disc + '% OFF</span>' : '') +
           '</div>' +
@@ -4424,7 +4911,8 @@
             (old > price ? '<span class="fk-pcard-mrp">' + fmtINR(old) + '</span>' : '') +
             '<span class="fk-pcard-price">' + fmtINR(price) + '</span>' +
           '</div>' +
-          '<div class="fk-pcard-bank">Extra ₹100 off on UPI & Cards</div>' +
+          '<div class="fk-pcard-bank">Extra ₹50 off on UPI payment</div>' +
+          '<span class="fk-earn-pill" onclick="event.stopPropagation();tgMShare(\'' + esc(p.id) + '\',\'' + pnameEsc + '\',' + price + ')">🪙 Share &amp; Earn 5% (' + fmtINR(earnAmt) + ')</span>' +
           '<div class="fk-pcard-actions">' +
             '<button type="button" class="fk-btn-add" onclick="event.stopPropagation();tgMSmartAdd(\'' + esc(p.id) + '\',\'' + pnameEsc + '\',' + price + ',\'' + esc(img) + '\')">Add to Cart</button>' +
             '<button type="button" class="fk-btn-share" onclick="event.stopPropagation();tgMShare(\'' + esc(p.id) + '\',\'' + pnameEsc + '\',' + price + ')" aria-label="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>' +
@@ -4477,7 +4965,7 @@
       if (!hasData) {
         if (g1) g1.innerHTML = skeletonCardsHtml(3);
         if (g2) g2.innerHTML = skeletonCardsHtml(3);
-        if (g3) g3.innerHTML = skeletonCardsHtml(3);
+        if (g3) g3.innerHTML = skeletonCardsHtml(4);
         if (g4) g4.innerHTML = skeletonCardsHtml(6);
         renderSlimFirebaseBanners();
         return;
@@ -4492,7 +4980,7 @@
       if (g1) { g1.innerHTML = listStill.slice(0, 3).map(checkerTileHtml).join(''); clearAllSheensIn(g1); }
       if (g2) { g2.innerHTML = listTop.slice(0, 3).map(spotlightBrandTileHtml).join(''); clearAllSheensIn(g2); }
       renderFiveCardBento(listBento);
-      if (g3) { g3.innerHTML = listUpcoming.slice(0, 3).map(upcomingDealCardHtml).join(''); clearAllSheensIn(g3); }
+      if (g3) { g3.innerHTML = listUpcoming.slice(0, 8).map(upcomingDealCardHtml).join(''); clearAllSheensIn(g3); }
       if (g4) { g4.innerHTML = listFeed.slice(0, Math.max(8, _visibleLimit)).map(feedProductCardHtml).join(''); clearAllSheensIn(g4); }
       renderSlimFirebaseBanners();
       updateAllWishStates();
@@ -4688,10 +5176,11 @@
     window.tgMShare = async function(id, name, price) {
       var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
       var url = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
-      var text = '🛍️ ' + name + '\n💰 Price: ' + fmtINR(price) + '\n🔗 Buy on TOEGO 👉 ' + url;
+      var earn = Math.max(1, Math.round(Number(price || 0) * 0.05));
+      var text = '🛍️ ' + name + '\n💰 Price: ' + fmtINR(price) + ' (Extra ₹50 off on UPI)\n🪙 Share & Earn 5% (' + fmtINR(earn) + ')\n🔗 Buy on TOEGO 👉 ' + url;
       try {
         if (navigator.share) await navigator.share({ title: name, text: text, url: url });
-        else if (navigator.clipboard) { await navigator.clipboard.writeText(text); toast('Link copied', 'success'); }
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(text); toast('Share link copied! Earn 5% on order', 'success'); }
       } catch(e) {}
     };
 
@@ -5038,6 +5527,7 @@
       if (tplPanel) tplPanel.style.display = _activeAdminTab === 'template' ? 'block' : 'none';
       if (animPanel) animPanel.style.display = _activeAdminTab === 'countdown_anim' ? 'block' : 'none';
       if (spotPanel) spotPanel.style.display = _activeAdminTab === 'spotlight' ? 'block' : 'none';
+      if (_activeAdminTab === 'countdown_anim') renderFestImageTags();
     };
 
     window.tgRenderSpotlightHistory = function() {
@@ -5357,7 +5847,11 @@
       }
       var hZone = document.getElementById('fkHeroZone');
       if (hZone && topHex && midHex && tintHex) {
-        hZone.style.background = 'linear-gradient(180deg, ' + topHex + ' 0%, ' + midHex + ' 76%, ' + tintHex + ' 100%)';
+        hZone.style.background = 'linear-gradient(180deg, ' + topHex + ' 0%, ' + midHex + ' 84%, ' + tintHex + ' 100%)';
+      }
+      var shell = document.getElementById('tg-meesho');
+      if (shell && tintHex) {
+        shell.style.background = 'linear-gradient(180deg, ' + tintHex + ' 0%, #f8fafc 48%, ' + tintHex + ' 100%)';
       }
     }
 
@@ -5400,7 +5894,7 @@
       } catch(e) {}
       window.tgRenderTplGrid(id);
       renderHomeSections(true);
-      if (showToast) toast('✓ Template #' + id + ' applied (Red % OFF badges active)', 'info');
+      if (showToast) toast('✓ Template #' + id + ' applied across entire page', 'info');
     };
 
     window.tgRenderTplGrid = function(activeId) {
@@ -5426,6 +5920,7 @@
       window.tgRenderTplGrid();
       window.tgRenderCdTplGrid();
       window.tgRenderSpotlightHistory();
+      renderFestImageTags();
       window.tgSwitchAdminTab(initialTab || _activeAdminTab || 'spotlight');
       document.getElementById('tg-radmin-modal')?.classList.add('show');
     };
@@ -5441,7 +5936,7 @@
       window.tgOpenAdminSheet('spotlight');
     };
 
-    /* Admin Session Helpers */
+    /* Persistent Admin Session Helpers */
     var ADMIN_SESSION_KEY = 'toego_admin_session_v1';
     function saveAdminSession(flag, userObj) {
       try {
@@ -5550,13 +6045,11 @@
       _unsubUserDoc = dbRef.collection('users').doc(uid)
         .onSnapshot(function(doc) {
           if (!doc || !doc.exists) return;
-          var hasSubSnap = false;
           dbRef.collection('users').doc(uid).collection('wallet').doc('summary').get()
             .then(function(s) {
               if (s && s.exists && typeof s.data().available !== 'undefined') {
-                hasSubSnap = true;
                 window.tgSetCommissionWalletBalance(s.data().available, uid);
-              } else if (!hasSubSnap) {
+              } else {
                 var d = doc.data() || {};
                 var bal = d.commissionWallet ?? d.referralEarnings ?? d.commissionBalance ?? (d.wallet && d.wallet.commission) ?? 0;
                 window.tgSetCommissionWalletBalance(bal, uid);
@@ -5655,6 +6148,24 @@
         pushMergedSpotlight();
       }, function() {});
 
+      /* Live Ratings / Reviews from Firebase (`reviews` and `ratings` collections) */
+      var _revDocs = [], _ratDocs = [];
+      function syncCombinedRatings() {
+        rebuildRatingsMapFromDocs(_revDocs.concat(_ratDocs));
+      }
+      dbRef.collection('reviews').limit(200).onSnapshot(function(snap) {
+        if (snap && snap.docs) {
+          _revDocs = snap.docs.map(function(d) { return d.data(); });
+          syncCombinedRatings();
+        }
+      }, function() {});
+      dbRef.collection('ratings').limit(200).onSnapshot(function(snap) {
+        if (snap && snap.docs) {
+          _ratDocs = snap.docs.map(function(d) { return d.data(); });
+          syncCombinedRatings();
+        }
+      }, function() {});
+
       if (authRef) {
         authRef.onAuthStateChanged(async function(u) {
           var am = document.getElementById('tg-maccount-btn-m');
@@ -5706,10 +6217,9 @@
               setTimeout(function() { tgRegisterFCM(dbRef, fvRef, authRef); }, 1000);
             }
           } else {
-            if (am) am.href = 'log-in.html';
+            if (am) am.href = 'account.html';
             if (_unsubWalletSummary) { _unsubWalletSummary(); _unsubWalletSummary = null; }
             if (_unsubUserDoc) { _unsubUserDoc(); _unsubUserDoc = null; }
-            window.tgSetCommissionWalletBalance(0);
             if (_unsubCart) { _unsubCart(); _unsubCart = null; }
             cartItems = getGuestCart();
             updateCartBadge();
@@ -5764,6 +6274,10 @@
         if (d.saleEndTimestamp) window.tgUpdateSaleCountdown(d.saleEndTimestamp);
         if (d.countdownTemplateId || d.countdownCustomImg || d.countdownTitle) {
           window.tgApplyCountdownTemplate(d.countdownTemplateId || _activeCdTplId, d.countdownCustomImg ?? _customCdImg, false, d.countdownTitle ?? _customCdTitle);
+        }
+        if (Array.isArray(d.festImageTags)) {
+          _hasRemoteFestTags = true;
+          window.tgSetFestImageTags(d.festImageTags, true);
         }
         if (Array.isArray(d.spotlightCards)) {
           _hasRemoteSpotCards = true;
