@@ -694,6 +694,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         <label>UPI ID *</label>
         <input type="text" id="tg-wd-upi" placeholder="yourname@upi" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
+      <div class="tg-modal-field">
+        <label>UPI Account Holder Name (Optional)</label>
+        <input type="text" id="tg-wd-upi-holder" placeholder="Name on UPI">
+      </div>
     </div>
 
     <div id="tg-bank-fields" style="display:none;">
@@ -708,6 +712,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="tg-modal-field">
         <label>IFSC Code *</label>
         <input type="text" id="tg-wd-ifsc" placeholder="e.g. SBIN0001234" maxlength="11" style="text-transform:uppercase;" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="tg-modal-field">
+        <label>Bank Name (Optional)</label>
+        <input type="text" id="tg-wd-bankname" placeholder="e.g. State Bank of India">
       </div>
     </div>
 
@@ -1167,9 +1175,13 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     document.getElementById('tg-wd-available').textContent = fmtINR(avail);
     document.getElementById('tg-wd-amount').value = avail;
     document.getElementById('tg-wd-upi').value = '';
-    document.getElementById('tg-wd-holder').value = '';
+    var upiHolderEl = document.getElementById('tg-wd-upi-holder');
+    if (upiHolderEl) upiHolderEl.value = (currentUser && currentUser.displayName) || '';
+    document.getElementById('tg-wd-holder').value = (currentUser && currentUser.displayName) || '';
     document.getElementById('tg-wd-accno').value = '';
     document.getElementById('tg-wd-ifsc').value = '';
+    var bankNameEl = document.getElementById('tg-wd-bankname');
+    if (bankNameEl) bankNameEl.value = '';
     SELECTED_METHOD = 'upi';
     document.querySelectorAll('.tg-wd-method-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.method === 'upi');
@@ -1194,6 +1206,48 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     document.getElementById('tg-bank-fields').style.display = method === 'bank' ? 'block' : 'none';
   };
 
+  async function collectCompleteUserDetails(uid) {
+    var profile = {};
+    try {
+      var uSnap = await db.collection('users').doc(uid).get();
+      if (uSnap && uSnap.exists) profile = uSnap.data() || {};
+    } catch(e) {}
+
+    var addrObj = null;
+    try {
+      var list = Array.isArray(profile.addresses) ? profile.addresses : [];
+      addrObj = list.find(function(a) { return a && a.isDefault; }) || list[0] || null;
+      if (!addrObj) {
+        addrObj = JSON.parse(localStorage.getItem('toego_last_address') || 'null');
+      }
+    } catch(e) {}
+
+    var fullName = profile.name || profile.fullName || profile.displayName || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User';
+    var phone = profile.phone || profile.mobile || profile.phoneNumber || (addrObj && addrObj.phone) || '';
+    var email = profile.email || currentUser.email || '';
+    var addressStr = addrObj
+      ? [addrObj.line, addrObj.locality, addrObj.landmark ? 'Near ' + addrObj.landmark : '', addrObj.city, addrObj.district, addrObj.state, addrObj.pin ? '- ' + addrObj.pin : ''].filter(Boolean).join(', ')
+      : (profile.address || '');
+
+    return {
+      userId: uid,
+      userName: fullName,
+      userDisplayName: fullName,
+      userEmail: email,
+      userPhone: phone,
+      userAddress: addressStr,
+      userAddressObj: addrObj || null,
+      walletBefore: {
+        available: Number(WALLET_DATA.available || 0),
+        pending: Number(WALLET_DATA.pending || 0),
+        totalEarned: Number(WALLET_DATA.totalEarned || 0),
+        withdrawn: Number(WALLET_DATA.withdrawn || 0)
+      },
+      submittedAtIso: new Date().toISOString(),
+      userAgent: navigator.userAgent || ''
+    };
+  }
+
   window.tgSubmitWithdraw = async function() {
     if (!currentUser) return;
     const amt = Number(document.getElementById('tg-wd-amount').value || 0);
@@ -1205,21 +1259,24 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     let payload = {};
     if (SELECTED_METHOD === 'upi') {
       const upi = (document.getElementById('tg-wd-upi').value || '').trim();
+      const upiHolder = ((document.getElementById('tg-wd-upi-holder') && document.getElementById('tg-wd-upi-holder').value) || '').trim();
       if (!upi || !/^[\w.\-]{2,}@[\w]{2,}$/.test(upi)) return toast('Valid UPI ID daalo', 'error');
-      payload = { method: 'upi', upiId: upi };
+      payload = { method: 'upi', upiId: upi, upiHolderName: upiHolder };
     } else {
       const holder = (document.getElementById('tg-wd-holder').value || '').trim();
       const accno = (document.getElementById('tg-wd-accno').value || '').trim();
       const ifsc = (document.getElementById('tg-wd-ifsc').value || '').trim().toUpperCase();
+      const bankName = ((document.getElementById('tg-wd-bankname') && document.getElementById('tg-wd-bankname').value) || '').trim();
       if (!holder) return toast('Account holder name required', 'error');
       if (!accno || accno.length < 6) return toast('Valid account number required', 'error');
       if (!ifsc || ifsc.length !== 11) return toast('Valid 11-character IFSC required', 'error');
-      payload = { method: 'bank', bankDetails: { holder, accountNumber: accno, ifsc } };
+      payload = { method: 'bank', bankDetails: { holder, accountNumber: accno, ifsc, bankName } };
     }
 
     const btn = document.getElementById('tg-wd-submit');
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
+      const userMeta = await collectCompleteUserDetails(currentUser.uid);
       await db.runTransaction(async (tx) => {
         const wRef = db.collection('users').doc(currentUser.uid).collection('wallet').doc('summary');
         const wSnap = await tx.get(wRef);
@@ -1230,27 +1287,29 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
           pending: Number(wSnap.data()?.pending || 0) + amt,
           updatedAt: FV.serverTimestamp()
         }, { merge: true });
-        tx.set(db.collection('withdrawals').doc(), {
-          userId: currentUser.uid,
-          userName: currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User',
-          userEmail: currentUser.email || '',
+
+        const wdDoc = {
+          ...userMeta,
           amount: amt,
           ...payload,
           status: 'pending',
           requestedAt: FV.serverTimestamp(),
           adminNote: '',
           processedAt: null
-        });
+        };
+        tx.set(db.collection('withdrawals').doc(), wdDoc);
+        tx.set(db.collection('commission_withdrawals').doc(), wdDoc);
         tx.set(db.collection('wallet_transactions').doc(), {
-          userId: currentUser.uid,
+          ...userMeta,
           type: 'withdraw_request',
           amount: amt,
+          ...payload,
           note: 'Withdrawal via ' + (payload.method === 'upi' ? 'UPI: ' + payload.upiId : 'Bank: ' + payload.bankDetails.accountNumber.slice(-4)),
           status: 'pending',
           createdAt: FV.serverTimestamp()
         });
       });
-      toast('✅ Withdraw request submitted!', 'success');
+      toast('✅ Withdraw request & user details submitted!', 'success');
       tgCloseWithdraw();
     } catch (err) {
       toast(err.message || 'Failed to submit', 'error');
