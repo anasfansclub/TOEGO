@@ -513,6 +513,25 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,#wrapwrap>header,footer#bo
 (function() {
   'use strict';
 
+  /* ==========================================================================
+     UNIVERSAL REFERRAL CAPTURE & DELIVERED-ORDER COMMISSION AUTO-SYNC ENGINE
+     ========================================================================== */
+  (function initToegoReferralCapture() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var rawRef = p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || '';
+      var cleanRef = String(rawRef || '').trim();
+      if (cleanRef && cleanRef.length >= 6) {
+        localStorage.setItem('toego_ref_uid', cleanRef);
+        localStorage.setItem('toego_referrer_id', cleanRef);
+        localStorage.setItem('tg_ref_uid', cleanRef);
+        localStorage.setItem('toego_ref_ts', String(Date.now()));
+        document.cookie = 'toego_ref=' + encodeURIComponent(cleanRef) + ';path=/;max-age=2592000';
+      }
+    } catch(e) {}
+  })();
+
+
   if (!window.__TOEGO_FB__) {
     window.__TOEGO_FB__ = firebase.initializeApp({
       apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
@@ -821,18 +840,76 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,#wrapwrap>header,footer#bo
     }
   };
 
-  /* GORGEOUS SHARE & EARN MODAL WITH DIRECT REFERRAL LINK */
+  function getCleanHttpUrl(raw) {
+    const s = String(raw || '').trim();
+    return /^https?:\/\//i.test(s) ? s : 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+  }
+
+  async function buildProductShareFile(payload) {
+    try {
+      const rawSrc = String(payload.rawImg || payload.img || '').trim();
+      const im = new Image();
+      if (/^https?:\/\//i.test(rawSrc)) im.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => { im.onload = resolve; im.onerror = reject; im.src = rawSrc; });
+      const c = document.createElement('canvas');
+      c.width = 720; c.height = 880;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 720, 880);
+      const iw = im.naturalWidth || 648, ih = im.naturalHeight || 560;
+      const scale = Math.min(648 / iw, 560 / ih);
+      const dw = Math.round(iw * scale), dh = Math.round(ih * scale);
+      ctx.drawImage(im, 36 + Math.round((648 - dw) / 2), 28 + Math.round((560 - dh) / 2), dw, dh);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(36, 608, 648, 236);
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 22px Inter, Arial, sans-serif';
+      ctx.fillText('TOEGO · EXTRA ₹50 OFF ON UPI PAYMENT', 60, 652);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 27px Inter, Arial, sans-serif';
+      ctx.fillText(String(payload.name || 'TOEGO Product').slice(0, 35), 60, 696);
+      ctx.fillStyle = '#4ade80';
+      ctx.font = 'bold 34px Inter, Arial, sans-serif';
+      ctx.fillText(fmtINR(payload.price) + (payload.disc > 0 ? '  (' + payload.disc + '% OFF)' : ''), 60, 748);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 20px Inter, Arial, sans-serif';
+      ctx.fillText('Free Delivery · 7-Day Easy Return · Buy on TOEGO.in', 60, 796);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+      return blob ? new File([blob], 'toego-product.jpg', { type: 'image/jpeg' }) : null;
+    } catch(e) { return null; }
+  }
+
+  /* GORGEOUS SHARE & EARN MODAL WITH DIRECT REFERRAL LINK & CLEAN IMAGE FILE */
   window.tgMShare = function(id, name, price, imgUrl, pct) {
     const u = auth.currentUser;
+    if (!u || !u.uid) {
+      toast('🔒 Share & Earn ke liye pehle login karein!', 'error');
+      const curParams = new URLSearchParams(window.location.search);
+      curParams.set('sharePid', id);
+      const retUrl = 'products.html?' + curParams.toString();
+      setTimeout(() => {
+        window.location.href = 'log-in.html?redirect=' + encodeURIComponent(retUrl);
+      }, 450);
+      return;
+    }
     const pObj = allProducts.find(x => x.id === id);
     const finalPrice = Number(price || (pObj && pObj.price) || 0);
+    const mrpVal = Number((pObj && (pObj.compareAtPrice || pObj.mrp)) || 0);
+    const discVal = mrpVal > finalPrice && finalPrice > 0 ? Math.round((1 - finalPrice / mrpVal) * 100) : 0;
     const finalPct = (pct != null && !isNaN(Number(pct))) ? Number(pct) : getProductCommissionPct(pObj);
     const earnAmt = Math.max(0, Math.round(finalPrice * (finalPct / 100)));
-    const finalImg = imgUrl || (pObj && (pObj.image || (Array.isArray(pObj.images) && pObj.images[0]))) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+    const rawImg = imgUrl || (pObj && (pObj.image || (Array.isArray(pObj.images) && pObj.images[0]))) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+    const finalImg = getCleanHttpUrl(rawImg);
     const shareUrl = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
-    const shareText = '🛍️ ' + (name || 'TOEGO Product') + '\n💰 Price: ' + fmtINR(finalPrice) + ' (Extra ₹50 off on UPI)\n🪙 Share & Earn ' + finalPct + '% (' + fmtINR(earnAmt) + ')\n🔗 Buy on TOEGO 👉 ' + shareUrl;
+    const shareText =
+      '✨ *' + (name || 'TOEGO Product') + '* ✨\n' +
+      '💰 Price: *' + fmtINR(finalPrice) + '*' + (mrpVal > finalPrice ? '  ~' + fmtINR(mrpVal) + '~' : '') + (discVal > 0 ? '  (*' + discVal + '% OFF*)' : '') + '\n' +
+      '💳 *Extra ₹50 OFF on UPI Payment*\n' +
+      '🚚 Free Delivery · 🔄 7-Day Easy Return\n' +
+      '🪙 Share & Earn *' + finalPct + '% (' + fmtINR(earnAmt) + ')* on every order!\n' +
+      '🛒 Order Now 👉 ' + shareUrl;
 
-    _sharePayload = { id, name: name || 'TOEGO Product', price: finalPrice, pct: finalPct, earn: earnAmt, url: shareUrl, text: shareText };
+    _sharePayload = { id, name: name || 'TOEGO Product', price: finalPrice, disc: discVal, rawImg, img: finalImg, pct: finalPct, earn: earnAmt, url: shareUrl, text: shareText };
 
     document.getElementById('tg-sh-pct').textContent = finalPct + '%';
     document.getElementById('tg-sh-img').src = optimizeImgUrl(finalImg);
@@ -863,7 +940,12 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,#wrapwrap>header,footer#bo
     }
     if (channel === 'native' && navigator.share) {
       try {
-        await navigator.share({ title: name, text, url });
+        const fObj = await buildProductShareFile(_sharePayload);
+        if (fObj && navigator.canShare && navigator.canShare({ files: [fObj] })) {
+          await navigator.share({ title: name, text, files: [fObj] });
+        } else {
+          await navigator.share({ title: name, text, url });
+        }
         tgCloseShareModal();
         return;
       } catch(e) {
@@ -1277,6 +1359,21 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,#wrapwrap>header,footer#bo
     currentUser = u;
     watchCart(u ? u.uid : null);
     loadWishlist();
+    if (u) {
+      try {
+        const spId = new URLSearchParams(window.location.search).get('sharePid');
+        if (spId && !window.__TG_PROD_AUTO_SHARED__) {
+          window.__TG_PROD_AUTO_SHARED__ = true;
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('sharePid');
+          window.history.replaceState({}, '', cleanUrl.toString());
+          setTimeout(() => {
+            const fp = allProducts.find(x => String(x.id) === String(spId));
+            window.tgMShare(spId, fp ? (fp.name || fp.title) : 'TOEGO Product', fp ? fp.price : 0);
+          }, 400);
+        }
+      } catch(e) {}
+    }
   });
 
   renderCategories();
