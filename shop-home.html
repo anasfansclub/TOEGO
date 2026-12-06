@@ -7293,7 +7293,15 @@
     }
 
     window.tgMShare = function(id, name, price, customPct, customImg) {
-      var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
+      var u = (window.__TG_AUTH__ && window.__TG_AUTH__.currentUser) || (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) || null;
+      if (!u || !u.uid) {
+        toast('🔒 Share & Earn ke liye pehle login karein!', 'error');
+        var retUrl = 'shop-home.html?sharePid=' + encodeURIComponent(id);
+        setTimeout(function() {
+          window.location.href = 'log-in.html?redirect=' + encodeURIComponent(retUrl);
+        }, 450);
+        return;
+      }
       var pObj = allProducts.find(function(x) { return String(x.id) === String(id); });
       var finalPrice = Number(price || (pObj && getProductPrice(pObj)) || 0);
       var mrpVal = pObj ? getProductMrp(pObj) : 0;
@@ -8417,7 +8425,21 @@
             if (hasSavedAdminSession()) setAdminVisible(true);
           }
 
+
           if (u) {
+            try {
+              var spId = new URLSearchParams(window.location.search).get('sharePid');
+              if (spId && !window.__TG_AUTO_SHARED__) {
+                window.__TG_AUTO_SHARED__ = true;
+                var cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('sharePid');
+                window.history.replaceState({}, '', cleanUrl.toString());
+                setTimeout(function() {
+                  var fp = allProducts.find(function(x) { return String(x.id) === String(spId); });
+                  window.tgMShare(spId, fp ? (fp.name || fp.title) : 'TOEGO Product', fp ? getProductPrice(fp) : 0);
+                }, 400);
+              }
+            } catch(e) {}
             if (am) am.href = 'account.html';
             subscribeUserCommissionWallet(dbRef, u.uid);
             if (_unsubCart) _unsubCart();
