@@ -743,9 +743,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 (function() {
   'use strict';
 
-  /* ==========================================================================
-     UNIVERSAL REFERRAL CAPTURE & DELIVERED-ORDER COMMISSION AUTO-SYNC ENGINE
-     ========================================================================== */
   (function initToegoReferralCapture() {
     try {
       var p = new URLSearchParams(window.location.search);
@@ -761,16 +758,11 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     } catch(e) {}
   })();
 
-
-  /* ==========================================================================
-     AUTO-SYNC DELIVERED ORDERS & REFERRALS INTO COMMISSION WALLET (`summary`)
-     ========================================================================== */
   let _syncRunning = false;
   async function syncDeliveredReferralsAndWallet(uid) {
     if (!uid || _syncRunning) return;
     _syncRunning = true;
     try {
-      // 1. Load commission settings (defaultPercent & productOverrides)
       let defaultPct = Number(WALLET_CONFIG.defaultPercent || 5);
       let prodOverrides = {};
       try {
@@ -782,7 +774,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         }
       } catch(e) {}
 
-      // 2. Fetch existing referrals for this referrer (both `referrerId` and `refUid`)
       const [refSnapA, refSnapB] = await Promise.all([
         db.collection('referrals').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
         db.collection('referrals').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] }))
@@ -792,7 +783,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         refMap.set(d.id, { id: d.id, ...d.data() });
       });
 
-      // 3. Fetch orders referred by this user (`referrerId`, `refUid`, `ref`, `referralCode`)
       const orderQueries = [
         db.collection('orders').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
         db.collection('orders').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
@@ -813,10 +803,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         return ['cancelled', 'canceled', 'returned', 'rto', 'failed', 'rejected'].some(k => st.includes(k));
       };
 
-      // 4. For any order with referrerId == uid that does not have a referral doc yet, create one!
       for (const [oid, ord] of orderMap.entries()) {
         const buyerId = String(ord.customerId || ord.userId || ord.uid || '').trim();
-        if (buyerId && buyerId === uid) continue; // Prevent self-referral fraud
+        if (buyerId && buyerId === uid) continue;
 
         const existingRef = Array.from(refMap.values()).find(r => String(r.orderId || '') === oid);
         if (!existingRef) {
@@ -866,20 +855,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
             };
             const added = await db.collection('referrals').add(newRefDoc);
             refMap.set(added.id, { id: added.id, ...newRefDoc });
-            if (targetStatus === 'credited') {
-              await db.collection('wallet_transactions').add({
-                userId: uid,
-                type: 'referral_credited',
-                amount: totalComm,
-                note: 'Commission credited for delivered Order #' + oid.slice(0, 10).toUpperCase(),
-                status: 'credited',
-                relatedId: added.id,
-                createdAt: FV.serverTimestamp()
-              }).catch(() => {});
-            }
           }
         } else {
-          // Existing referral doc: check if linked order is now delivered or cancelled!
           const curSt = String(existingRef.status || 'pending').toLowerCase();
           if (curSt === 'pending' && isDeliveredOrder(ord)) {
             await db.collection('referrals').doc(existingRef.id).update({
@@ -887,15 +864,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
               creditedAt: FV.serverTimestamp()
             });
             existingRef.status = 'credited';
-            await db.collection('wallet_transactions').add({
-              userId: uid,
-              type: 'referral_credited',
-              amount: Number(existingRef.commissionAmount || 0),
-              note: 'Commission credited on delivery (Order #' + oid.slice(0, 10).toUpperCase() + ')',
-              status: 'credited',
-              relatedId: existingRef.id,
-              createdAt: FV.serverTimestamp()
-            }).catch(() => {});
           } else if (curSt === 'pending' && isCancelledOrder(ord)) {
             await db.collection('referrals').doc(existingRef.id).update({
               status: 'cancelled',
@@ -906,38 +874,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         }
       }
 
-      // 5. Also check any remaining pending referrals whose order wasn't in the top 100 order query
-      for (const [rid, r] of refMap.entries()) {
-        if (String(r.status || 'pending').toLowerCase() === 'pending' && r.orderId) {
-          try {
-            const oSnap = await db.collection('orders').doc(String(r.orderId)).get();
-            if (oSnap.exists) {
-              const ord = oSnap.data() || {};
-              if (isDeliveredOrder(ord)) {
-                await db.collection('referrals').doc(rid).update({
-                  status: 'credited',
-                  creditedAt: FV.serverTimestamp()
-                });
-                r.status = 'credited';
-                await db.collection('wallet_transactions').add({
-                  userId: uid,
-                  type: 'referral_credited',
-                  amount: Number(r.commissionAmount || 0),
-                  note: 'Commission credited on delivery (Order #' + String(r.orderId).slice(0, 10).toUpperCase() + ')',
-                  status: 'credited',
-                  relatedId: rid,
-                  createdAt: FV.serverTimestamp()
-                }).catch(() => {});
-              } else if (isCancelledOrder(ord)) {
-                await db.collection('referrals').doc(rid).update({ status: 'cancelled' });
-                r.status = 'cancelled';
-              }
-            }
-          } catch(e) {}
-        }
-      }
-
-      // 6. Reconcile `users/{uid}/wallet/summary` accurately from credited referrals, pending referrals & withdrawals!
       let creditedSum = 0;
       let pendingSum = 0;
       refMap.forEach(r => {
@@ -988,7 +924,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       _syncRunning = false;
     }
   }
-
 
   if (!window.__TOEGO_FB__) {
     window.__TOEGO_FB__ = firebase.initializeApp({
@@ -1501,7 +1436,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     const amt = Number(document.getElementById('tg-wd-amount').value || 0);
     const avail = Number(WALLET_DATA.available || 0);
     const min = Number(WALLET_CONFIG.minWithdraw || 100);
-    if (amt < min) return toast('Minimum ' + fmtINR(min), 'error');
+    if (!amt || amt < min) return toast('Minimum ' + fmtINR(min), 'error');
     if (amt > avail) return toast('Amount exceeds available balance', 'error');
 
     let payload = {};
@@ -1525,39 +1460,42 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     btn.disabled = true; btn.textContent = 'Sending…';
     try {
       const userMeta = await collectCompleteUserDetails(currentUser.uid);
+      const wdDoc = {
+        ...userMeta,
+        amount: amt,
+        ...payload,
+        status: 'pending',
+        requestedAt: FV.serverTimestamp(),
+        adminNote: '',
+        processedAt: null
+      };
+
       await db.runTransaction(async (tx) => {
         const wRef = db.collection('users').doc(currentUser.uid).collection('wallet').doc('summary');
         const wSnap = await tx.get(wRef);
-        const curAvail = Number(wSnap.data()?.available || 0);
+        const curAvail = Number(wSnap.data()?.available ?? WALLET_DATA.available ?? 0);
         if (curAvail < amt) throw new Error('Insufficient balance');
+        const curPend = Number(wSnap.data()?.pending ?? WALLET_DATA.pending ?? 0);
         tx.set(wRef, {
           available: curAvail - amt,
-          pending: Number(wSnap.data()?.pending || 0) + amt,
+          pending: curPend + amt,
           updatedAt: FV.serverTimestamp()
         }, { merge: true });
-
-        const wdDoc = {
-          ...userMeta,
-          amount: amt,
-          ...payload,
-          status: 'pending',
-          requestedAt: FV.serverTimestamp(),
-          adminNote: '',
-          processedAt: null
-        };
         tx.set(db.collection('withdrawals').doc(), wdDoc);
-        tx.set(db.collection('commission_withdrawals').doc(), wdDoc);
-        tx.set(db.collection('wallet_transactions').doc(), {
-          ...userMeta,
-          type: 'withdraw_request',
-          amount: amt,
-          ...payload,
-          note: 'Withdrawal via ' + (payload.method === 'upi' ? 'UPI: ' + payload.upiId : 'Bank: ' + payload.bankDetails.accountNumber.slice(-4)),
-          status: 'pending',
-          createdAt: FV.serverTimestamp()
-        });
       });
-      toast('✅ Withdraw request & user details submitted!', 'success');
+
+      db.collection('commission_withdrawals').add(wdDoc).catch(() => {});
+      db.collection('wallet_transactions').add({
+        ...userMeta,
+        type: 'withdraw_request',
+        amount: amt,
+        ...payload,
+        note: 'Withdrawal via ' + (payload.method === 'upi' ? 'UPI: ' + payload.upiId : 'Bank: ' + payload.bankDetails.accountNumber.slice(-4)),
+        status: 'pending',
+        createdAt: FV.serverTimestamp()
+      }).catch(() => {});
+
+      toast('✅ Withdraw request submitted!', 'success');
       tgCloseWithdraw();
     } catch (err) {
       toast(err.message || 'Failed to submit', 'error');
@@ -1604,7 +1542,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     loadAllData();
   }
 
-  /* Live Theme Sync from Firebase (`siteSettings/shopHome` & `siteSettings/theme`) */
   db.collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
     if (!snap || !snap.exists) return;
     const d = snap.data() || {};
