@@ -743,6 +743,253 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 (function() {
   'use strict';
 
+  /* ==========================================================================
+     UNIVERSAL REFERRAL CAPTURE & DELIVERED-ORDER COMMISSION AUTO-SYNC ENGINE
+     ========================================================================== */
+  (function initToegoReferralCapture() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var rawRef = p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || '';
+      var cleanRef = String(rawRef || '').trim();
+      if (cleanRef && cleanRef.length >= 6) {
+        localStorage.setItem('toego_ref_uid', cleanRef);
+        localStorage.setItem('toego_referrer_id', cleanRef);
+        localStorage.setItem('tg_ref_uid', cleanRef);
+        localStorage.setItem('toego_ref_ts', String(Date.now()));
+        document.cookie = 'toego_ref=' + encodeURIComponent(cleanRef) + ';path=/;max-age=2592000';
+      }
+    } catch(e) {}
+  })();
+
+
+  /* ==========================================================================
+     AUTO-SYNC DELIVERED ORDERS & REFERRALS INTO COMMISSION WALLET (`summary`)
+     ========================================================================== */
+  let _syncRunning = false;
+  async function syncDeliveredReferralsAndWallet(uid) {
+    if (!uid || _syncRunning) return;
+    _syncRunning = true;
+    try {
+      // 1. Load commission settings (defaultPercent & productOverrides)
+      let defaultPct = Number(WALLET_CONFIG.defaultPercent || 5);
+      let prodOverrides = {};
+      try {
+        const cfgSnap = await db.collection('siteSettings').doc('commission').get();
+        if (cfgSnap.exists) {
+          const cd = cfgSnap.data() || {};
+          defaultPct = Number(cd.defaultPercent ?? cd.commissionPercent ?? 5) || 5;
+          prodOverrides = cd.productOverrides || {};
+        }
+      } catch(e) {}
+
+      // 2. Fetch existing referrals for this referrer (both `referrerId` and `refUid`)
+      const [refSnapA, refSnapB] = await Promise.all([
+        db.collection('referrals').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('referrals').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] }))
+      ]);
+      const refMap = new Map();
+      [...refSnapA.docs, ...refSnapB.docs].forEach(d => {
+        refMap.set(d.id, { id: d.id, ...d.data() });
+      });
+
+      // 3. Fetch orders referred by this user (`referrerId`, `refUid`, `ref`, `referralCode`)
+      const orderQueries = [
+        db.collection('orders').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('orders').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('orders').where('ref', '==', uid).limit(100).get().catch(() => ({ docs: [] }))
+      ];
+      const orderSnaps = await Promise.all(orderQueries);
+      const orderMap = new Map();
+      orderSnaps.forEach(s => {
+        (s.docs || []).forEach(d => orderMap.set(d.id, { id: d.id, ...d.data() }));
+      });
+
+      const isDeliveredOrder = (o) => {
+        const st = String(o.status || o.orderStatus || o.deliveryStatus || o.shipmentStatus || '').toLowerCase().trim();
+        return st === 'delivered' || st === 'completed' || st.includes('delivered');
+      };
+      const isCancelledOrder = (o) => {
+        const st = String(o.status || o.orderStatus || o.deliveryStatus || '').toLowerCase().trim();
+        return ['cancelled', 'canceled', 'returned', 'rto', 'failed', 'rejected'].some(k => st.includes(k));
+      };
+
+      // 4. For any order with referrerId == uid that does not have a referral doc yet, create one!
+      for (const [oid, ord] of orderMap.entries()) {
+        const buyerId = String(ord.customerId || ord.userId || ord.uid || '').trim();
+        if (buyerId && buyerId === uid) continue; // Prevent self-referral fraud
+
+        const existingRef = Array.from(refMap.values()).find(r => String(r.orderId || '') === oid);
+        if (!existingRef) {
+          const items = Array.isArray(ord.items) ? ord.items : [];
+          let totalOrderAmt = Number(ord.subtotal || ord.itemsTotal || ord.totalAmount || ord.total || ord.amount || 0);
+          let totalComm = 0;
+          const itemBreakdown = [];
+
+          if (items.length) {
+            let sumItems = 0;
+            items.forEach(it => {
+              const pid = String(it.productId || it.id || '');
+              const linePrice = Number(it.price || 0) * Number(it.qty || 1);
+              sumItems += linePrice;
+              const pct = (pid && prodOverrides[pid] != null) ? Number(prodOverrides[pid]) : defaultPct;
+              const cAmt = Math.round(linePrice * (pct / 100));
+              totalComm += cAmt;
+              itemBreakdown.push({
+                productId: pid,
+                name: it.name || 'Product',
+                qty: Number(it.qty || 1),
+                price: Number(it.price || 0),
+                commissionPercent: pct,
+                commission: cAmt
+              });
+            });
+            if (!totalOrderAmt) totalOrderAmt = sumItems;
+          }
+          if (totalComm <= 0 && totalOrderAmt > 0) {
+            totalComm = Math.round(totalOrderAmt * (defaultPct / 100));
+          }
+          if (totalComm > 0) {
+            const targetStatus = isDeliveredOrder(ord) ? 'credited' : (isCancelledOrder(ord) ? 'cancelled' : 'pending');
+            const newRefDoc = {
+              referrerId: uid,
+              refUid: uid,
+              buyerId: buyerId,
+              buyerName: ord.customerName || ord.shippingAddress?.name || ord.name || 'Customer',
+              orderId: oid,
+              orderAmount: totalOrderAmt,
+              commissionPercent: defaultPct,
+              commissionAmount: totalComm,
+              items: itemBreakdown,
+              status: targetStatus,
+              createdAt: ord.createdAt || FV.serverTimestamp(),
+              ...(targetStatus === 'credited' ? { creditedAt: FV.serverTimestamp() } : {})
+            };
+            const added = await db.collection('referrals').add(newRefDoc);
+            refMap.set(added.id, { id: added.id, ...newRefDoc });
+            if (targetStatus === 'credited') {
+              await db.collection('wallet_transactions').add({
+                userId: uid,
+                type: 'referral_credited',
+                amount: totalComm,
+                note: 'Commission credited for delivered Order #' + oid.slice(0, 10).toUpperCase(),
+                status: 'credited',
+                relatedId: added.id,
+                createdAt: FV.serverTimestamp()
+              }).catch(() => {});
+            }
+          }
+        } else {
+          // Existing referral doc: check if linked order is now delivered or cancelled!
+          const curSt = String(existingRef.status || 'pending').toLowerCase();
+          if (curSt === 'pending' && isDeliveredOrder(ord)) {
+            await db.collection('referrals').doc(existingRef.id).update({
+              status: 'credited',
+              creditedAt: FV.serverTimestamp()
+            });
+            existingRef.status = 'credited';
+            await db.collection('wallet_transactions').add({
+              userId: uid,
+              type: 'referral_credited',
+              amount: Number(existingRef.commissionAmount || 0),
+              note: 'Commission credited on delivery (Order #' + oid.slice(0, 10).toUpperCase() + ')',
+              status: 'credited',
+              relatedId: existingRef.id,
+              createdAt: FV.serverTimestamp()
+            }).catch(() => {});
+          } else if (curSt === 'pending' && isCancelledOrder(ord)) {
+            await db.collection('referrals').doc(existingRef.id).update({
+              status: 'cancelled',
+              processedAt: FV.serverTimestamp()
+            });
+            existingRef.status = 'cancelled';
+          }
+        }
+      }
+
+      // 5. Also check any remaining pending referrals whose order wasn't in the top 100 order query
+      for (const [rid, r] of refMap.entries()) {
+        if (String(r.status || 'pending').toLowerCase() === 'pending' && r.orderId) {
+          try {
+            const oSnap = await db.collection('orders').doc(String(r.orderId)).get();
+            if (oSnap.exists) {
+              const ord = oSnap.data() || {};
+              if (isDeliveredOrder(ord)) {
+                await db.collection('referrals').doc(rid).update({
+                  status: 'credited',
+                  creditedAt: FV.serverTimestamp()
+                });
+                r.status = 'credited';
+                await db.collection('wallet_transactions').add({
+                  userId: uid,
+                  type: 'referral_credited',
+                  amount: Number(r.commissionAmount || 0),
+                  note: 'Commission credited on delivery (Order #' + String(r.orderId).slice(0, 10).toUpperCase() + ')',
+                  status: 'credited',
+                  relatedId: rid,
+                  createdAt: FV.serverTimestamp()
+                }).catch(() => {});
+              } else if (isCancelledOrder(ord)) {
+                await db.collection('referrals').doc(rid).update({ status: 'cancelled' });
+                r.status = 'cancelled';
+              }
+            }
+          } catch(e) {}
+        }
+      }
+
+      // 6. Reconcile `users/{uid}/wallet/summary` accurately from credited referrals, pending referrals & withdrawals!
+      let creditedSum = 0;
+      let pendingSum = 0;
+      refMap.forEach(r => {
+        const st = String(r.status || 'pending').toLowerCase();
+        const c = Number(r.commissionAmount || 0);
+        if (st === 'credited' || st === 'approved') creditedSum += c;
+        else if (st === 'pending') pendingSum += c;
+      });
+
+      const wdSnap = await db.collection('withdrawals').where('userId', '==', uid).limit(100).get().catch(() => ({ docs: [] }));
+      let paidWdSum = 0;
+      let pendingWdSum = 0;
+      (wdSnap.docs || []).forEach(d => {
+        const w = d.data() || {};
+        const st = String(w.status || 'pending').toLowerCase();
+        const a = Number(w.amount || 0);
+        if (st === 'paid') paidWdSum += a;
+        else if (st === 'pending' || st === 'approved' || st === 'processing') pendingWdSum += a;
+      });
+
+      const wRef = db.collection('users').doc(uid).collection('wallet').doc('summary');
+      const wSnap = await wRef.get();
+      const curW = wSnap.exists ? (wSnap.data() || {}) : {};
+      const manualBonus = Number(curW.manualBonus || 0);
+
+      const expectedTotalEarned = creditedSum + manualBonus;
+      const expectedAvailable = Math.max(0, expectedTotalEarned - paidWdSum - pendingWdSum);
+      const expectedPending = pendingSum + pendingWdSum;
+      const expectedWithdrawn = paidWdSum;
+
+      if (
+        Number(curW.available || 0) !== expectedAvailable ||
+        Number(curW.totalEarned || 0) !== expectedTotalEarned ||
+        Number(curW.pending || 0) !== expectedPending ||
+        Number(curW.withdrawn || 0) !== expectedWithdrawn
+      ) {
+        await wRef.set({
+          available: expectedAvailable,
+          pending: expectedPending,
+          totalEarned: expectedTotalEarned,
+          withdrawn: expectedWithdrawn,
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+      }
+    } catch(err) {
+      console.warn('Commission sync warning:', err);
+    } finally {
+      _syncRunning = false;
+    }
+  }
+
+
   if (!window.__TOEGO_FB__) {
     window.__TOEGO_FB__ = firebase.initializeApp({
       apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
@@ -1080,6 +1327,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     loadReferralsLive();
     loadWithdrawalsLive();
     loadOrderCount();
+    syncDeliveredReferralsAndWallet(uid);
   }
 
   async function loadConfigLive() {
