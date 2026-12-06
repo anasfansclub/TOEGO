@@ -7219,36 +7219,52 @@
 
     var _shopSharePayload = null;
 
+    function getCleanHttpUrl(raw) {
+      var s = String(raw || '').trim();
+      if (/^https?:\/\//i.test(s)) return s;
+      return SPOT_DEFAULT_IMG;
+    }
+
     async function buildProductShareFile(payload) {
       try {
-        var imgUrl = payload.img || SPOT_DEFAULT_IMG;
+        var rawSrc = String(payload.rawImg || payload.img || SPOT_DEFAULT_IMG).trim();
         var im = new Image();
-        im.crossOrigin = 'anonymous';
+        if (/^https?:\/\//i.test(rawSrc)) im.crossOrigin = 'anonymous';
         await new Promise(function(resolve, reject) {
           im.onload = resolve;
           im.onerror = reject;
-          im.src = imgUrl;
+          im.src = rawSrc;
         });
+
+        // Build clean shareable JPEG image card (product photo + offer footer)
         var c = document.createElement('canvas');
         c.width = 720; c.height = 880;
         var ctx = c.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 720, 880);
 
-        // Top product photo
-        ctx.drawImage(im, 36, 32, 648, 560);
+        // Fit product photo cleanly without distortion
+        var iw = im.naturalWidth || 648;
+        var ih = im.naturalHeight || 560;
+        var boxW = 648, boxH = 560;
+        var scale = Math.min(boxW / iw, boxH / ih);
+        var dw = Math.round(iw * scale);
+        var dh = Math.round(ih * scale);
+        var dx = 36 + Math.round((boxW - dw) / 2);
+        var dy = 28 + Math.round((boxH - dh) / 2);
+        ctx.drawImage(im, dx, dy, dw, dh);
 
-        // Bottom info card
+        // Bottom info banner
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(36, 610, 648, 234);
+        ctx.fillRect(36, 608, 648, 236);
 
         ctx.fillStyle = '#fde047';
         ctx.font = 'bold 22px Inter, Arial, sans-serif';
-        ctx.fillText('TOEGO · EXTRA ₹50 OFF ON UPI', 60, 654);
+        ctx.fillText('TOEGO · EXTRA ₹50 OFF ON UPI PAYMENT', 60, 652);
 
         ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 28px Inter, Arial, sans-serif';
-        ctx.fillText(String(payload.name || 'TOEGO Product').slice(0, 34), 60, 698);
+        ctx.font = 'bold 27px Inter, Arial, sans-serif';
+        ctx.fillText(String(payload.name || 'TOEGO Product').slice(0, 35), 60, 696);
 
         ctx.fillStyle = '#4ade80';
         ctx.font = 'bold 34px Inter, Arial, sans-serif';
@@ -7257,13 +7273,22 @@
 
         ctx.fillStyle = '#e2e8f0';
         ctx.font = '600 20px Inter, Arial, sans-serif';
-        ctx.fillText('Free Delivery · 7-Day Easy Return · Buy Now on TOEGO', 60, 796);
+        ctx.fillText('Free Delivery · 7-Day Easy Return · Buy on TOEGO.in', 60, 796);
 
-        var blob = await new Promise(function(res) { c.toBlob(res, 'image/jpeg', 0.85); });
+        var blob = await new Promise(function(res) { c.toBlob(res, 'image/jpeg', 0.86); });
         if (!blob) return null;
         return new File([blob], 'toego-product.jpg', { type: 'image/jpeg' });
       } catch(e) {
-        return null;
+        // Fallback: direct fetch if canvas tainted
+        try {
+          var httpSrc = getCleanHttpUrl(payload.img);
+          var resp = await fetch(httpSrc);
+          if (!resp.ok) return null;
+          var b = await resp.blob();
+          return new File([b], 'toego-product.jpg', { type: b.type || 'image/jpeg' });
+        } catch(e2) {
+          return null;
+        }
       }
     }
 
@@ -7276,7 +7301,12 @@
       var descVal = (pObj && (pObj.shortDesc || pObj.description)) ? String(pObj.shortDesc || pObj.description).trim().slice(0, 110) : 'Premium comfort, durable build & value pricing from TOEGO.';
       var pct = (customPct != null && !isNaN(Number(customPct))) ? Number(customPct) : getProductCommissionPct(pObj);
       var earn = Math.max(0, Math.round(finalPrice * (pct / 100)));
-      var finalImg = cardImgUrl(customImg || (pObj && getProductImage(pObj)) || SPOT_DEFAULT_IMG) || SPOT_DEFAULT_IMG;
+
+      // rawImg may be data:image/... for preview/canvas, but NEVER put data:image into share text!
+      var rawProdImg = customImg || (pObj && getProductImage(pObj)) || SPOT_DEFAULT_IMG;
+      var previewImg = cardImgUrl(rawProdImg) || SPOT_DEFAULT_IMG;
+      var cleanHttpImg = getCleanHttpUrl(previewImg);
+
       var url = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
       var text =
         '✨ *' + (name || 'TOEGO Product') + '* ✨\n' +
@@ -7284,10 +7314,9 @@
         '💳 *Extra ₹50 OFF on UPI Payment*\n' +
         '🚚 Free Delivery · 🔄 7-Day Easy Return\n' +
         '🪙 Share & Earn *' + pct + '% (' + fmtINR(earn) + ')* on every order!\n' +
-        '🖼️ Photo: ' + finalImg + '\n' +
         '🛒 Order Now 👉 ' + url;
 
-      _shopSharePayload = { id: id, name: name || 'TOEGO Product', price: finalPrice, mrp: mrpVal, disc: discVal, desc: descVal, img: finalImg, pct: pct, earn: earn, url: url, text: text };
+      _shopSharePayload = { id: id, name: name || 'TOEGO Product', price: finalPrice, mrp: mrpVal, disc: discVal, desc: descVal, rawImg: rawProdImg, img: cleanHttpImg, pct: pct, earn: earn, url: url, text: text };
       var pctEl = document.getElementById('tg-sh-pct');
       var badgeEl = document.getElementById('tg-sh-badge');
       var imgEl = document.getElementById('tg-sh-img');
@@ -7327,12 +7356,25 @@
       var url = _shopSharePayload.url;
       var pct = _shopSharePayload.pct;
 
-      if (channel === 'whatsapp') {
-        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-        return;
-      }
-      if (channel === 'telegram') {
-        window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
+      if (channel === 'whatsapp' || channel === 'telegram') {
+        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (isMobile && navigator.share && navigator.canShare) {
+          try {
+            var mobFile = await buildProductShareFile(_shopSharePayload);
+            if (mobFile && navigator.canShare({ files: [mobFile] })) {
+              await navigator.share({ title: name, text: text, files: [mobFile] });
+              tgCloseShareModal();
+              return;
+            }
+          } catch(e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        if (channel === 'whatsapp') {
+          window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        } else {
+          window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
+        }
         return;
       }
       if (channel === 'native' && navigator.share) {
