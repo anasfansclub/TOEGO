@@ -550,7 +550,7 @@ a{color:inherit;text-decoration:none;}
 
 <div class="tg-modal" id="tg-share-modal">
   <div class="tg-modal-card">
-    <div class="tg-modal-head"><div class="tg-modal-title">Share this product</div><button class="tg-modal-close" onclick="tgCloseShare()">✕</button></div>
+    <div class="tg-modal-head"><div class="tg-modal-title">🪙 Share &amp; Earn Commission</div><button class="tg-modal-close" onclick="tgCloseShare()">✕</button></div>
     <div class="tg-share-grid" id="tg-share-grid"></div>
     <div class="tg-share-url">
       <input type="text" id="tg-share-url-input" readonly>
@@ -667,12 +667,52 @@ a{color:inherit;text-decoration:none;}
 (function(){
   'use strict';
 
+  /* ==========================================================================
+     1. UNIVERSAL REFERRAL CAPTURE ACROSS ALL STORAGE KEYS + COOKIE
+     ========================================================================== */
+  function getStoredReferrerUid() {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      const urlRef = (p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || '').trim();
+      if (urlRef && urlRef.length >= 6) return urlRef;
+
+      const keys = ['toego_ref_uid', 'toego_referrer_id', 'tg_ref_uid'];
+      for (let i = 0; i < keys.length; i++) {
+        const val = (localStorage.getItem(keys[i]) || '').trim();
+        if (val && val.length >= 6) return val;
+      }
+
+      const rawObj = localStorage.getItem('toego_referrer');
+      if (rawObj) {
+        try {
+          const parsed = JSON.parse(rawObj);
+          if (parsed && parsed.uid && String(parsed.uid).trim().length >= 6) return String(parsed.uid).trim();
+        } catch(e) {
+          if (rawObj.trim().length >= 6) return rawObj.trim();
+        }
+      }
+
+      const m = document.cookie.match(/(?:^|;\s*)toego_ref=([^;]+)/);
+      if (m && m[1]) {
+        const cVal = decodeURIComponent(m[1]).trim();
+        if (cVal.length >= 6) return cVal;
+      }
+    } catch(e) {}
+    return '';
+  }
+
   (function tgCaptureReferralEarly(){
     try {
       const p = new URLSearchParams(window.location.search);
-      const ref = p.get('ref');
-      if (ref && ref.length > 10) {
-        localStorage.setItem('toego_referrer', JSON.stringify({ uid: ref, ts: Date.now() }));
+      const rawRef = p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || '';
+      const cleanRef = String(rawRef || '').trim();
+      if (cleanRef && cleanRef.length >= 6) {
+        localStorage.setItem('toego_referrer', JSON.stringify({ uid: cleanRef, ts: Date.now() }));
+        localStorage.setItem('toego_ref_uid', cleanRef);
+        localStorage.setItem('toego_referrer_id', cleanRef);
+        localStorage.setItem('tg_ref_uid', cleanRef);
+        localStorage.setItem('toego_ref_ts', String(Date.now()));
+        document.cookie = 'toego_ref=' + encodeURIComponent(cleanRef) + ';path=/;max-age=2592000';
       }
     } catch(e) {}
   })();
@@ -693,6 +733,220 @@ a{color:inherit;text-decoration:none;}
 
   try { db.settings({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED, merge: true }); } catch(e) {}
   try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch(e) {}
+
+  /* ==========================================================================
+     2. AUTO-SYNC DELIVERED ORDERS & REFERRALS INTO BOTH WALLETS (SHOP + COMMISSION)
+     ========================================================================== */
+  let _syncRunning = false;
+  async function syncUserCommissionWallets(uid) {
+    if (!uid || _syncRunning) return;
+    _syncRunning = true;
+    try {
+      let defaultPct = Number(COMMISSION_CONFIG.defaultPercent || 5);
+      let prodOverrides = COMMISSION_CONFIG.productOverrides || {};
+      try {
+        const cfgSnap = await db.collection('siteSettings').doc('commission').get();
+        if (cfgSnap.exists) {
+          const cd = cfgSnap.data() || {};
+          defaultPct = Number(cd.defaultPercent ?? cd.commissionPercent ?? 5) || 5;
+          prodOverrides = cd.productOverrides || {};
+        }
+      } catch(e) {}
+
+      const [refSnapA, refSnapB] = await Promise.all([
+        db.collection('referrals').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('referrals').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] }))
+      ]);
+      const refMap = new Map();
+      [...refSnapA.docs, ...refSnapB.docs].forEach(d => refMap.set(d.id, { id: d.id, ...d.data() }));
+
+      const orderSnaps = await Promise.all([
+        db.collection('orders').where('referrerId', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('orders').where('refUid', '==', uid).limit(100).get().catch(() => ({ docs: [] })),
+        db.collection('orders').where('ref', '==', uid).limit(100).get().catch(() => ({ docs: [] }))
+      ]);
+      const orderMap = new Map();
+      orderSnaps.forEach(s => (s.docs || []).forEach(d => orderMap.set(d.id, { id: d.id, ...d.data() })));
+
+      const isDeliveredOrder = (o) => {
+        const st = String(o.status || o.orderStatus || o.deliveryStatus || o.shipmentStatus || '').toLowerCase().trim();
+        return st === 'delivered' || st === 'completed' || st.includes('delivered');
+      };
+      const isCancelledOrder = (o) => {
+        const st = String(o.status || o.orderStatus || o.deliveryStatus || '').toLowerCase().trim();
+        return ['cancelled', 'canceled', 'returned', 'rto', 'failed', 'rejected'].some(k => st.includes(k));
+      };
+
+      for (const [oid, ord] of orderMap.entries()) {
+        const buyerId = String(ord.customerId || ord.userId || ord.uid || '').trim();
+        if (buyerId && buyerId === uid) continue;
+
+        const existingRef = Array.from(refMap.values()).find(r => String(r.orderId || '') === oid);
+        if (!existingRef) {
+          const items = Array.isArray(ord.items) ? ord.items : [];
+          let totalOrderAmt = Number(ord.subtotal || ord.itemsTotal || ord.totalAmount || ord.total || ord.amount || 0);
+          let totalComm = 0;
+          const itemBreakdown = [];
+
+          if (items.length) {
+            let sumItems = 0;
+            items.forEach(it => {
+              const pid = String(it.productId || it.id || '');
+              const linePrice = Number(it.price || 0) * Number(it.qty || 1);
+              sumItems += linePrice;
+              const pct = (pid && prodOverrides[pid] != null) ? Number(prodOverrides[pid]) : defaultPct;
+              const cAmt = Math.round(linePrice * (pct / 100));
+              totalComm += cAmt;
+              itemBreakdown.push({
+                productId: pid,
+                name: it.name || 'Product',
+                qty: Number(it.qty || 1),
+                price: Number(it.price || 0),
+                commissionPercent: pct,
+                commission: cAmt
+              });
+            });
+            if (!totalOrderAmt) totalOrderAmt = sumItems;
+          }
+          if (totalComm <= 0 && totalOrderAmt > 0) {
+            totalComm = Math.round(totalOrderAmt * (defaultPct / 100));
+          }
+          if (totalComm > 0) {
+            const targetStatus = isDeliveredOrder(ord) ? 'credited' : (isCancelledOrder(ord) ? 'cancelled' : 'pending');
+            const newRefDoc = {
+              referrerId: uid,
+              refUid: uid,
+              buyerId: buyerId,
+              buyerName: ord.customerName || ord.shippingAddress?.name || ord.name || 'Customer',
+              orderId: oid,
+              orderAmount: totalOrderAmt,
+              commissionPercent: defaultPct,
+              commissionAmount: totalComm,
+              items: itemBreakdown,
+              status: targetStatus,
+              createdAt: ord.createdAt || FV.serverTimestamp(),
+              ...(targetStatus === 'credited' ? { creditedAt: FV.serverTimestamp() } : {})
+            };
+            const added = await db.collection('referrals').add(newRefDoc);
+            refMap.set(added.id, { id: added.id, ...newRefDoc });
+            if (targetStatus === 'credited') {
+              await db.collection('wallet_transactions').add({
+                userId: uid,
+                type: 'referral_credited',
+                amount: totalComm,
+                note: 'Commission credited for delivered Order #' + oid.slice(0, 10).toUpperCase(),
+                status: 'credited',
+                relatedId: added.id,
+                createdAt: FV.serverTimestamp()
+              }).catch(() => {});
+            }
+          }
+        } else {
+          const curSt = String(existingRef.status || 'pending').toLowerCase();
+          if (curSt === 'pending' && isDeliveredOrder(ord)) {
+            await db.collection('referrals').doc(existingRef.id).update({
+              status: 'credited',
+              creditedAt: FV.serverTimestamp()
+            });
+            existingRef.status = 'credited';
+            await db.collection('wallet_transactions').add({
+              userId: uid,
+              type: 'referral_credited',
+              amount: Number(existingRef.commissionAmount || 0),
+              note: 'Commission credited on delivery (Order #' + oid.slice(0, 10).toUpperCase() + ')',
+              status: 'credited',
+              relatedId: existingRef.id,
+              createdAt: FV.serverTimestamp()
+            }).catch(() => {});
+          } else if (curSt === 'pending' && isCancelledOrder(ord)) {
+            await db.collection('referrals').doc(existingRef.id).update({
+              status: 'cancelled',
+              processedAt: FV.serverTimestamp()
+            });
+            existingRef.status = 'cancelled';
+          }
+        }
+      }
+
+      for (const [rid, r] of refMap.entries()) {
+        if (String(r.status || 'pending').toLowerCase() === 'pending' && r.orderId) {
+          try {
+            const oSnap = await db.collection('orders').doc(String(r.orderId)).get();
+            if (oSnap.exists) {
+              const ord = oSnap.data() || {};
+              if (isDeliveredOrder(ord)) {
+                await db.collection('referrals').doc(rid).update({
+                  status: 'credited',
+                  creditedAt: FV.serverTimestamp()
+                });
+                r.status = 'credited';
+              } else if (isCancelledOrder(ord)) {
+                await db.collection('referrals').doc(rid).update({ status: 'cancelled' });
+                r.status = 'cancelled';
+              }
+            }
+          } catch(e) {}
+        }
+      }
+
+      let creditedSum = 0;
+      let pendingSum = 0;
+      refMap.forEach(r => {
+        const st = String(r.status || 'pending').toLowerCase();
+        const c = Number(r.commissionAmount || 0);
+        if (st === 'credited' || st === 'approved') creditedSum += c;
+        else if (st === 'pending') pendingSum += c;
+      });
+
+      const wdSnap = await db.collection('withdrawals').where('userId', '==', uid).limit(100).get().catch(() => ({ docs: [] }));
+      let paidWdSum = 0;
+      let pendingWdSum = 0;
+      (wdSnap.docs || []).forEach(d => {
+        const w = d.data() || {};
+        const st = String(w.status || 'pending').toLowerCase();
+        const a = Number(w.amount || 0);
+        if (st === 'paid') paidWdSum += a;
+        else if (st === 'pending' || st === 'approved' || st === 'processing') pendingWdSum += a;
+      });
+
+      const wRef = db.collection('users').doc(uid).collection('wallet').doc('summary');
+      const wSnap = await wRef.get();
+      const curW = wSnap.exists ? (wSnap.data() || {}) : {};
+      const manualBonus = Number(curW.manualBonus || 0);
+
+      const expectedTotalEarned = creditedSum + manualBonus;
+      const expectedAvailable = Math.max(0, expectedTotalEarned - paidWdSum - pendingWdSum);
+      const expectedPending = pendingSum + pendingWdSum;
+      const expectedWithdrawn = paidWdSum;
+
+      try {
+        localStorage.setItem('toego_commission_wallet_bal', String(expectedAvailable));
+        localStorage.setItem('tg_comm_wallet_' + uid, JSON.stringify({
+          data: { available: expectedAvailable, pending: expectedPending, totalEarned: expectedTotalEarned, withdrawn: expectedWithdrawn },
+          ts: Date.now()
+        }));
+      } catch(e) {}
+
+      if (
+        Number(curW.available || 0) !== expectedAvailable ||
+        Number(curW.totalEarned || 0) !== expectedTotalEarned ||
+        Number(curW.pending || 0) !== expectedPending ||
+        Number(curW.withdrawn || 0) !== expectedWithdrawn
+      ) {
+        await wRef.set({
+          available: expectedAvailable,
+          pending: expectedPending,
+          totalEarned: expectedTotalEarned,
+          withdrawn: expectedWithdrawn,
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+      }
+    } catch(err) {
+      console.warn('Product page wallet sync:', err);
+    } finally {
+      _syncRunning = false;
+    }
+  }
 
   const GUEST_CART = 'toego_cart_guest';
   const PROD_CACHE_PREFIX = 'toego_prod_v2_';
@@ -827,13 +1081,13 @@ a{color:inherit;text-decoration:none;}
     try { localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(d)); } catch(e) {}
   }).catch(() => {});
 
-  db.collection('siteSettings').doc('commission').get().then(s => {
-    if (!s.exists) return;
+  db.collection('siteSettings').doc('commission').onSnapshot(s => {
+    if (!s || !s.exists) return;
     const d = s.data() || {};
-    COMMISSION_CONFIG.defaultPercent = Number(d.defaultPercent || 5);
+    COMMISSION_CONFIG.defaultPercent = Number(d.defaultPercent ?? d.commissionPercent ?? 5);
     COMMISSION_CONFIG.productOverrides = d.productOverrides || {};
     try { if (PRODUCT) renderCommissionBadge(); } catch(e) {}
-  }).catch(() => {});
+  }, () => {});
 
   function getProductCommissionPct() {
     if (!PRODUCT) return Number(COMMISSION_CONFIG.defaultPercent || 5);
@@ -843,18 +1097,17 @@ a{color:inherit;text-decoration:none;}
 
   function renderCommissionBadge() {
     const el = document.getElementById('tg-commission-badge');
-    if (!el) return;
-    if (!currentUser || !PRODUCT) { el.innerHTML = ''; return; }
+    if (!el || !PRODUCT) return;
     const commPct = getProductCommissionPct();
     const commAmt = Math.round(Number(PRODUCT.price || 0) * commPct / 100);
     if (commPct <= 0 || commAmt <= 0) { el.innerHTML = ''; return; }
     el.innerHTML = '<div style="background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1.5px solid #ffe500;border-radius:12px;padding:12px 14px;margin:14px 0;display:flex;align-items:center;gap:10px;">' +
-      '<div style="font-size:22px;">💰</div>' +
+      '<div style="font-size:22px;">🪙</div>' +
       '<div style="flex:1;min-width:0;">' +
-        '<div style="font-size:12.5px;font-weight:800;color:#856404;">Earn commission on sharing!</div>' +
-        '<div style="font-size:11.5px;color:#856404;margin-top:2px;line-height:1.4;">Get <b>' + commPct + '% (' + inr(commAmt) + ')</b> in your wallet when someone buys through your share link</div>' +
+        '<div style="font-size:12.5px;font-weight:800;color:#856404;">Share &amp; Earn ' + commPct + '% (' + inr(commAmt) + ') Commission!</div>' +
+        '<div style="font-size:11.5px;color:#856404;margin-top:2px;line-height:1.4;">Share your link with friends — ' + inr(commAmt) + ' credits directly to your Shop &amp; Commission Wallet on delivery!</div>' +
       '</div>' +
-      '<button onclick="tgOpenShare()" style="background:var(--tg-hero-mid);color:#fff;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:800;border:none;cursor:pointer;white-space:nowrap;">Share</button>' +
+      '<button onclick="tgOpenShare()" style="background:var(--tg-hero-mid);color:#fff;padding:8px 13px;border-radius:8px;font-size:11.5px;font-weight:900;border:none;cursor:pointer;white-space:nowrap;">Share</button>' +
     '</div>';
   }
 
@@ -1534,19 +1787,37 @@ a{color:inherit;text-decoration:none;}
     }, 600);
   };
 
+  /* ==========================================================================
+     3. SHARE & EARN WITH MANDATORY LOGIN REDIRECT & AUTO-REOPEN AFTER LOGIN
+     ========================================================================== */
   window.tgOpenShare = function() {
     if (!PRODUCT) return;
-    const refQ = currentUser ? '&ref=' + encodeURIComponent(currentUser.uid) : '';
-    const url = window.location.origin + window.location.pathname + '?id=' + PRODUCT.id + refQ;
+    if (!currentUser || !currentUser.uid) {
+      toast('🔒 Share & Earn ke liye pehle login karein!', 'error');
+      const retUrl = 'product.html?id=' + encodeURIComponent(PRODUCT.id) + '&shareOpen=1';
+      setTimeout(() => {
+        window.location.href = 'log-in.html?redirect=' + encodeURIComponent(retUrl);
+      }, 450);
+      return;
+    }
+
+    const refQ = '&ref=' + encodeURIComponent(currentUser.uid);
+    const url = window.location.origin + window.location.pathname + '?id=' + encodeURIComponent(PRODUCT.id) + refQ;
     const name = PRODUCT.name || 'Product';
     const price = Number(PRODUCT.price || 0);
+    const mrp = Number(PRODUCT.compareAtPrice || PRODUCT.mrp || 0);
+    const off = mrp > price && price > 0 ? Math.round((1 - price / mrp) * 100) : 0;
     const commPct = getProductCommissionPct();
     const commAmt = Math.round(price * commPct / 100);
 
-    let text = '🛍️ ' + name + '\n💰 ₹' + price.toLocaleString('en-IN') + '\n🔗 Buy on TOEGO: ' + url;
-    if (currentUser && commPct > 0) {
-      text += '\n\n💸 Use my link and I earn ' + commPct + '% commission!';
-    }
+    const text =
+      '✨ *' + name + '* ✨\n' +
+      '💰 Price: *' + inr(price) + '*' + (mrp > price ? '  ~' + inr(mrp) + '~' : '') + (off > 0 ? '  (*' + off + '% OFF*)' : '') + '\n' +
+      '💳 *Extra ₹50 OFF on UPI Payment*\n' +
+      '🚚 Free Delivery · 🔄 7-Day Easy Return\n' +
+      (commPct > 0 ? ('🪙 Share & Earn *' + commPct + '% (' + inr(commAmt) + ')* on every order!\n') : '') +
+      '🛒 Order Now 👉 ' + url;
+
     document.getElementById('tg-share-url-input').value = url;
 
     const grid = document.getElementById('tg-share-grid');
@@ -1576,21 +1847,14 @@ a{color:inherit;text-decoration:none;}
       const head = modal.querySelector('.tg-modal-head');
       if (head) head.insertAdjacentElement('afterend', banner);
     }
-    if (currentUser && commPct > 0) {
+    if (commPct > 0) {
       banner.innerHTML = '<div style="padding:14px 16px;background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1.5px solid #ffe500;border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:12px;">' +
-        '<div style="font-size:28px;">💰</div>' +
+        '<div style="font-size:28px;">🪙</div>' +
         '<div style="flex:1;min-width:0;">' +
-          '<div style="font-size:13px;font-weight:800;color:#856404;">You earn commission!</div>' +
-          '<div style="font-size:11.5px;color:#856404;margin-top:3px;line-height:1.4;">When someone buys via your link, you earn <b>' + commPct + '% (' + inr(commAmt) + ')</b> in your wallet</div>' +
+          '<div style="font-size:13px;font-weight:800;color:#856404;">You earn ' + commPct + '% (' + inr(commAmt) + ')!</div>' +
+          '<div style="font-size:11.5px;color:#856404;margin-top:3px;line-height:1.4;">When someone buys via your link, <b>' + inr(commAmt) + '</b> credits into your Shop &amp; Commission Wallet on delivery!</div>' +
         '</div>' +
-        '<div style="background:#ffe500;color:#0f172a;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap;">' + commPct + '%</div>' +
-      '</div>';
-      banner.style.display = 'block';
-    } else if (!currentUser && commPct > 0) {
-      banner.innerHTML = '<div style="padding:14px 16px;background:var(--tg-primary-light);border:1.5px solid var(--tg-hero-mid);border-radius:10px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">' +
-        '<div style="font-size:22px;">🔐</div>' +
-        '<div style="flex:1;font-size:12px;color:var(--tg-hero-top);font-weight:600;line-height:1.4;">Login to earn <b>' + commPct + '% commission</b> when you share this product</div>' +
-        '<a href="log-in.html" style="background:var(--tg-hero-mid);color:#fff;padding:6px 12px;border-radius:8px;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap;">Login</a>' +
+        '<div style="background:#ffe500;color:#0f172a;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap;">' + commPct + '% LIVE</div>' +
       '</div>';
       banner.style.display = 'block';
     } else {
@@ -1609,10 +1873,10 @@ a{color:inherit;text-decoration:none;}
     const url = input.value;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(() => toast('✓ Link copied!', 'success'));
+        navigator.clipboard.writeText(url).then(() => toast('✓ Referral link copied! Earn commission on order', 'success'));
       } else {
         input.select(); document.execCommand('copy');
-        toast('✓ Link copied!', 'success');
+        toast('✓ Referral link copied!', 'success');
       }
     } catch(e) { toast('Copy failed', 'error'); }
   };
@@ -2566,13 +2830,16 @@ a{color:inherit;text-decoration:none;}
   function buildCartItem() {
     const sellerId = PRODUCT.sellerId || PRODUCT.seller_id || PRODUCT.sid || PRODUCT.sellerUid || '';
     const sellerName = PRODUCT.sellerName || PRODUCT.shopName || (PRODUCT.seller && PRODUCT.seller.shopName) || '';
+    const refUid = getStoredReferrerUid();
+    const safeRefUid = (refUid && (!currentUser || refUid !== currentUser.uid)) ? refUid : '';
     return {
       productId: PRODUCT.id, name: PRODUCT.name || 'Product',
       price: Number(PRODUCT.price||0), mrp: Number(PRODUCT.compareAtPrice || PRODUCT.mrp || 0),
       image: (PRODUCT.images && PRODUCT.images[0]) || PRODUCT.image || '',
       qty: QTY, size: SELECTED_SIZE || '', color: SELECTED_COLOR || '',
       weight: Number(PRODUCT.weight||0), gst: Number(PRODUCT.gst||0),
-      sellerId, sellerName
+      sellerId, sellerName,
+      ...(safeRefUid ? { referrerId: safeRefUid, refUid: safeRefUid } : {})
     };
   }
 
@@ -2662,6 +2929,8 @@ a{color:inherit;text-decoration:none;}
     if (btn) { btn.disabled = true; btn.innerHTML = '⚡ Processing...'; }
     const item = buildCartItem();
     const docId = PRODUCT.id + '|' + (SELECTED_SIZE || '') + '|' + (SELECTED_COLOR || '');
+    const refUid = getStoredReferrerUid();
+    const refParam = (refUid && (!currentUser || refUid !== currentUser.uid)) ? ('&ref=' + encodeURIComponent(refUid)) : '';
     try { sessionStorage.setItem('toego_buy_now_doc', docId); } catch(e) {}
     try { sessionStorage.setItem('toego_buy_now_qty', String(QTY)); } catch(e) {}
     try {
@@ -2678,7 +2947,7 @@ a{color:inherit;text-decoration:none;}
         localStorage.setItem(GUEST_CART, JSON.stringify(cart));
       } catch(e) {}
       setTimeout(() => {
-        location.href = 'log-in.html?redirect=' + encodeURIComponent('cart.html?buynow=' + encodeURIComponent(docId));
+        location.href = 'log-in.html?redirect=' + encodeURIComponent('cart.html?buynow=' + encodeURIComponent(docId) + refParam);
       }, 80);
       return;
     }
@@ -2692,7 +2961,7 @@ a{color:inherit;text-decoration:none;}
       }, { merge: true }).catch(() => {});
     } catch(e) {}
     setTimeout(() => {
-      location.href = 'cart.html?buynow=' + encodeURIComponent(docId);
+      location.href = 'cart.html?buynow=' + encodeURIComponent(docId) + refParam;
     }, 80);
   };
 
@@ -2825,6 +3094,18 @@ a{color:inherit;text-decoration:none;}
       try { renderAllProducts(); } catch(e) {}
     }
     setupAllProductsLazy();
+
+    // Auto-reopen Share modal if user just logged in from Share button
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('shareOpen') === '1' && currentUser && currentUser.uid && !window.__TG_PROD_PAGE_AUTO_SHARED__) {
+        window.__TG_PROD_PAGE_AUTO_SHARED__ = true;
+        const cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete('shareOpen');
+        window.history.replaceState({}, '', cleanUrl.toString());
+        setTimeout(() => { window.tgOpenShare(); }, 350);
+      }
+    } catch(e) {}
   }
 
   function subscribeProductDoc(pid) {
@@ -2849,6 +3130,19 @@ a{color:inherit;text-decoration:none;}
     watchCart(u ? u.uid : null);
     updateWishlistBadge();
     try { renderCommissionBadge(); } catch(e) {}
+    if (u && u.uid) {
+      syncUserCommissionWallets(u.uid);
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        if (sp.get('shareOpen') === '1' && PRODUCT && !window.__TG_PROD_PAGE_AUTO_SHARED__) {
+          window.__TG_PROD_PAGE_AUTO_SHARED__ = true;
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('shareOpen');
+          window.history.replaceState({}, '', cleanUrl.toString());
+          setTimeout(() => { window.tgOpenShare(); }, 350);
+        }
+      } catch(e) {}
+    }
     if (PRODUCT && PRODUCT.id && wasLoggedIn !== !!u) {
       _eligibilityRetryCount = 0;
       setTimeout(() => { try { checkReviewEligibility(PRODUCT.id); } catch(e) {} }, 300);
