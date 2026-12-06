@@ -47,7 +47,7 @@
     23: { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#fed7aa', badge:'#ea580c', fg:'#ffffff', anim:'sun' },
     24: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#dc2626', fg:'#ffffff', anim:'sparks' },
     25: { top:'#3b0764', mid:'#9333ea', tint:'#f3e8ff', accent:'#ffe500', badge:'#9333ea', fg:'#ffffff', anim:'confetti' },
-    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde68a', anim:'stars' },
+    26: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#6d28d9', fg:'#fde08a', anim:'stars' },
     27: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#fb641b', fg:'#ffffff', anim:'waves' },
     28: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#059669', fg:'#ffffff', anim:'rain' },
     29: { top:'#14532d', mid:'#16a34a', tint:'#dcfce7', accent:'#86efac', badge:'#16a34a', fg:'#ffffff', anim:'sun' },
@@ -414,10 +414,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   <div class="tg-container" id="tg-container">
     <div class="tg-left" id="tg-left">
       <div class="tg-referral-bar" id="tg-referral-bar" style="display:none;background:linear-gradient(135deg,#fff8e1,#fff3cd);border:1.5px solid #ffe500;border-radius:12px;padding:12px 14px;margin-bottom:10px;align-items:center;gap:10px;">
-        <div style="font-size:22px;">💰</div>
+        <div style="font-size:22px;">🪙</div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:12.5px;font-weight:800;color:#856404;">Referred by a friend</div>
-          <div style="font-size:11px;color:#856404;margin-top:2px;line-height:1.4;">They will earn commission when you order</div>
+          <div style="font-size:11px;color:#856404;margin-top:2px;line-height:1.4;">Commission will be credited to their wallet once your order is delivered</div>
         </div>
       </div>
       <div id="tg-referral-warning" style="display:none;background:#fff3cd;border:1.5px solid #ffc107;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:12px;color:#856404;line-height:1.4;">
@@ -632,7 +632,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         <div class="tg-pay-opt-icon cod">💵</div>
         <div class="tg-pay-opt-body">
           <div class="tg-pay-opt-title">Cash on Delivery</div>
-          <div class="tg-pay-opt-desc" id="tg-cod-desc">Pay when order arrives</div>
+          <div class="tg-pay-opt-desc" id="tg-cod-desc">Available for orders up to ₹500</div>
         </div>
         <div class="tg-pay-opt-radio"></div>
       </div>
@@ -857,23 +857,35 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   (function tgCaptureReferral(){
     try {
       const p = new URLSearchParams(window.location.search);
-      const ref = sanitizePlainText(p.get('ref') || p.get('reelRef') || '', 64);
+      const ref = sanitizePlainText(p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || p.get('reelRef') || '', 64);
       const reelId = sanitizePlainText(p.get('reelId') || '', 80);
-      if (ref && ref.length > 4) {
+      if (ref && ref.length >= 6) {
         localStorage.setItem('toego_referrer', JSON.stringify({ uid: ref, reelId: reelId, ts: Date.now() }));
-        localStorage.setItem('toego_reel_commission_ref', JSON.stringify({ referrerId: ref, reelId: reelId, commissionAmount: 1, ts: Date.now() }));
+        localStorage.setItem('toego_ref_uid', ref);
+        localStorage.setItem('toego_referrer_id', ref);
+        localStorage.setItem('tg_ref_uid', ref);
+        localStorage.setItem('toego_reel_commission_ref', JSON.stringify({ referrerId: ref, reelId: reelId, ts: Date.now() }));
       }
     } catch(e) {}
   })();
 
   function tgGetReferrer(){
     try {
+      const p = new URLSearchParams(window.location.search);
+      const urlRef = sanitizePlainText(p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || p.get('reelRef') || '', 64);
+      if (urlRef && urlRef.length >= 6) return urlRef;
+
       const raw = localStorage.getItem('toego_referrer');
       if (raw) {
         const r = JSON.parse(raw);
         if (r && r.uid && (Date.now() - r.ts <= 30 * 24 * 60 * 60 * 1000)) {
           return sanitizePlainText(r.uid, 64);
         }
+      }
+      const keys = ['toego_ref_uid', 'toego_referrer_id', 'tg_ref_uid'];
+      for (let i = 0; i < keys.length; i++) {
+        const val = sanitizePlainText(localStorage.getItem(keys[i]) || '', 64);
+        if (val && val.length >= 6) return val;
       }
       const reelRaw = localStorage.getItem('toego_reel_commission_ref');
       if (reelRaw) {
@@ -915,7 +927,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   const DELETED_CART_TTL = 45000;
   const NS_MARK = '__no_';
   const PENDING_QTY_TTL = 8000;
-  let COD_LIMIT = 500;
+  const COD_LIMIT = 500; // Strict ₹500 COD limit: orders > ₹500 hide/lock COD
   let _lastOrderAttempt = 0;
   const ORDER_COOLDOWN_MS = 5000;
 
@@ -956,12 +968,34 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     codEnabled: true, freeDeliveryAbove: 0, deliveryCharge: 0
   };
   var SELLER_GLOBAL = { commissionPercent: 0 };
+  var COMMISSION_SETTINGS = { defaultPercent: 5, productOverrides: {} };
+
+  async function loadCommissionSettings() {
+    try {
+      const snap = await db.collection('siteSettings').doc('commission').get({ source: 'cache' }).catch(() => db.collection('siteSettings').doc('commission').get());
+      if (snap && snap.exists) {
+        const d = snap.data() || {};
+        COMMISSION_SETTINGS.defaultPercent = Number(d.defaultPercent ?? d.commissionPercent ?? 5) || 5;
+        COMMISSION_SETTINGS.productOverrides = d.productOverrides || {};
+      }
+    } catch(e) {}
+  }
 
   function applyPaymentUI() {
     const gstRow = document.getElementById('tg-price-gst-row');
     if (gstRow) gstRow.style.display = SETTINGS.gstEnabled ? 'flex' : 'none';
+    const grandAmt = Number(calcTotals().grand || 0);
+    const codAllowed = SETTINGS.codEnabled && grandAmt <= COD_LIMIT;
     const codOpt = document.getElementById('tg-cod-opt');
-    if (codOpt) codOpt.style.display = SETTINGS.codEnabled ? 'flex' : 'none';
+    if (codOpt) {
+      codOpt.style.display = codAllowed ? 'flex' : 'none';
+      codOpt.style.opacity = codAllowed ? '1' : '0.45';
+      codOpt.style.pointerEvents = codAllowed ? 'auto' : 'none';
+    }
+    if (!codAllowed && pendingPayMethod === 'cod') {
+      pendingPayMethod = 'razorpay';
+      document.querySelectorAll('.tg-pay-opt').forEach(el => el.classList.toggle('active', el.dataset.method === 'razorpay'));
+    }
   }
 
   async function loadPaymentSettings() {
@@ -977,14 +1011,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         SETTINGS.gstPercent = Number(d.gstPercent || 18);
         SETTINGS.gstIncludedInPrice = d.gstIncludedInPrice === true;
         SETTINGS.codEnabled = d.codEnabled !== false;
-      }
-    } catch(e) {}
-    try {
-      const ps = await db.collection('siteSettings').doc('policy')
-        .get({ source: 'cache' }).catch(() => db.collection('siteSettings').doc('policy').get());
-      if (ps && ps.exists) {
-        const pd = ps.data() || {};
-        if (pd.codLimit != null) COD_LIMIT = Number(pd.codLimit) || 500;
       }
     } catch(e) {}
     try { applyPaymentUI(); } catch(e) {}
@@ -1008,10 +1034,11 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }, () => {});
     } catch(e) {}
     try {
-      db.collection('siteSettings').doc('policy').onSnapshot(snap => {
+      db.collection('siteSettings').doc('commission').onSnapshot(snap => {
         if (!snap || !snap.exists) return;
-        const pd = snap.data() || {};
-        if (pd.codLimit != null) COD_LIMIT = Number(pd.codLimit) || 500;
+        const d = snap.data() || {};
+        COMMISSION_SETTINGS.defaultPercent = Number(d.defaultPercent ?? d.commissionPercent ?? 5) || 5;
+        COMMISSION_SETTINGS.productOverrides = d.productOverrides || {};
       }, () => {});
     } catch(e) {}
   }
@@ -1030,10 +1057,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   function watchSellerGlobal() {
     try {
       db.collection('siteSettings').doc('seller').onSnapshot(snap => {
-        if (snap && snap.exists) {
-          SELLER_GLOBAL.commissionPercent = Number((snap.data() || {}).commissionPercent || 0);
-          try { if (typeof updateTotals === 'function') updateTotals(); } catch(e) {}
-        }
+        if (!snap || !snap.exists) return;
+        SELLER_GLOBAL.commissionPercent = Number((snap.data() || {}).commissionPercent || 0);
+        try { if (typeof updateTotals === 'function') updateTotals(); } catch(e) {}
       }, () => {});
     } catch(e) {}
   }
@@ -2633,18 +2659,33 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   window.tgOpenPayModal = function() {
     const t = calcTotals();
     document.getElementById('tg-pay-amount').textContent = fmtINR(t.grand);
-    const codOpt = document.getElementById('tg-cod-opt'), codDesc = document.getElementById('tg-cod-desc');
-    const overLimit = t.grand > COD_LIMIT;
-    if (codOpt) { codOpt.style.opacity = overLimit ? '0.45' : '1'; codOpt.style.pointerEvents = overLimit ? 'none' : 'auto'; }
-    if (codDesc) codDesc.innerHTML = overLimit ? '<span style="color:#dc2626;font-weight:700;">⚠ Unavailable — Order exceeds ₹' + COD_LIMIT + '</span>' : 'Pay when order arrives';
-    pendingPayMethod = (!SETTINGS.razorpayEnabled && SETTINGS.codEnabled && !overLimit) ? 'cod' : 'razorpay';
+    const codOpt = document.getElementById('tg-cod-opt');
+    const codDesc = document.getElementById('tg-cod-desc');
+    const overLimit = Number(t.grand || 0) > COD_LIMIT;
+    const codAvailable = SETTINGS.codEnabled && !overLimit;
+
+    if (codOpt) {
+      codOpt.style.display = codAvailable ? 'flex' : 'none';
+      codOpt.style.opacity = codAvailable ? '1' : '0.45';
+      codOpt.style.pointerEvents = codAvailable ? 'auto' : 'none';
+    }
+    if (codDesc) {
+      codDesc.textContent = codAvailable
+        ? 'Pay when order arrives (Orders up to ₹500)'
+        : 'Cash on Delivery locked above ₹500';
+    }
+
+    pendingPayMethod = (!SETTINGS.razorpayEnabled && codAvailable) ? 'cod' : 'razorpay';
     document.querySelectorAll('.tg-pay-opt').forEach(el => el.classList.toggle('active', el.dataset.method === pendingPayMethod));
     document.getElementById('tg-pay-modal').classList.add('show');
     document.body.style.overflow = 'hidden';
   };
   window.tgClosePay = function() { document.getElementById('tg-pay-modal').classList.remove('show'); document.body.style.overflow = ''; };
   window.tgPickPay = function(method, el) {
-    if (method === 'cod' && calcTotals().grand > COD_LIMIT) { toast('COD limit ₹' + COD_LIMIT + ' hai.', 'error'); return; }
+    if (method === 'cod' && Number(calcTotals().grand || 0) > COD_LIMIT) {
+      toast('Cash on Delivery is available only for orders up to ₹500', 'error');
+      return;
+    }
     pendingPayMethod = method;
     document.querySelectorAll('.tg-pay-opt').forEach(o => o.classList.remove('active'));
     if (el) el.classList.add('active');
@@ -2670,13 +2711,16 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     const t = calcTotals();
     if (t.itemCount === 0) { toast('Cart is empty', 'error'); return; }
     if (!pendingAddress) { toast('Please add delivery address', 'error'); tgClosePay(); return; }
+    if (pendingPayMethod === 'cod' && Number(t.grand || 0) > COD_LIMIT) {
+      toast('Cash on Delivery is locked for orders above ₹500', 'error');
+      return;
+    }
     if (pendingPayMethod === 'razorpay') {
       if (!SETTINGS.razorpayEnabled || !SETTINGS.razorpayKeyId) { toast('Online payment unavailable', 'error'); return; }
       try { await ensureRazorpay(); } catch(e) { toast('Could not load payment gateway', 'error'); return; }
       tgClosePay(); _payInFlight = true;
       try { await tgStartRazorpay(t); } finally { setTimeout(() => { _payInFlight = false; }, 3000); }
     } else {
-      if (t.grand > COD_LIMIT) { toast('COD limit ₹' + COD_LIMIT + ' hai.', 'error'); return; }
       tgClosePay(); _payInFlight = true;
       try { await tgCreateOrder(t, { paymentMethod: 'cod', paymentId: null, paymentStatus: 'pending' }); } finally { setTimeout(() => { _payInFlight = false; }, 2000); }
     }
@@ -2773,11 +2817,15 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     };
   }
 
-  /* ₹1 Wallet Commission Credit on Order Placed via Reel / Referral Link */
-  async function creditShareCommission(orderId, verifiedItems) {
+  /* Referral Commission: stays PENDING until order is DELIVERED, then credits to referrer's wallet */
+  async function recordPendingOrDeliveredShareCommission(orderId, verifiedItems, orderStatus) {
     try {
       const buyerRef = tgGetReferrer();
       if (!buyerRef || !currentUser || buyerRef === currentUser.uid) return;
+
+      await loadCommissionSettings();
+      const defaultPct = Number(COMMISSION_SETTINGS.defaultPercent || 5);
+      const overrides = COMMISSION_SETTINGS.productOverrides || {};
 
       let reelId = '';
       try {
@@ -2786,40 +2834,76 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       } catch(e) {}
 
       let totalAmt = 0;
+      let totalComm = 0;
       const lines = [];
       for (const it of verifiedItems) {
         const lineAmt = Number(it.price || 0) * Number(it.qty || 1);
+        const pct = (overrides[it.productId] != null && !isNaN(Number(overrides[it.productId])))
+          ? Number(overrides[it.productId])
+          : defaultPct;
+        const itemComm = Math.round(lineAmt * (pct / 100));
         totalAmt += lineAmt;
+        totalComm += itemComm;
         lines.push({
           productId: it.productId, name: it.name, price: Number(it.price || 0),
-          qty: Number(it.qty || 1), commissionAmount: 1
+          qty: Number(it.qty || 1), commissionPercent: pct, commissionAmount: itemComm
         });
       }
+      if (totalComm <= 0 && totalAmt > 0) totalComm = Math.max(1, Math.round(totalAmt * (defaultPct / 100)));
+      if (totalComm <= 0) return;
 
-      const reelFlatCommission = 1;
+      const st = String(orderStatus || 'pending').toLowerCase().trim();
+      const isDelivered = st === 'delivered' || st === 'completed' || st.includes('delivered');
       const buyerName = sanitizePlainText(pendingAddress?.name || currentUser.displayName || (currentUser.email || '').split('@')[0] || 'User', 60);
 
-      await db.collection('referrals').add({
+      const refDoc = await db.collection('referrals').add({
         referrerId: buyerRef,
+        refUid: buyerRef,
         buyerId: currentUser.uid,
         buyerName: buyerName,
         orderId: orderId,
         reelId: reelId,
         source: reelId ? 'reel_link' : 'referral_link',
         orderAmount: totalAmt,
+        commissionPercent: defaultPct,
         items: lines,
-        commissionAmount: reelFlatCommission,
-        status: 'credited',
-        creditedAt: FV.serverTimestamp(),
+        commissionAmount: totalComm,
+        status: isDelivered ? 'credited' : 'pending',
+        ...(isDelivered ? { creditedAt: FV.serverTimestamp() } : {}),
         createdAt: FV.serverTimestamp()
       });
 
-      await db.collection('users').doc(buyerRef).collection('wallet').doc('summary').set({
-        balance: FV.increment(reelFlatCommission),
-        totalEarned: FV.increment(reelFlatCommission),
-        reelCommissionEarned: FV.increment(reelFlatCommission),
-        updatedAt: FV.serverTimestamp()
-      }, { merge: true });
+      if (isDelivered) {
+        await db.collection('users').doc(buyerRef).collection('wallet').doc('summary').set({
+          available: FV.increment(totalComm),
+          balance: FV.increment(totalComm),
+          totalEarned: FV.increment(totalComm),
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+        await db.collection('wallet_transactions').add({
+          userId: buyerRef,
+          type: 'referral_credited',
+          amount: totalComm,
+          note: 'Commission credited on delivered Order #' + String(orderId || '').slice(0, 10).toUpperCase(),
+          status: 'credited',
+          relatedId: refDoc.id,
+          createdAt: FV.serverTimestamp()
+        }).catch(() => {});
+      } else {
+        await db.collection('users').doc(buyerRef).collection('wallet').doc('summary').set({
+          pending: FV.increment(totalComm),
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+        await db.collection('wallet_transactions').add({
+          userId: buyerRef,
+          type: 'referral_pending',
+          amount: totalComm,
+          note: 'Commission pending delivery for Order #' + String(orderId || '').slice(0, 10).toUpperCase(),
+          status: 'pending',
+          relatedId: refDoc.id,
+          createdAt: FV.serverTimestamp()
+        }).catch(() => {});
+      }
     } catch(e) {}
   }
 
@@ -2871,12 +2955,13 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         deliveryType: dInfo.cls === 'same-day' ? 'same_day' : 'standard_3_6_days', deliveryEstimate: dInfo.text,
         status: 'pending', sellerIds: [...new Set(verified.items.map(i => i.sellerId).filter(Boolean))],
         referrerId: refId,
+        refUid: refId,
         reelCreatorUid: refId,
         _verified: true, createdAt: FV.serverTimestamp(), updatedAt: FV.serverTimestamp()
       });
     });
 
-    await creditShareCommission(orderRef.id, verified.items);
+    await recordPendingOrDeliveredShareCommission(orderRef.id, verified.items, 'pending');
     return orderRef.id;
   }
 
@@ -2952,7 +3037,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     placeBtns.forEach(b => { b.disabled = true; b.textContent = 'Verifying...'; });
     try {
       const verified = await tgVerifyCartServerSide(t.sel);
-      if (payInfo.paymentMethod === 'cod' && verified.grand > COD_LIMIT) throw new Error('COD limit is ₹' + COD_LIMIT);
+      if (payInfo.paymentMethod === 'cod' && verified.grand > COD_LIMIT) throw new Error('Cash on Delivery is available only up to ₹' + COD_LIMIT);
       const docsToDelete = t.sel.map(it => it.id);
       docsToDelete.forEach(id => { _pendingCartDeletes.add(id); _markItemDeleted(id); });
       const orderId = await tgCreateOrderSecure(verified, payInfo, docsToDelete);
@@ -2975,6 +3060,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     renderCart(true);
   }
   loadPaymentSettings();
+  loadCommissionSettings();
   loadCoupons();
   loadSellerGlobal();
   watchSellerGlobal();
@@ -3002,10 +3088,10 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     const bar = document.getElementById('tg-referral-bar');
     const warning = document.getElementById('tg-referral-warning');
     try {
-      const r = JSON.parse(localStorage.getItem('toego_referrer') || 'null');
-      if (!r || !r.uid) return;
+      const refUid = tgGetReferrer();
+      if (!refUid) return;
       const cu = auth.currentUser;
-      if (cu && cu.uid === r.uid) { if (warning) warning.style.display = 'block'; }
+      if (cu && cu.uid === refUid) { if (warning) warning.style.display = 'block'; }
       else if (bar) bar.style.display = 'flex';
     } catch(e) {}
   })();
