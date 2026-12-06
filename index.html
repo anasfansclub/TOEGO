@@ -8265,6 +8265,119 @@
       } catch(e) {}
     }
 
+    
+    var _shopSyncDone = false;
+    async function syncShopHomeDeliveredWallet(dbRef, fvRef, uid) {
+      if (!dbRef || !uid || _shopSyncDone) return;
+      _shopSyncDone = true;
+      try {
+        var defaultPct = Number(_commissionPercent || 5);
+        var prodOverrides = {};
+        try {
+          var cfgSnap = await dbRef.collection('siteSettings').doc('commission').get();
+          if (cfgSnap.exists) {
+            var cd = cfgSnap.data() || {};
+            defaultPct = Number(cd.defaultPercent ?? cd.commissionPercent ?? 5) || 5;
+            prodOverrides = cd.productOverrides || {};
+          }
+        } catch(e) {}
+
+        var rA = await dbRef.collection('referrals').where('referrerId', '==', uid).limit(100).get().catch(function() { return { docs: [] }; });
+        var rB = await dbRef.collection('referrals').where('refUid', '==', uid).limit(100).get().catch(function() { return { docs: [] }; });
+        var refMap = new Map();
+        (rA.docs || []).concat(rB.docs || []).forEach(function(d) { refMap.set(d.id, Object.assign({ id: d.id }, d.data())); });
+
+        var oSnaps = await Promise.all([
+          dbRef.collection('orders').where('referrerId', '==', uid).limit(100).get().catch(function() { return { docs: [] }; }),
+          dbRef.collection('orders').where('refUid', '==', uid).limit(100).get().catch(function() { return { docs: [] }; }),
+          dbRef.collection('orders').where('ref', '==', uid).limit(100).get().catch(function() { return { docs: [] }; })
+        ]);
+        var ordMap = new Map();
+        oSnaps.forEach(function(s) { (s.docs || []).forEach(function(d) { ordMap.set(d.id, Object.assign({ id: d.id }, d.data())); }); });
+
+        var isDeliv = function(o) {
+          var st = String(o.status || o.orderStatus || o.deliveryStatus || o.shipmentStatus || '').toLowerCase().trim();
+          return st === 'delivered' || st === 'completed' || st.indexOf('delivered') !== -1;
+        };
+        var isCanc = function(o) {
+          var st = String(o.status || o.orderStatus || o.deliveryStatus || '').toLowerCase().trim();
+          return ['cancelled', 'canceled', 'returned', 'rto', 'failed', 'rejected'].some(function(k) { return st.indexOf(k) !== -1; });
+        };
+
+        var entries = Array.from(ordMap.entries());
+        for (var i = 0; i < entries.length; i++) {
+          var oid = entries[i][0], ord = entries[i][1];
+          var buyerId = String(ord.customerId || ord.userId || ord.uid || '').trim();
+          if (buyerId && buyerId === uid) continue;
+          var ex = Array.from(refMap.values()).find(function(r) { return String(r.orderId || '') === oid; });
+          if (!ex) {
+            var items = Array.isArray(ord.items) ? ord.items : [];
+            var totOrd = Number(ord.subtotal || ord.itemsTotal || ord.totalAmount || ord.total || ord.amount || 0);
+            var totComm = 0;
+            var breakdown = [];
+            items.forEach(function(it) {
+              var pid = String(it.productId || it.id || '');
+              var lp = Number(it.price || 0) * Number(it.qty || 1);
+              var pct = (pid && prodOverrides[pid] != null) ? Number(prodOverrides[pid]) : defaultPct;
+              var c = Math.round(lp * (pct / 100));
+              totComm += c;
+              breakdown.push({ productId: pid, name: it.name || 'Product', qty: Number(it.qty || 1), price: Number(it.price || 0), commissionPercent: pct, commission: c });
+            });
+            if (totComm <= 0 && totOrd > 0) totComm = Math.round(totOrd * (defaultPct / 100));
+            if (totComm > 0) {
+              var st = isDeliv(ord) ? 'credited' : (isCanc(ord) ? 'cancelled' : 'pending');
+              var docObj = {
+                referrerId: uid, refUid: uid, buyerId: buyerId,
+                buyerName: ord.customerName || (ord.shippingAddress && ord.shippingAddress.name) || 'Customer',
+                orderId: oid, orderAmount: totOrd, commissionPercent: defaultPct,
+                commissionAmount: totComm, items: breakdown, status: st,
+                createdAt: ord.createdAt || (fvRef ? fvRef.serverTimestamp() : Date.now())
+              };
+              if (st === 'credited' && fvRef) docObj.creditedAt = fvRef.serverTimestamp();
+              var added = await dbRef.collection('referrals').add(docObj);
+              refMap.set(added.id, Object.assign({ id: added.id }, docObj));
+            }
+          } else if (String(ex.status || 'pending').toLowerCase() === 'pending' && isDeliv(ord)) {
+            await dbRef.collection('referrals').doc(ex.id).update({ status: 'credited', creditedAt: fvRef ? fvRef.serverTimestamp() : Date.now() });
+            ex.status = 'credited';
+          }
+        }
+
+        var cred = 0, pend = 0;
+        refMap.forEach(function(r) {
+          var st = String(r.status || 'pending').toLowerCase();
+          var c = Number(r.commissionAmount || 0);
+          if (st === 'credited' || st === 'approved') cred += c;
+          else if (st === 'pending') pend += c;
+        });
+
+        var wdSnap = await dbRef.collection('withdrawals').where('userId', '==', uid).limit(100).get().catch(function() { return { docs: [] }; });
+        var paidW = 0, pendW = 0;
+        (wdSnap.docs || []).forEach(function(d) {
+          var w = d.data() || {};
+          var st = String(w.status || 'pending').toLowerCase();
+          var a = Number(w.amount || 0);
+          if (st === 'paid') paidW += a;
+          else if (st === 'pending' || st === 'approved' || st === 'processing') pendW += a;
+        });
+
+        var wRef = dbRef.collection('users').doc(uid).collection('wallet').doc('summary');
+        var wSnap = await wRef.get();
+        var curW = wSnap.exists ? (wSnap.data() || {}) : {};
+        var tot = cred + Number(curW.manualBonus || 0);
+        var avail = Math.max(0, tot - paidW - pendW);
+        var finalPend = pend + pendW;
+
+        window.tgSetCommissionWalletBalance(avail, uid);
+        if (Number(curW.available || 0) !== avail || Number(curW.totalEarned || 0) !== tot || Number(curW.pending || 0) !== finalPend || Number(curW.withdrawn || 0) !== paidW) {
+          await wRef.set({
+            available: avail, pending: finalPend, totalEarned: tot, withdrawn: paidW,
+            updatedAt: fvRef ? fvRef.serverTimestamp() : Date.now()
+          }, { merge: true });
+        }
+      } catch(e) {}
+    }
+
     function subscribeUserCommissionWallet(dbRef, uid) {
       if (_unsubWalletSummary) { _unsubWalletSummary(); _unsubWalletSummary = null; }
       if (_unsubUserDoc) { _unsubUserDoc(); _unsubUserDoc = null; }
@@ -8461,6 +8574,7 @@
             } catch(e) {}
             if (am) am.href = 'account.html';
             subscribeUserCommissionWallet(dbRef, u.uid);
+            syncShopHomeDeliveredWallet(dbRef, fvRef, u.uid);
             if (_unsubCart) _unsubCart();
             _unsubCart = dbRef.collection('carts').doc(u.uid).collection('items').onSnapshot(function(s) {
               cartItems = s.docs.map(function(d) { return Object.assign({}, d.data(), { id: d.id }); });
