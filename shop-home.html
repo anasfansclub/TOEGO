@@ -4841,6 +4841,73 @@
       width: fit-content;
     }
 
+  
+    #tg-meesho .fk-btn-share {
+      flex: 0 0 30px; width: 30px; height: 27px; border-radius: 8px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+      color: #047857 !important; border: 1.5px solid #6ee7b7 !important;
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.18);
+      transition: transform .15s, box-shadow .15s;
+    }
+    #tg-meesho .fk-btn-share:hover {
+      transform: scale(1.06);
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.28);
+    }
+    @media (min-width: 769px) {
+      #tg-meesho .fk-btn-share { flex: 0 0 32px; width: 32px; height: 29px; }
+    }
+    .fk-btn-share svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Share & Earn Modal matching products.html */
+    .tg-share-modal {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px);
+      z-index: 100060; display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .tg-share-modal.show { display: flex; animation: tgFadeIn .2s ease; }
+    @keyframes tgFadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .tg-share-card {
+      width: 100%; max-width: 460px; background: #ffffff; border-radius: 24px 24px 0 0;
+      padding: 20px 18px 26px; box-shadow: 0 -14px 40px rgba(15, 23, 42, 0.3);
+      animation: tgSlideUp .28s cubic-bezier(.22, 1, .36, 1);
+    }
+    @keyframes tgSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @media (min-width: 600px) {
+      .tg-share-modal { align-items: center; padding: 16px; }
+      .tg-share-card { border-radius: 24px; }
+    }
+    .tg-share-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .tg-share-title { font-size: 16px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+    .tg-share-close { width: 32px; height: 32px; border-radius: 50%; background: #f1f5f9; color: #0f172a; font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .tg-share-prod-preview {
+      display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+      background: var(--tg-page-tint); border: 1.5px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px;
+    }
+    .tg-share-prod-preview img { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; background: #fff; flex-shrink: 0; }
+    .tg-share-earn-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #ffffff; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tg-share-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tg-share-opt {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 10px 4px; border-radius: 14px; background: #f8fafc; border: 1.5px solid #e2e8f0;
+      font-size: 11px; font-weight: 800; color: #0f172a; transition: transform .15s, border-color .15s;
+    }
+    .tg-share-opt:active { transform: scale(0.95); }
+    .tg-share-opt:hover { border-color: var(--tg-hero-mid); }
+    .tg-share-ic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; }
+    .tg-share-link-box {
+      display: flex; align-items: center; gap: 8px; background: #f1f5f9; border: 1.5px solid #cbd5e1;
+      border-radius: 12px; padding: 6px 8px 6px 12px;
+    }
+    .tg-share-link-box input { flex: 1; border: none; background: transparent; font-size: 11.5px; color: #334155; outline: none; min-width: 0; }
+    .tg-share-copy-btn {
+      background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid));
+      color: #fff; font-size: 11.5px; font-weight: 900; padding: 8px 14px; border-radius: 9px; flex-shrink: 0;
+    }
+
   </style>
 </head>
 
@@ -5068,12 +5135,12 @@
       <div class="bk-fc-arrow">›</div>
     </div>
 
-    <!-- Continuous Video-Style Moving / Drifting Spotlight Card -->
-    <div class="tg-float-prod-card" id="tg-float-prod-card" onclick="tgOpenFloatSpotlightProduct()">
+    <!-- Instant Floating Spotlight Card -->
+    <div class="tg-float-prod-card show" id="tg-float-prod-card" onclick="tgOpenFloatSpotlightProduct()">
       <button type="button" class="tg-float-prod-close" onclick="event.stopPropagation(); tgCloseFloatProdCard();" aria-label="Close spotlight card" title="Close">✕</button>
       <span class="tg-float-prod-tag" id="tg-float-prod-tag">MEGA SALE FLASH</span>
-      <div class="tg-float-prod-img tg-glass-sheen is-loading" id="tg-float-prod-img-wrap">
-        <img id="tg-float-prod-img" src="" alt="Featured Offer" style="opacity:0;" onload="this.style.opacity='1';this.parentElement.classList.remove('is-loading')" onerror="this.parentElement.classList.remove('is-loading');this.style.display='none'">
+      <div class="tg-float-prod-img" id="tg-float-prod-img-wrap">
+        <img id="tg-float-prod-img" src="https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png" alt="Featured Offer" loading="eager" style="opacity:1;" onload="this.style.opacity='1'" onerror="this.style.display='none'">
         <div class="tg-float-prod-timer" id="tg-float-prod-timer" style="display:none;"></div>
       </div>
       <div class="tg-float-prod-meta">
@@ -5321,6 +5388,52 @@
     </div>
 
     <div class="tg-mtoasts" id="tg-mtoasts"></div>
+
+    <!-- Share & Earn Popup Modal -->
+    <div class="tg-share-modal" id="tg-share-modal" onclick="if(event.target.id==='tg-share-modal') tgCloseShareModal()">
+      <div class="tg-share-card">
+        <div class="tg-share-head">
+          <div class="tg-share-title">🪙 Share &amp; Earn <span id="tg-sh-pct">5%</span> Commission</div>
+          <button type="button" class="tg-share-close" onclick="tgCloseShareModal()">✕</button>
+        </div>
+        <div class="tg-share-prod-preview">
+          <img id="tg-sh-img" src="" alt="">
+          <div style="min-width:0;flex:1;">
+            <div id="tg-sh-name" style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Product</div>
+            <div id="tg-sh-price" style="font-size:14px;font-weight:900;color:var(--tg-hero-top);margin-top:2px;">₹0</div>
+          </div>
+        </div>
+        <div class="tg-share-earn-banner">
+          <div>
+            <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#a7f3d0;">Instant Referral Reward</div>
+            <div style="font-size:13px;font-weight:900;">You earn <span id="tg-sh-earn">₹0</span> per order!</div>
+          </div>
+          <span style="background:#ffe500;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;">5% LIVE</span>
+        </div>
+        <div class="tg-share-grid">
+          <button type="button" class="tg-share-opt" onclick="tgShareVia('whatsapp')">
+            <div class="tg-share-ic" style="background:#25d366;">💬</div>
+            <span>WhatsApp</span>
+          </button>
+          <button type="button" class="tg-share-opt" onclick="tgShareVia('telegram')">
+            <div class="tg-share-ic" style="background:#0088cc;">✈️</div>
+            <span>Telegram</span>
+          </button>
+          <button type="button" class="tg-share-opt" onclick="tgShareVia('native')">
+            <div class="tg-share-ic" style="background:linear-gradient(135deg,var(--tg-hero-top),var(--tg-hero-mid));">📤</div>
+            <span>More Apps</span>
+          </button>
+          <button type="button" class="tg-share-opt" onclick="tgShareVia('copy')">
+            <div class="tg-share-ic" style="background:#0f172a;">🔗</div>
+            <span>Copy Link</span>
+          </button>
+        </div>
+        <div class="tg-share-link-box">
+          <input type="text" id="tg-sh-url" readonly>
+          <button type="button" class="tg-share-copy-btn" onclick="tgShareVia('copy')">Copy</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -7028,17 +7141,71 @@
       }).then(function() { toast('✓ Added to cart', 'success'); }).catch(function() { toast('Add failed', 'error'); });
     };
 
-    window.tgMShare = async function(id, name, price, customPct) {
+    var _shopSharePayload = null;
+    window.tgMShare = function(id, name, price, customPct, customImg) {
       var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
-      var url = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
       var pObj = allProducts.find(function(x) { return String(x.id) === String(id); });
+      var finalPrice = Number(price || (pObj && getProductPrice(pObj)) || 0);
       var pct = (customPct != null && !isNaN(Number(customPct))) ? Number(customPct) : getProductCommissionPct(pObj);
-      var earn = Math.max(0, Math.round(Number(price || 0) * (pct / 100)));
-      var text = '🛍️ ' + name + '\n💰 Price: ' + fmtINR(price) + ' (Extra ₹50 off on UPI)\n🪙 Share & Earn ' + pct + '% (' + fmtINR(earn) + ')\n🔗 Buy on TOEGO 👉 ' + url;
+      var earn = Math.max(0, Math.round(finalPrice * (pct / 100)));
+      var finalImg = customImg || (pObj && getProductImage(pObj)) || SPOT_DEFAULT_IMG;
+      var url = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
+      var text = '🛍️ ' + (name || 'TOEGO Product') + '\n💰 Price: ' + fmtINR(finalPrice) + ' (Extra ₹50 off on UPI)\n🪙 Share & Earn ' + pct + '% (' + fmtINR(earn) + ')\n🔗 Buy on TOEGO 👉 ' + url;
+
+      _shopSharePayload = { id: id, name: name || 'TOEGO Product', price: finalPrice, pct: pct, earn: earn, url: url, text: text };
+      var pctEl = document.getElementById('tg-sh-pct');
+      var imgEl = document.getElementById('tg-sh-img');
+      var nameEl = document.getElementById('tg-sh-name');
+      var priceEl = document.getElementById('tg-sh-price');
+      var earnEl = document.getElementById('tg-sh-earn');
+      var urlEl = document.getElementById('tg-sh-url');
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (imgEl) imgEl.src = cardImgUrl(finalImg) || SPOT_DEFAULT_IMG;
+      if (nameEl) nameEl.textContent = name || 'TOEGO Product';
+      if (priceEl) priceEl.textContent = fmtINR(finalPrice) + ' · Extra ₹50 off on UPI';
+      if (earnEl) earnEl.textContent = fmtINR(earn) + ' (' + pct + '%)';
+      if (urlEl) urlEl.value = url;
+
+      var modal = document.getElementById('tg-share-modal');
+      if (modal) { modal.classList.add('show'); document.body.style.overflow = 'hidden'; }
+    };
+
+    window.tgCloseShareModal = function() {
+      var modal = document.getElementById('tg-share-modal');
+      if (modal) modal.classList.remove('show');
+      document.body.style.overflow = '';
+    };
+
+    window.tgShareVia = async function(channel) {
+      if (!_shopSharePayload) return;
+      var name = _shopSharePayload.name;
+      var text = _shopSharePayload.text;
+      var url = _shopSharePayload.url;
+      var pct = _shopSharePayload.pct;
+      if (channel === 'whatsapp') {
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+        return;
+      }
+      if (channel === 'telegram') {
+        window.open('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(text), '_blank');
+        return;
+      }
+      if (channel === 'native' && navigator.share) {
+        try {
+          await navigator.share({ title: name, text: text, url: url });
+          tgCloseShareModal();
+          return;
+        } catch(e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
       try {
-        if (navigator.share) await navigator.share({ title: name, text: text, url: url });
-        else if (navigator.clipboard) { await navigator.clipboard.writeText(text); toast('Share link copied! Earn 5% on order', 'success'); }
-      } catch(e) {}
+        if (navigator.clipboard) await navigator.clipboard.writeText(text);
+        toast('✓ Referral link copied! Earn ' + pct + '% on order', 'success');
+        tgCloseShareModal();
+      } catch(e) {
+        toast('Copy failed', 'error');
+      }
     };
 
     function updateAllWishStates() {
@@ -7297,9 +7464,9 @@
       if (priceEl) priceEl.textContent = isFlashPhase ? 'Flash Offer' : (item.priceText || 'Best Deals');
 
       if (imgEl) {
-        if (wrapEl) wrapEl.classList.add('tg-glass-sheen', 'is-loading');
+        if (wrapEl) wrapEl.classList.remove('is-loading');
         var srcUrl = item.image || SPOT_DEFAULT_IMG;
-        imgEl.style.display = '';
+        imgEl.style.display = 'block'; imgEl.style.opacity = '1';
         imgEl.onload = function() { imgEl.style.opacity = '1'; if (wrapEl) wrapEl.classList.remove('is-loading'); };
         imgEl.onerror = function() { if (wrapEl) wrapEl.classList.remove('is-loading'); imgEl.style.display = 'none'; };
         imgEl.src = srcUrl;
