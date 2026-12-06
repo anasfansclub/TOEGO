@@ -4908,6 +4908,71 @@
       color: #fff; font-size: 11.5px; font-weight: 900; padding: 8px 14px; border-radius: 9px; flex-shrink: 0;
     }
 
+  
+    /* Full-Width Desktop Layout Fix (Eliminates Left & Right Blank Side Gaps on Desktop) */
+    @media (min-width: 1024px) {
+      .fk-hero-inner,
+      .fk-search-wrap,
+      .tg-mmain,
+      .tg-mft-inner {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      .fk-3dcat-strip {
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+        gap: 12px !important;
+      }
+      .fk-3dcat-card {
+        flex: 1 1 0 !important;
+        min-width: 108px !important;
+      }
+      .fk-pgrid,
+      .fk-feed-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 14px !important;
+      }
+    }
+
+    /* Rich Product Share Preview Card Inside Modal */
+    .tg-share-rich-box {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .tg-share-rich-top {
+      display: flex;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--tg-page-tint);
+      align-items: center;
+    }
+    .tg-share-rich-top img {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .tg-share-rich-bullets {
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border-top: 1px solid #f1f5f9;
+    }
+
   </style>
 </head>
 
@@ -5389,26 +5454,37 @@
 
     <div class="tg-mtoasts" id="tg-mtoasts"></div>
 
-    <!-- Share & Earn Popup Modal -->
+    <!-- Share & Earn Popup Modal with Full Product Visual & Details -->
     <div class="tg-share-modal" id="tg-share-modal" onclick="if(event.target.id==='tg-share-modal') tgCloseShareModal()">
       <div class="tg-share-card">
         <div class="tg-share-head">
           <div class="tg-share-title">🪙 Share &amp; Earn <span id="tg-sh-pct">5%</span> Commission</div>
           <button type="button" class="tg-share-close" onclick="tgCloseShareModal()">✕</button>
         </div>
-        <div class="tg-share-prod-preview">
-          <img id="tg-sh-img" src="" alt="">
-          <div style="min-width:0;flex:1;">
-            <div id="tg-sh-name" style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Product</div>
-            <div id="tg-sh-price" style="font-size:14px;font-weight:900;color:var(--tg-hero-top);margin-top:2px;">₹0</div>
+        <div class="tg-share-rich-box">
+          <div class="tg-share-rich-top">
+            <img id="tg-sh-img" src="" alt="" crossorigin="anonymous">
+            <div style="min-width:0;flex:1;">
+              <div id="tg-sh-name" style="font-size:13px;font-weight:900;color:#0f172a;line-height:1.25;">Product</div>
+              <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:4px;">
+                <span id="tg-sh-price" style="font-size:15px;font-weight:900;color:var(--tg-hero-top);">₹0</span>
+                <span id="tg-sh-mrp" style="font-size:11px;color:#94a3b8;text-decoration:line-through;font-weight:700;"></span>
+                <span id="tg-sh-off" class="fk-red-off" style="display:none;"></span>
+              </div>
+            </div>
+          </div>
+          <div class="tg-share-rich-bullets">
+            <div>💳 Extra ₹50 off on UPI payment · Fast delivery across India</div>
+            <div>✅ TOEGO Assured quality · Easy 7-day return policy</div>
+            <div id="tg-sh-desc" style="color:#475569;font-weight:600;"></div>
           </div>
         </div>
         <div class="tg-share-earn-banner">
           <div>
-            <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#a7f3d0;">Instant Referral Reward</div>
-            <div style="font-size:13px;font-weight:900;">You earn <span id="tg-sh-earn">₹0</span> per order!</div>
+            <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#a7f3d0;">Your Referral Earning</div>
+            <div style="font-size:13px;font-weight:900;">Earn <span id="tg-sh-earn">₹0</span> on every completed order!</div>
           </div>
-          <span style="background:#ffe500;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;">5% LIVE</span>
+          <span style="background:#ffe500;color:#0f172a;font-size:10px;font-weight:900;padding:4px 9px;border-radius:999px;" id="tg-sh-badge">5% LIVE</span>
         </div>
         <div class="tg-share-grid">
           <button type="button" class="tg-share-opt" onclick="tgShareVia('whatsapp')">
@@ -5421,11 +5497,11 @@
           </button>
           <button type="button" class="tg-share-opt" onclick="tgShareVia('native')">
             <div class="tg-share-ic" style="background:linear-gradient(135deg,var(--tg-hero-top),var(--tg-hero-mid));">📤</div>
-            <span>More Apps</span>
+            <span>With Image</span>
           </button>
           <button type="button" class="tg-share-opt" onclick="tgShareVia('copy')">
             <div class="tg-share-ic" style="background:#0f172a;">🔗</div>
-            <span>Copy Link</span>
+            <span>Copy Post</span>
           </button>
         </div>
         <div class="tg-share-link-box">
@@ -7142,27 +7218,95 @@
     };
 
     var _shopSharePayload = null;
+
+    async function buildProductShareFile(payload) {
+      try {
+        var imgUrl = payload.img || SPOT_DEFAULT_IMG;
+        var im = new Image();
+        im.crossOrigin = 'anonymous';
+        await new Promise(function(resolve, reject) {
+          im.onload = resolve;
+          im.onerror = reject;
+          im.src = imgUrl;
+        });
+        var c = document.createElement('canvas');
+        c.width = 720; c.height = 880;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 720, 880);
+
+        // Top product photo
+        ctx.drawImage(im, 36, 32, 648, 560);
+
+        // Bottom info card
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(36, 610, 648, 234);
+
+        ctx.fillStyle = '#fde047';
+        ctx.font = 'bold 22px Inter, Arial, sans-serif';
+        ctx.fillText('TOEGO · EXTRA ₹50 OFF ON UPI', 60, 654);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 28px Inter, Arial, sans-serif';
+        ctx.fillText(String(payload.name || 'TOEGO Product').slice(0, 34), 60, 698);
+
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 34px Inter, Arial, sans-serif';
+        var priceStr = fmtINR(payload.price) + (payload.disc > 0 ? '  (' + payload.disc + '% OFF)' : '');
+        ctx.fillText(priceStr, 60, 748);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '600 20px Inter, Arial, sans-serif';
+        ctx.fillText('Free Delivery · 7-Day Easy Return · Buy Now on TOEGO', 60, 796);
+
+        var blob = await new Promise(function(res) { c.toBlob(res, 'image/jpeg', 0.85); });
+        if (!blob) return null;
+        return new File([blob], 'toego-product.jpg', { type: 'image/jpeg' });
+      } catch(e) {
+        return null;
+      }
+    }
+
     window.tgMShare = function(id, name, price, customPct, customImg) {
       var u = window.__TG_AUTH__ ? window.__TG_AUTH__.currentUser : null;
       var pObj = allProducts.find(function(x) { return String(x.id) === String(id); });
       var finalPrice = Number(price || (pObj && getProductPrice(pObj)) || 0);
+      var mrpVal = pObj ? getProductMrp(pObj) : 0;
+      var discVal = pObj ? getDiscountPct(pObj) : 0;
+      var descVal = (pObj && (pObj.shortDesc || pObj.description)) ? String(pObj.shortDesc || pObj.description).trim().slice(0, 110) : 'Premium comfort, durable build & value pricing from TOEGO.';
       var pct = (customPct != null && !isNaN(Number(customPct))) ? Number(customPct) : getProductCommissionPct(pObj);
       var earn = Math.max(0, Math.round(finalPrice * (pct / 100)));
-      var finalImg = customImg || (pObj && getProductImage(pObj)) || SPOT_DEFAULT_IMG;
+      var finalImg = cardImgUrl(customImg || (pObj && getProductImage(pObj)) || SPOT_DEFAULT_IMG) || SPOT_DEFAULT_IMG;
       var url = 'https://toego.in/product.html?id=' + encodeURIComponent(id) + (u ? '&ref=' + encodeURIComponent(u.uid) : '');
-      var text = '🛍️ ' + (name || 'TOEGO Product') + '\n💰 Price: ' + fmtINR(finalPrice) + ' (Extra ₹50 off on UPI)\n🪙 Share & Earn ' + pct + '% (' + fmtINR(earn) + ')\n🔗 Buy on TOEGO 👉 ' + url;
+      var text =
+        '✨ *' + (name || 'TOEGO Product') + '* ✨\n' +
+        '💰 Price: *' + fmtINR(finalPrice) + '*' + (mrpVal > finalPrice ? '  ~' + fmtINR(mrpVal) + '~' : '') + (discVal > 0 ? '  (*' + discVal + '% OFF*)' : '') + '\n' +
+        '💳 *Extra ₹50 OFF on UPI Payment*\n' +
+        '🚚 Free Delivery · 🔄 7-Day Easy Return\n' +
+        '🪙 Share & Earn *' + pct + '% (' + fmtINR(earn) + ')* on every order!\n' +
+        '🖼️ Photo: ' + finalImg + '\n' +
+        '🛒 Order Now 👉 ' + url;
 
-      _shopSharePayload = { id: id, name: name || 'TOEGO Product', price: finalPrice, pct: pct, earn: earn, url: url, text: text };
+      _shopSharePayload = { id: id, name: name || 'TOEGO Product', price: finalPrice, mrp: mrpVal, disc: discVal, desc: descVal, img: finalImg, pct: pct, earn: earn, url: url, text: text };
       var pctEl = document.getElementById('tg-sh-pct');
+      var badgeEl = document.getElementById('tg-sh-badge');
       var imgEl = document.getElementById('tg-sh-img');
       var nameEl = document.getElementById('tg-sh-name');
       var priceEl = document.getElementById('tg-sh-price');
+      var mrpEl = document.getElementById('tg-sh-mrp');
+      var offEl = document.getElementById('tg-sh-off');
+      var descEl = document.getElementById('tg-sh-desc');
       var earnEl = document.getElementById('tg-sh-earn');
       var urlEl = document.getElementById('tg-sh-url');
+
       if (pctEl) pctEl.textContent = pct + '%';
-      if (imgEl) imgEl.src = cardImgUrl(finalImg) || SPOT_DEFAULT_IMG;
+      if (badgeEl) badgeEl.textContent = pct + '% LIVE';
+      if (imgEl) imgEl.src = finalImg;
       if (nameEl) nameEl.textContent = name || 'TOEGO Product';
-      if (priceEl) priceEl.textContent = fmtINR(finalPrice) + ' · Extra ₹50 off on UPI';
+      if (priceEl) priceEl.textContent = fmtINR(finalPrice);
+      if (mrpEl) { mrpEl.textContent = mrpVal > finalPrice ? fmtINR(mrpVal) : ''; mrpEl.style.display = mrpVal > finalPrice ? 'inline' : 'none'; }
+      if (offEl) { offEl.textContent = discVal > 0 ? (discVal + '% OFF') : ''; offEl.style.display = discVal > 0 ? 'inline-block' : 'none'; }
+      if (descEl) descEl.textContent = descVal;
       if (earnEl) earnEl.textContent = fmtINR(earn) + ' (' + pct + '%)';
       if (urlEl) urlEl.value = url;
 
@@ -7182,6 +7326,7 @@
       var text = _shopSharePayload.text;
       var url = _shopSharePayload.url;
       var pct = _shopSharePayload.pct;
+
       if (channel === 'whatsapp') {
         window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
         return;
@@ -7192,7 +7337,12 @@
       }
       if (channel === 'native' && navigator.share) {
         try {
-          await navigator.share({ title: name, text: text, url: url });
+          var fileObj = await buildProductShareFile(_shopSharePayload);
+          if (fileObj && navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({ title: name, text: text, url: url, files: [fileObj] });
+          } else {
+            await navigator.share({ title: name, text: text, url: url });
+          }
           tgCloseShareModal();
           return;
         } catch(e) {
@@ -7201,7 +7351,7 @@
       }
       try {
         if (navigator.clipboard) await navigator.clipboard.writeText(text);
-        toast('✓ Referral link copied! Earn ' + pct + '% on order', 'success');
+        toast('✓ Full product post & link copied! Earn ' + pct + '% on order', 'success');
         tgCloseShareModal();
       } catch(e) {
         toast('Copy failed', 'error');
