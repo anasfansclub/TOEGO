@@ -1479,20 +1479,18 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     return {
       userId: uid,
-      userName: fullName,
-      userDisplayName: fullName,
-      userEmail: email,
-      userPhone: phone,
-      userAddress: addressStr,
-      userAddressObj: addrObj || null,
+      userName: String(fullName || 'User'),
+      userDisplayName: String(fullName || 'User'),
+      userEmail: String(email || ''),
+      userPhone: String(phone || ''),
+      userAddress: String(addressStr || ''),
       walletBefore: {
         available: Number(WALLET_DATA.available || 0),
         pending: Number(WALLET_DATA.pending || 0),
         totalEarned: Number(WALLET_DATA.totalEarned || 0),
         withdrawn: Number(WALLET_DATA.withdrawn || 0)
       },
-      submittedAtIso: new Date().toISOString(),
-      userAgent: navigator.userAgent || ''
+      submittedAtIso: new Date().toISOString()
     };
   }
 
@@ -1539,9 +1537,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         amount: amt,
         ...payload,
         status: 'pending',
-        requestedAt: FV.serverTimestamp(),
-        adminNote: '',
-        processedAt: null
+        requestedAt: FV.serverTimestamp()
       };
 
       await db.runTransaction(async (tx) => {
