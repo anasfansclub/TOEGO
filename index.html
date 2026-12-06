@@ -5521,6 +5521,25 @@
   (function() {
     'use strict';
 
+  /* ==========================================================================
+     UNIVERSAL REFERRAL CAPTURE & DELIVERED-ORDER COMMISSION AUTO-SYNC ENGINE
+     ========================================================================== */
+  (function initToegoReferralCapture() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var rawRef = p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || '';
+      var cleanRef = String(rawRef || '').trim();
+      if (cleanRef && cleanRef.length >= 6) {
+        localStorage.setItem('toego_ref_uid', cleanRef);
+        localStorage.setItem('toego_referrer_id', cleanRef);
+        localStorage.setItem('tg_ref_uid', cleanRef);
+        localStorage.setItem('toego_ref_ts', String(Date.now()));
+        document.cookie = 'toego_ref=' + encodeURIComponent(cleanRef) + ';path=/;max-age=2592000';
+      }
+    } catch(e) {}
+  })();
+
+
     var safeOn = window.tgOn || function(el, evt, fn, opts) {
       if (!el || typeof el.addEventListener !== 'function' || !evt || typeof fn !== 'function') return;
       try { el.addEventListener(evt, fn, opts); } catch(e) {}
