@@ -677,7 +677,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
           <input type="text" id="rf-search" placeholder="Search buyer, referrer, order ID...">
         </div>
-        <button type="button" class="tg-btn-export" onclick="exportReferralsCSV()">
+        <button type="button" class="tg-btn-export" onclick="syncAllDeliveredReferrals(false)" style="margin-right:6px;background:var(--tg-hero-top);color:#fff;border-color:var(--tg-hero-top);">🔄 Sync Delivered</button><button type="button" class="tg-btn ghost small" onclick="exportReferralsCSV()">
           <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Excel
         </button>
@@ -919,6 +919,123 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 <script>
 (function () {
   'use strict';
+
+  /* ==========================================================================
+     ADMIN AUTO-SYNC: CREDIT COMMISSION FOR ALL DELIVERED REFERRED ORDERS
+     ========================================================================== */
+  window.syncAllDeliveredReferrals = async function(silent) {
+    try {
+      const [ordSnap, refSnap] = await Promise.all([
+        db.collection('orders').limit(300).get(),
+        db.collection('referrals').limit(300).get()
+      ]);
+      const refsByOrderId = new Map();
+      refSnap.docs.forEach(d => {
+        const data = { id: d.id, ...d.data() };
+        if (data.orderId) refsByOrderId.set(String(data.orderId), data);
+      });
+
+      const isDelivered = (o) => {
+        const st = String(o.status || o.orderStatus || o.deliveryStatus || o.shipmentStatus || '').toLowerCase().trim();
+        return st === 'delivered' || st === 'completed' || st.includes('delivered');
+      };
+
+      let creditedCount = 0;
+      const affectedReferrers = new Set();
+
+      for (const oDoc of ordSnap.docs) {
+        const ord = oDoc.data() || {};
+        const oid = oDoc.id;
+        const refUid = String(ord.referrerId || ord.refUid || ord.ref || '').trim();
+        const buyerId = String(ord.customerId || ord.userId || ord.uid || '').trim();
+        if (!refUid || (buyerId && buyerId === refUid)) continue;
+        if (!isDelivered(ord)) continue;
+
+        const exRef = refsByOrderId.get(oid);
+        if (!exRef) {
+          const items = Array.isArray(ord.items) ? ord.items : [];
+          let orderAmt = Number(ord.subtotal || ord.itemsTotal || ord.totalAmount || ord.total || ord.amount || 0);
+          let commAmt = 0;
+          const breakdown = [];
+          items.forEach(it => {
+            const pid = String(it.productId || it.id || '');
+            const lineTotal = Number(it.price || 0) * Number(it.qty || 1);
+            const pct = (pid && PRODUCT_OVERRIDES[pid] != null) ? Number(PRODUCT_OVERRIDES[pid]) : Number(SETTINGS.defaultPercent || 5);
+            const c = Math.round(lineTotal * (pct / 100));
+            commAmt += c;
+            breakdown.push({ productId: pid, name: it.name || 'Product', qty: Number(it.qty || 1), price: Number(it.price || 0), commissionPercent: pct, commission: c });
+          });
+          if (commAmt <= 0 && orderAmt > 0) commAmt = Math.round(orderAmt * (Number(SETTINGS.defaultPercent || 5) / 100));
+          if (commAmt > 0) {
+            const created = await db.collection('referrals').add({
+              referrerId: refUid, refUid: refUid, buyerId,
+              buyerName: ord.customerName || ord.shippingAddress?.name || 'Customer',
+              orderId: oid, orderAmount: orderAmt, commissionPercent: Number(SETTINGS.defaultPercent || 5),
+              commissionAmount: commAmt, items: breakdown, status: 'credited',
+              createdAt: ord.createdAt || FV.serverTimestamp(), creditedAt: FV.serverTimestamp()
+            });
+            await db.collection('wallet_transactions').add({
+              userId: refUid, type: 'referral_credited', amount: commAmt,
+              note: 'Auto-credited on delivered Order #' + oid.slice(0, 10).toUpperCase(),
+              status: 'credited', relatedId: created.id, createdAt: FV.serverTimestamp()
+            });
+            creditedCount++;
+            affectedReferrers.add(refUid);
+          }
+        } else if (String(exRef.status || 'pending').toLowerCase() === 'pending') {
+          await db.collection('referrals').doc(exRef.id).update({
+            status: 'credited', creditedAt: FV.serverTimestamp()
+          });
+          await db.collection('wallet_transactions').add({
+            userId: refUid, type: 'referral_credited', amount: Number(exRef.commissionAmount || 0),
+            note: 'Auto-credited on delivered Order #' + oid.slice(0, 10).toUpperCase(),
+            status: 'credited', relatedId: exRef.id, createdAt: FV.serverTimestamp()
+          });
+          creditedCount++;
+          affectedReferrers.add(refUid);
+        }
+      }
+
+      // Recalculate wallet summary for every affected referrer
+      for (const rUid of affectedReferrers) {
+        const [uRefs, uWds, wDoc] = await Promise.all([
+          db.collection('referrals').where('referrerId', '==', rUid).get(),
+          db.collection('withdrawals').where('userId', '==', rUid).get(),
+          db.collection('users').doc(rUid).collection('wallet').doc('summary').get()
+        ]);
+        let cred = 0, pend = 0;
+        uRefs.docs.forEach(d => {
+          const x = d.data() || {};
+          const st = String(x.status || 'pending').toLowerCase();
+          if (st === 'credited' || st === 'approved') cred += Number(x.commissionAmount || 0);
+          else if (st === 'pending') pend += Number(x.commissionAmount || 0);
+        });
+        let paidW = 0, pendW = 0;
+        uWds.docs.forEach(d => {
+          const x = d.data() || {};
+          const st = String(x.status || 'pending').toLowerCase();
+          if (st === 'paid') paidW += Number(x.amount || 0);
+          else if (['pending', 'approved', 'processing'].includes(st)) pendW += Number(x.amount || 0);
+        });
+        const cur = wDoc.exists ? (wDoc.data() || {}) : {};
+        const tot = cred + Number(cur.manualBonus || 0);
+        await db.collection('users').doc(rUid).collection('wallet').doc('summary').set({
+          available: Math.max(0, tot - paidW - pendW),
+          pending: pend + pendW,
+          totalEarned: tot,
+          withdrawn: paidW,
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true });
+      }
+
+      if (!silent) {
+        toast(creditedCount > 0 ? ('✓ ' + creditedCount + ' delivered orders credited!') : '✓ All delivered orders already synced!', 'success');
+      }
+    } catch(e) {
+      if (!silent) toast('Sync error: ' + e.message, 'error');
+    }
+  };
+
 
   if (!window.__TOEGO_FB__) {
     window.__TOEGO_FB__ = firebase.initializeApp({
@@ -1247,6 +1364,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       loadWithdrawals();
       loadReferrals();
       loadKPIs();
+      syncAllDeliveredReferrals(true);
     } catch (e) {
       toast('Init error: ' + e.message, 'error');
       showGlobalError('Init Error: ' + e.message);
