@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-  <link rel="preconnect" href="https://api.cloudinary.com" crossorigin>
+  <!-- <link rel="preconnect" href="https://api.cloudinary.com" crossorigin> -->
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
   <meta name="theme-color" content="#ff6a00" id="tg-theme-color-meta">
@@ -8499,6 +8499,28 @@
 </style>
 <!-- ==================== END TOEGO V7 CSS ==================== -->
 
+
+<!-- ==================== TOEGO V8: LIFETIME DELETE + ORIGINAL VIDEO (NO BG REMOVE) CSS ==================== -->
+<style id="toego-v8-lifetime-del-css">
+  #tgGsCanvas,
+  #tg-admin-preview-canvas {
+    display: none !important;
+  }
+  #fkFestRevealWrap.has-video-ui #tgGsRawVideo {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  #tg-admin-vid-preview-box.show #tg-admin-preview-vid {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+</style>
+<!-- ==================== END TOEGO V8 CSS ==================== -->
+
 </head>
 
 <body>
@@ -13907,6 +13929,189 @@
 })();
 </script>
 <!-- ==================== END TOEGO V7 JS ==================== -->
+
+
+<!-- ==================== TOEGO V8 JS: LIFETIME PERMANENT VIDEO DELETE + NO AUTO BG REMOVE ==================== -->
+<script id="toego-v8-lifetime-del-js">
+(function() {
+  var VID_KEY = 'toego_video_ui_state_v1';
+  var DEL_KEY = 'toego_video_ui_deleted_v1';
+
+  // Force UI dropdown to Original Video (No background removal)
+  function forceOriginalBgDropdown() {
+    var modeSel = document.getElementById('tg-gs-key-mode');
+    if (modeSel) modeSel.value = 'none';
+    var pill = document.getElementById('tg-admin-vid-mode-pill');
+    if (pill) pill.textContent = 'Original Video (BG Remove OFF)';
+  }
+
+  function clearVideoDom() {
+    var wrap = document.getElementById('fkFestRevealWrap');
+    var defBanner = document.getElementById('tgGsDefaultBanner');
+    var rawVid = document.getElementById('tgGsRawVideo');
+    var canvas = document.getElementById('tgGsCanvas');
+    var pBox = document.getElementById('tg-admin-vid-preview-box');
+    var pVid = document.getElementById('tg-admin-preview-vid');
+    var pCanvas = document.getElementById('tg-admin-preview-canvas');
+    var statusText = document.getElementById('tg-gs-status-text');
+
+    if (wrap) wrap.classList.remove('has-video-ui');
+    if (defBanner) defBanner.classList.remove('hidden');
+    if (rawVid) {
+      rawVid.pause();
+      rawVid.removeAttribute('src');
+      rawVid.load();
+      rawVid.classList.remove('active');
+      rawVid.style.display = 'none';
+    }
+    if (canvas) {
+      canvas.classList.remove('active');
+      canvas.style.display = 'none';
+    }
+    if (pBox) pBox.classList.remove('show');
+    if (pVid) {
+      pVid.pause();
+      pVid.removeAttribute('src');
+      pVid.load();
+      pVid.style.display = 'none';
+    }
+    if (pCanvas) pCanvas.style.display = 'none';
+    if (statusText) statusText.textContent = 'Status: Video Deleted Permanently · Festival Name Active';
+  }
+
+  function showOriginalVideoDom(url, sizeLabel) {
+    if (!url) { clearVideoDom(); return; }
+    var wrap = document.getElementById('fkFestRevealWrap');
+    var defBanner = document.getElementById('tgGsDefaultBanner');
+    var rawVid = document.getElementById('tgGsRawVideo');
+    var canvas = document.getElementById('tgGsCanvas');
+    var pBox = document.getElementById('tg-admin-vid-preview-box');
+    var pVid = document.getElementById('tg-admin-preview-vid');
+    var pCanvas = document.getElementById('tg-admin-preview-canvas');
+    var sizeLbl = document.getElementById('tg-admin-vid-size-lbl');
+    var statusText = document.getElementById('tg-gs-status-text');
+
+    if (wrap) wrap.classList.add('has-video-ui');
+    if (defBanner) defBanner.classList.add('hidden');
+    if (canvas) { canvas.classList.remove('active'); canvas.style.display = 'none'; }
+    if (rawVid) {
+      if (rawVid.src !== url) rawVid.src = url;
+      rawVid.loop = true;
+      rawVid.muted = true;
+      rawVid.playsInline = true;
+      rawVid.classList.add('active');
+      rawVid.style.display = 'block';
+      rawVid.play().catch(function(){});
+    }
+    if (pBox) pBox.classList.add('show');
+    if (pCanvas) pCanvas.style.display = 'none';
+    if (pVid) {
+      if (pVid.src !== url) pVid.src = url;
+      pVid.style.display = 'block';
+      pVid.play().catch(function(){});
+    }
+    if (sizeLbl) sizeLbl.textContent = 'Size: ' + (sizeLabel || 'Active');
+    if (statusText) statusText.textContent = 'Status: Original Video Active (' + (sizeLabel || 'Live') + ') · BG Remove OFF';
+    forceOriginalBgDropdown();
+  }
+
+  // Override Delete Video -> Permanent Lifetime Delete (local + Firestore tombstone)
+  window.tgDeleteVideoUI = async function() {
+    try {
+      localStorage.removeItem(VID_KEY);
+      localStorage.setItem(DEL_KEY, '1');
+    } catch(e) {}
+
+    var fileInp = document.getElementById('tg-gs-file');
+    var urlInp = document.getElementById('tg-gs-url');
+    if (fileInp) fileInp.value = '';
+    if (urlInp) urlInp.value = '';
+
+    clearVideoDom();
+
+    if (window.__TG_DB__) {
+      try {
+        await window.__TG_DB__.collection('siteSettings').doc('shopHome').set({
+          gsVideoUrl: '',
+          gsVideoActive: false,
+          videoUiConfig: {
+            url: '',
+            keyMode: 'none',
+            active: false,
+            deleted: true,
+            deletedAt: Date.now()
+          }
+        }, { merge: true });
+      } catch(e) {}
+    }
+
+    if (typeof window.tgToast === 'function') {
+      window.tgToast('Video lifetime delete ho gaya! Festival name wapas aa gaya.', 'info');
+    }
+  };
+
+  // Override Save & Play -> Clear deletion tombstone & always play ORIGINAL video (BG remove OFF)
+  var _prevSaveV8 = window.tgSaveAndPlayGsVideo;
+  window.tgSaveAndPlayGsVideo = async function() {
+    try { localStorage.removeItem(DEL_KEY); } catch(e) {}
+    forceOriginalBgDropdown();
+    if (typeof _prevSaveV8 === 'function') {
+      await _prevSaveV8();
+    }
+    try {
+      var saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null');
+      if (saved && saved.url) {
+        saved.keyMode = 'none'; // Always keep original background
+        localStorage.setItem(VID_KEY, JSON.stringify(saved));
+        showOriginalVideoDom(saved.url, saved.sizeLabel || '');
+        if (window.__TG_DB__) {
+          window.__TG_DB__.collection('siteSettings').doc('shopHome').set({
+            videoUiConfig: {
+              url: saved.url,
+              keyMode: 'none',
+              active: true,
+              deleted: false,
+              sizeLabel: saved.sizeLabel || '',
+              updatedAt: Date.now()
+            }
+          }, { merge: true }).catch(function(){});
+        }
+      }
+    } catch(e) {}
+  };
+
+  // Override refresh preview
+  window.tgRefreshAdminVideoPreview = function() {
+    try {
+      if (localStorage.getItem(DEL_KEY) === '1') {
+        clearVideoDom();
+        return;
+      }
+      var saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null');
+      if (saved && saved.url) {
+        showOriginalVideoDom(saved.url, saved.sizeLabel || '');
+      } else {
+        clearVideoDom();
+      }
+    } catch(e) {
+      clearVideoDom();
+    }
+  };
+
+  // Immediate boot check: honor permanent delete tombstone
+  try {
+    if (localStorage.getItem(DEL_KEY) === '1') {
+      clearVideoDom();
+    } else {
+      var s = JSON.parse(localStorage.getItem(VID_KEY) || 'null');
+      if (s && s.url) showOriginalVideoDom(s.url, s.sizeLabel || '');
+    }
+  } catch(e) {}
+
+  forceOriginalBgDropdown();
+})();
+</script>
+<!-- ==================== END TOEGO V8 JS ==================== -->
 
 </body>
 </html>
