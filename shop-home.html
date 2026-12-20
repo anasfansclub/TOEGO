@@ -8443,6 +8443,62 @@
 </style>
 <!-- ==================== END TOEGO V6 FIXES CSS ==================== -->
 
+
+<!-- ==================== TOEGO V7: ADMIN VIDEO PREVIEW + AUTO BG REMOVER CSS ==================== -->
+<style id="toego-v7-admin-vid-css">
+  .tg-admin-vid-preview-box {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tg-admin-vid-preview-box.show {
+    display: flex;
+  }
+  .tg-admin-vid-preview-stage {
+    width: 100%;
+    height: 110px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 14px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .tg-admin-vid-preview-stage video,
+  .tg-admin-vid-preview-stage canvas {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .tg-admin-vid-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .tg-gs-bg-mode-pill {
+    display: inline-block;
+    background: #059669;
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+</style>
+<!-- ==================== END TOEGO V7 CSS ==================== -->
+
 </head>
 
 <body>
@@ -8934,6 +8990,22 @@
             <div class="tg-vid-status-bar" id="tg-gs-status-box">
               <span id="tg-gs-status-text">Status: Festival Name Active (No Custom Video)</span>
             </div>
+
+            <div class="tg-admin-vid-preview-box" id="tg-admin-vid-preview-box">
+              <div class="tg-admin-vid-meta">
+                <span>Currently Uploaded Video</span>
+                <span class="tg-gs-bg-mode-pill" id="tg-admin-vid-mode-pill">Auto BG Remove ON</span>
+              </div>
+              <div class="tg-admin-vid-preview-stage">
+                <video id="tg-admin-preview-vid" loop muted playsinline autoplay style="display:none;"></video>
+                <canvas id="tg-admin-preview-canvas" width="320" height="110" style="display:none;"></canvas>
+              </div>
+              <div class="tg-admin-vid-meta">
+                <span id="tg-admin-vid-size-lbl">Size: --</span>
+                <button type="button" class="tg-rreject-btn" onclick="tgDeleteVideoUI()" style="padding:5px 10px;">🗑 Delete This Video</button>
+              </div>
+            </div>
+
 
           </div>
 
@@ -13614,6 +13686,227 @@
 })();
 </script>
 <!-- ==================== END TOEGO V6 FIXES JS ==================== -->
+
+
+<!-- ==================== TOEGO V7 JS: AUTO BG REMOVE + ADMIN VIDEO PREVIEW & DELETE ==================== -->
+<script id="toego-v7-admin-vid-js">
+(function() {
+  var VID_KEY = 'toego_video_ui_state_v1';
+  var _bgRafMain = null;
+  var _bgRafAdmin = null;
+
+  // Detect background color automatically from frame corners (works for green screen, white, black, or solid color BG)
+  function detectBgColor(data, w, h) {
+    var pts = [
+      (2 * w + 2) * 4,
+      (2 * w + (w - 3)) * 4,
+      ((h - 3) * w + 2) * 4,
+      ((h - 3) * w + (w - 3)) * 4
+    ];
+    var r = 0, g = 0, b = 0, cnt = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var p = pts[i];
+      if (p >= 0 && p + 2 < data.length) {
+        r += data[p]; g += data[p + 1]; b += data[p + 2]; cnt++;
+      }
+    }
+    if (!cnt) return { r: 0, g: 255, b: 0, isGreen: true };
+    r = Math.round(r / cnt); g = Math.round(g / cnt); b = Math.round(b / cnt);
+    var isGreen = (g > r + 28 && g > b + 28);
+    return { r: r, g: g, b: b, isGreen: isGreen };
+  }
+
+  function applyAutoBgRemoveFrame(videoEl, canvasEl, thresh) {
+    if (!videoEl || !canvasEl || videoEl.paused || videoEl.ended || videoEl.readyState < 2) return;
+    var w = videoEl.videoWidth || 320;
+    var h = videoEl.videoHeight || 160;
+    // Cap canvas working resolution for smooth 60fps mobile performance
+    var maxW = 420;
+    if (w > maxW) {
+      h = Math.max(80, Math.round(h * (maxW / w)));
+      w = maxW;
+    }
+    if (canvasEl.width !== w || canvasEl.height !== h) {
+      canvasEl.width = w;
+      canvasEl.height = h;
+    }
+    var ctx = canvasEl.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    try {
+      ctx.drawImage(videoEl, 0, 0, w, h);
+      var img = ctx.getImageData(0, 0, w, h);
+      var d = img.data;
+      var bg = detectBgColor(d, w, h);
+      var t = Number(thresh) || 75;
+      var len = d.length;
+
+      for (var i = 0; i < len; i += 4) {
+        var R = d[i], G = d[i + 1], B = d[i + 2];
+        if (bg.isGreen) {
+          // Green screen chroma key
+          if (G > R + 22 && G > B + 22 && G > 60) {
+            d[i + 3] = 0;
+          }
+        } else {
+          // Auto corner-color distance key (removes white, black, blue, or solid studio backgrounds)
+          var dr = R - bg.r, dg = G - bg.g, db = B - bg.b;
+          var dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist < t) {
+            d[i + 3] = 0;
+          } else if (dist < t + 22) {
+            // Soft feather edge so cutout looks clean
+            d[i + 3] = Math.round(((dist - t) / 22) * d[i + 3]);
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    } catch (e) {
+      // Cross-origin fallback: show raw video if tainted canvas
+    }
+  }
+
+  function startMainCanvasBgLoop(rawVid, canvas, thresh) {
+    if (_bgRafMain) cancelAnimationFrame(_bgRafMain);
+    function tick() {
+      if (!rawVid || !canvas || !rawVid.src) return;
+      applyAutoBgRemoveFrame(rawVid, canvas, thresh);
+      _bgRafMain = requestAnimationFrame(tick);
+    }
+    _bgRafMain = requestAnimationFrame(tick);
+  }
+
+  function startAdminCanvasBgLoop(vidEl, canvasEl, thresh) {
+    if (_bgRafAdmin) cancelAnimationFrame(_bgRafAdmin);
+    function tick() {
+      if (!vidEl || !canvasEl || !vidEl.src) return;
+      applyAutoBgRemoveFrame(vidEl, canvasEl, thresh);
+      _bgRafAdmin = requestAnimationFrame(tick);
+    }
+    _bgRafAdmin = requestAnimationFrame(tick);
+  }
+
+  // Render the currently uploaded video inside the Admin Panel preview box
+  window.tgRefreshAdminVideoPreview = function() {
+    var box = document.getElementById('tg-admin-vid-preview-box');
+    var pVid = document.getElementById('tg-admin-preview-vid');
+    var pCanvas = document.getElementById('tg-admin-preview-canvas');
+    var sizeLbl = document.getElementById('tg-admin-vid-size-lbl');
+    var pill = document.getElementById('tg-admin-vid-mode-pill');
+    var statusText = document.getElementById('tg-gs-status-text');
+    if (!box) return;
+
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null'); } catch(e) {}
+
+    if (saved && saved.url) {
+      box.classList.add('show');
+      if (sizeLbl) sizeLbl.textContent = 'Size: ' + (saved.sizeLabel || 'Active');
+      var autoBgOn = (saved.keyMode !== 'none');
+      if (pill) pill.textContent = autoBgOn ? 'Auto BG Remove ON' : 'Original BG';
+      if (statusText) {
+        statusText.textContent = 'Status: Video Banner Active (' + (saved.sizeLabel || 'Live') + ') · ' + (autoBgOn ? 'Auto BG Removed' : 'Original BG');
+      }
+      if (pVid) {
+        pVid.src = saved.url;
+        pVid.play().catch(function(){});
+        if (autoBgOn && pCanvas) {
+          pVid.style.display = 'none';
+          pCanvas.style.display = 'block';
+          startAdminCanvasBgLoop(pVid, pCanvas, saved.thresh || 75);
+        } else {
+          if (pCanvas) pCanvas.style.display = 'none';
+          pVid.style.display = 'block';
+        }
+      }
+    } else {
+      box.classList.remove('show');
+      if (_bgRafAdmin) { cancelAnimationFrame(_bgRafAdmin); _bgRafAdmin = null; }
+      if (pVid) { pVid.pause(); pVid.removeAttribute('src'); pVid.load(); }
+      if (statusText) statusText.textContent = 'Status: Festival Name Active (No Custom Video)';
+    }
+  };
+
+  // Start main hero auto-bg removal whenever video is active
+  function applyMainHeroVideoWithAutoBg() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null'); } catch(e) {}
+    var rawVid = document.getElementById('tgGsRawVideo');
+    var canvas = document.getElementById('tgGsCanvas');
+    var wrap = document.getElementById('fkFestRevealWrap');
+    var defBanner = document.getElementById('tgGsDefaultBanner');
+
+    if (!saved || !saved.url) {
+      if (_bgRafMain) { cancelAnimationFrame(_bgRafMain); _bgRafMain = null; }
+      if (wrap) wrap.classList.remove('has-video-ui');
+      if (defBanner) defBanner.classList.remove('hidden');
+      if (rawVid) { rawVid.pause(); rawVid.removeAttribute('src'); rawVid.classList.remove('active'); rawVid.style.display = 'none'; }
+      if (canvas) { canvas.classList.remove('active'); canvas.style.display = 'none'; }
+      return;
+    }
+
+    if (wrap) wrap.classList.add('has-video-ui');
+    if (defBanner) defBanner.classList.add('hidden');
+    if (rawVid) {
+      if (rawVid.src !== saved.url) {
+        rawVid.src = saved.url;
+      }
+      rawVid.loop = true;
+      rawVid.muted = true;
+      rawVid.playsInline = true;
+      rawVid.play().catch(function(){});
+
+      // Default to auto background removal unless explicitly set to 'none'
+      var autoBg = (saved.keyMode !== 'none');
+      if (autoBg && canvas) {
+        rawVid.style.display = 'none';
+        rawVid.classList.remove('active');
+        canvas.style.display = 'block';
+        canvas.classList.add('active', 'transparent-ad-mode');
+        startMainCanvasBgLoop(rawVid, canvas, saved.thresh || 75);
+      } else {
+        if (canvas) { canvas.style.display = 'none'; canvas.classList.remove('active'); }
+        rawVid.style.display = 'block';
+        rawVid.classList.add('active');
+      }
+    }
+  }
+
+  // Wrap save & delete so Admin preview and Main Hero auto-bg removal always stay in sync
+  var _prevSaveV7 = window.tgSaveAndPlayGsVideo;
+  window.tgSaveAndPlayGsVideo = async function() {
+    // Force default mode to auto background removal if dropdown is still at greenscreen
+    var modeSel = document.getElementById('tg-gs-key-mode');
+    if (modeSel && modeSel.value === '') modeSel.value = 'greenscreen';
+    if (typeof _prevSaveV7 === 'function') {
+      await _prevSaveV7();
+    }
+    applyMainHeroVideoWithAutoBg();
+    window.tgRefreshAdminVideoPreview();
+  };
+
+  var _prevDelV7 = window.tgDeleteVideoUI;
+  window.tgDeleteVideoUI = function() {
+    if (_bgRafMain) { cancelAnimationFrame(_bgRafMain); _bgRafMain = null; }
+    if (_bgRafAdmin) { cancelAnimationFrame(_bgRafAdmin); _bgRafAdmin = null; }
+    if (typeof _prevDelV7 === 'function') _prevDelV7();
+    window.tgRefreshAdminVideoPreview();
+  };
+
+  // Refresh preview whenever admin switches to Video UI tab
+  var _prevSwitchTab = window.tgSwitchAdminTab;
+  window.tgSwitchAdminTab = function(tabName) {
+    if (typeof _prevSwitchTab === 'function') _prevSwitchTab(tabName);
+    if (tabName === 'video_ui') {
+      setTimeout(window.tgRefreshAdminVideoPreview, 80);
+    }
+  };
+
+  // Boot
+  applyMainHeroVideoWithAutoBg();
+  setTimeout(window.tgRefreshAdminVideoPreview, 500);
+})();
+</script>
+<!-- ==================== END TOEGO V7 JS ==================== -->
 
 </body>
 </html>
