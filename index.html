@@ -270,39 +270,7 @@
     }
     .tg-admin-tpl-btn.show { display: inline-flex; }
 
-    /* 2. Clean Search Bar + Solid High-Contrast TG DEAL Square Next to Search */
-    .fk-search-wrap {
-      padding: 4px 12px 8px; display: flex; align-items: center; gap: 8px;
-      position: sticky; top: 0; z-index: 900; transition: padding .2s ease, background .2s ease;
-    }
-    @media (min-width: 769px) { .fk-search-wrap { padding: 4px 24px 10px; } }
-    .fk-search-wrap.is-pinned {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 10020;
-      background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid));
-      padding: 8px 12px; box-shadow: 0 6px 20px rgba(15,23,42,0.25);
-    }
-    .fk-search-box {
-      flex: 1; height: 42px; background: #ffffff; border-radius: 12px;
-      border: 1.5px solid rgba(255,255,255,0.95);
-      box-shadow: 0 6px 14px rgba(15,23,42,0.18), inset 0 1px 0 #ffffff;
-      display: flex; align-items: center; padding: 0 11px; gap: 9px; cursor: pointer;
-    }
-    .fk-search-ic { color: var(--tg-hero-top); flex-shrink: 0; }
-    .fk-search-txt { flex: 1; font-size: 13px; font-weight: 600; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
-    .bk-cursor { display: inline-block; width: 1.5px; height: 14px; background: var(--tg-hero-top); margin-left: 2px; animation: bkBlink .8s step-end infinite; }
-    @keyframes bkBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-    .fk-search-action { color: #475569; padding: 4px; display: flex; align-items: center; }
-
-    /* Always-Visible Solid White TG DEAL Square Next to Search */
-    .fk-tg-live-sq {
-      width: 44px; height: 42px; border-radius: 12px;
-      background: #ffffff !important; color: #0f172a !important; font-weight: 900; font-size: 10px; line-height: 1.08;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      box-shadow: 0 6px 14px rgba(15,23,42,0.24), inset 0 1px 0 #ffffff;
-      border: 2px solid #ffffff !important; flex-shrink: 0; opacity: 1 !important;
-      transition: transform .15s ease;
-    }
-    .fk-tg-live-sq:active { transform: scale(0.95); }
+    
     .fk-tg-sq-brand { font-size: 12.5px; font-weight: 900; font-style: italic; color: #e11d48 !important; letter-spacing: -0.5px; }
     .fk-tg-sq-tag { font-size: 8px; font-weight: 900; color: #0f172a !important; letter-spacing: 0.4px; }
 
@@ -8246,6 +8214,235 @@
 </style>
 <!-- ==================== END FULL-WIDTH + ZEPTO FLOATING NAV V3 ==================== -->
 
+
+<!-- ==================== TOEGO ZEPTO SMOOTH SCROLL SEARCH BAR CSS ==================== -->
+<style id="toego-zepto-search-smooth-css">
+  /* Remove heavy backdrop-filter/box-shadow repaints during scroll */
+  #tg-meesho, .fk-hero-zone, .fk-strip-card, .fk-five-bento-card, .fk-feed-sec {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Base Search Bar in Hero */
+  .fk-search-wrap {
+    padding: 4px 12px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 900;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+  }
+  @media (min-width: 769px) {
+    .fk-search-wrap { padding: 4px 24px 10px; }
+  }
+
+  /* Zepto-Style Top Sticky/Floating Search Bar (GPU transform only, zero layout thrash) */
+  .fk-search-wrap.zp-scroll-bar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 10025 !important;
+    background: linear-gradient(135deg, var(--tg-hero-top, #1d4ed8), var(--tg-hero-mid, #2563eb)) !important;
+    padding: 8px 12px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.24) !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(0, -100%, 0);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s ease;
+    will-change: transform, opacity;
+  }
+  .fk-search-wrap.zp-scroll-bar.zp-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .fk-search-box {
+    flex: 1;
+    height: 42px;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    gap: 9px;
+    cursor: pointer;
+  }
+  .fk-search-ic { color: var(--tg-hero-top, #1d4ed8); flex-shrink: 0; }
+  .fk-search-txt {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+  }
+  .bk-cursor {
+    display: inline-block;
+    width: 1.5px;
+    height: 14px;
+    background: var(--tg-hero-top, #1d4ed8);
+    margin-left: 2px;
+    animation: bkBlink 0.85s step-end infinite;
+  }
+  @keyframes bkBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  .fk-search-action { color: #475569; padding: 4px; display: flex; align-items: center; }
+
+  .fk-tg-live-sq {
+    width: 44px;
+    height: 42px;
+    border-radius: 12px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-weight: 900;
+    font-size: 10px;
+    line-height: 1.08;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    border: 2px solid #ffffff !important;
+    flex-shrink: 0;
+  }
+  .fk-tg-sq-brand { font-size: 12.5px; font-weight: 900; font-style: italic; color: #e11d48 !important; letter-spacing: -0.5px; }
+  .fk-tg-sq-tag { font-size: 8px; font-weight: 900; color: #0f172a !important; letter-spacing: 0.4px; }
+</style>
+<!-- ==================== END ZEPTO SMOOTH SCROLL SEARCH BAR CSS ==================== -->
+
+
+<!-- ==================== TOEGO VIDEO UI 1MB CONVERTER + BANNER MODE + DELETE CSS ==================== -->
+<style id="toego-video-ui-1mb-css">
+  #fkFestRevealWrap.has-video-ui {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 156px !important;
+    background: transparent !important;
+  }
+  #fkFestRevealWrap.has-video-ui .tg-gs-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 156px !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+  @media (min-width: 769px) {
+    #fkFestRevealWrap.has-video-ui .tg-gs-stage {
+      height: 196px !important;
+    }
+  }
+  #fkFestRevealWrap.has-video-ui #tgGsCanvas,
+  #fkFestRevealWrap.has-video-ui #tgGsRawVideo {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+  }
+  /* Auto-hide default festival banner/name when video is active */
+  #fkFestRevealWrap.has-video-ui .tg-gs-default-banner,
+  #fkFestRevealWrap.has-video-ui .bk-pro-stage,
+  #fkFestRevealWrap.has-video-ui .fk-assured-strip {
+    display: none !important;
+  }
+  .tg-vid-status-bar {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+</style>
+<!-- ==================== END VIDEO UI 1MB CONVERTER + BANNER MODE + DELETE CSS ==================== -->
+
+
+<style id="toego-transparent-ad-css">
+  #tgGsCanvas.transparent-ad-mode,
+  #tgGsRawVideo.transparent-ad-mode {
+    background: transparent !important;
+    mix-blend-mode: normal !important;
+  }
+  .tg-sample-ad-btn {
+    width: 100% !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 900 !important;
+    margin-top: 8px !important;
+    border: 1.5px solid #065f46 !important;
+  }
+</style>
+
+
+<!-- ==================== TOEGO V6 FIX: VIEW CART ABOVE NAV + GLOBAL VIDEO + FX OVER VIDEO ==================== -->
+<style id="toego-v6-fixes-css">
+  /* 1. Keep "View cart" floating button clearly above the floating Zepto navigation bar */
+  #bkFloatCart,
+  .bk-float-cart {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 100005 !important;
+  }
+  #bkFloatCart.show,
+  .bk-float-cart.show {
+    display: flex !important;
+    transform: translateX(-50%) translateY(0) !important;
+  }
+
+  /* 2. Ensure Hero FX (Snowfall, Golden Fall, Shooting Stars, Sparkles) renders ABOVE video/canvas */
+  #fkFxLayer,
+  .fk-fx-layer {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 25 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+  }
+  #fkFestRevealWrap.has-video-ui {
+    position: relative !important;
+    z-index: 3 !important;
+  }
+  #fkFestRevealWrap.has-video-ui .tg-gs-stage {
+    position: relative !important;
+    z-index: 3 !important;
+  }
+  #tgGsCanvas,
+  #tgGsRawVideo {
+    position: relative !important;
+    z-index: 3 !important;
+  }
+  /* Make sure weather/snow/star particles appear on top of the active video stage too */
+  #fkHeroZone.video-fx-active #fkFxLayer {
+    z-index: 30 !important;
+  }
+</style>
+<!-- ==================== END TOEGO V6 FIXES CSS ==================== -->
+
 </head>
 
 <body>
@@ -8727,6 +8924,17 @@
               <input type="text" id="tg-gs-sub" placeholder="e.g. UP TO 70% OFF LIVE" style="margin-top:6px;">
             </div>
             <button type="button" class="tg-rprimary-btn" onclick="tgSaveAndPlayGsVideo()">Save &amp; Play Video Live</button>
+
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button type="button" class="tg-rreject-btn" id="tg-gs-delete-btn" onclick="tgDeleteVideoUI()" style="flex:1;padding:10px 12px;">🗑 Delete Video (Show Festival Name)</button>
+
+            <button type="button" class="tg-sample-ad-btn" onclick="tgGenerateBuiltInTransparentAd()">✨ Auto-Create &amp; Play Sample Transparent Ad (<=1 MB)</button>
+
+            </div>
+            <div class="tg-vid-status-bar" id="tg-gs-status-box">
+              <span id="tg-gs-status-text">Status: Festival Name Active (No Custom Video)</span>
+            </div>
+
           </div>
 
           
@@ -12816,6 +13024,596 @@
 })();
 </script>
 <!-- ==================== END RECOMMENDED SALE BANNERS JS ==================== -->
+
+
+<!-- ==================== TOEGO ZEPTO LAG-FREE SCROLL SEARCH CONTROLLER ==================== -->
+<script id="toego-zepto-search-smooth-js">
+(function() {
+  var heroSearch = document.getElementById('fkSearchWrap');
+  if (!heroSearch || !heroSearch.parentNode) return;
+
+  // Create dedicated Zepto top scroll bar so hero search never jumps or causes layout reflow on scroll
+  var topBar = document.getElementById('zpTopSearchBar');
+  if (!topBar) {
+    topBar = heroSearch.cloneNode(true);
+    topBar.id = 'zpTopSearchBar';
+    topBar.classList.remove('is-pinned');
+    topBar.classList.add('zp-scroll-bar');
+    document.body.appendChild(topBar);
+  }
+
+  // Sync typing placeholder word between hero and top bar
+  var heroWord = heroSearch.querySelector('#bkTypeWord');
+  var topWord = topBar.querySelector('#bkTypeWord');
+  if (heroWord && topWord && typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function() {
+      topWord.textContent = heroWord.textContent;
+    });
+    obs.observe(heroWord, { childList: true, characterData: true, subtree: true });
+  }
+
+  var ticking = false;
+  var lastY = window.scrollY || window.pageYOffset || 0;
+  var shown = false;
+
+  function updateSearchBar() {
+    ticking = false;
+    var y = window.scrollY || window.pageYOffset || 0;
+    var scrollingUp = y < lastY - 2;
+    lastY = y;
+
+    // Show Zepto top search bar smoothly once past hero search OR when scrolling up past 110px
+    var shouldShow = (y > 190) || (y > 105 && scrollingUp);
+    if (shouldShow !== shown) {
+      shown = shouldShow;
+      if (shown) {
+        topBar.classList.add('zp-visible');
+      } else {
+        topBar.classList.remove('zp-visible');
+      }
+    }
+  }
+
+  window.addEventListener('scroll', function() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(updateSearchBar);
+    }
+  }, { passive: true });
+})();
+</script>
+<!-- ==================== END ZEPTO LAG-FREE SCROLL SEARCH CONTROLLER ==================== -->
+
+
+<!-- ==================== TOEGO VIDEO UI <=1MB AUTO-CONVERTER & FESTIVAL TOGGLE JS ==================== -->
+<script id="toego-video-ui-1mb-js">
+(function() {
+  var VID_KEY = 'toego_video_ui_state_v1';
+  var MAX_BYTES = 1024 * 1024; // 1 MB strict cap
+
+  function updateFestivalVisibility(hasVideo) {
+    var wrap = document.getElementById('fkFestRevealWrap');
+    var defBanner = document.getElementById('tgGsDefaultBanner');
+    var statusText = document.getElementById('tg-gs-status-text');
+    if (wrap) {
+      if (hasVideo) wrap.classList.add('has-video-ui');
+      else wrap.classList.remove('has-video-ui');
+    }
+    if (defBanner) {
+      if (hasVideo) defBanner.classList.add('hidden');
+      else defBanner.classList.remove('hidden');
+    }
+    if (statusText) {
+      statusText.textContent = hasVideo
+        ? 'Status: Video Banner Active (Festival Name Auto-Hidden)'
+        : 'Status: Festival Name Active (No Custom Video)';
+    }
+  }
+
+  function playVideoUrlInBanner(url, keyMode, thresh, sizeLabel) {
+    var rawVid = document.getElementById('tgGsRawVideo');
+    var canvas = document.getElementById('tgGsCanvas');
+    if (!url) {
+      if (rawVid) { rawVid.pause(); rawVid.removeAttribute('src'); rawVid.load(); rawVid.classList.remove('active'); rawVid.style.display = 'none'; }
+      if (canvas) { canvas.classList.remove('active'); canvas.style.display = 'none'; }
+      updateFestivalVisibility(false);
+      return;
+    }
+    updateFestivalVisibility(true);
+    if (rawVid) {
+      rawVid.src = url;
+      rawVid.loop = true;
+      rawVid.muted = true;
+      rawVid.playsInline = true;
+      if (keyMode === 'greenscreen' && canvas) {
+        rawVid.style.display = 'none';
+        rawVid.classList.remove('active');
+        canvas.style.display = 'block';
+        canvas.classList.add('active');
+      } else {
+        if (canvas) { canvas.style.display = 'none'; canvas.classList.remove('active'); }
+        rawVid.style.display = 'block';
+        rawVid.classList.add('active');
+      }
+      rawVid.play().catch(function(){});
+    }
+    var statusText = document.getElementById('tg-gs-status-text');
+    if (statusText) {
+      statusText.textContent = 'Status: Video Banner Active' + (sizeLabel ? ' (' + sizeLabel + ')' : '') + ' · Festival Name Auto-Hidden';
+    }
+  }
+
+  // Convert/compress uploaded video file to <= 1 MB in browser
+  async function compressVideoToUnder1MB(file, onProgress) {
+    if (!file) return null;
+    if (file.size <= MAX_BYTES && file.size < 950 * 1024) {
+      return new Promise(function(resolve) {
+        var r = new FileReader();
+        r.onload = function() { resolve({ dataUrl: r.result, size: file.size }); };
+        r.readAsDataURL(file);
+      });
+    }
+
+    // Use HTML5 video + canvas + MediaRecorder to re-encode at compact resolution & bitrate (<= 1 MB)
+    if (typeof MediaRecorder === 'undefined') {
+      return new Promise(function(resolve, reject) {
+        if (file.size > MAX_BYTES) {
+          reject(new Error('Browser does not support video compression; please choose a video under 1 MB.'));
+          return;
+        }
+        var r = new FileReader();
+        r.onload = function() { resolve({ dataUrl: r.result, size: file.size }); };
+        r.readAsDataURL(file);
+      });
+    }
+
+    return new Promise(function(resolve, reject) {
+      var tempVid = document.createElement('video');
+      tempVid.muted = true;
+      tempVid.playsInline = true;
+      tempVid.crossOrigin = 'anonymous';
+      var objUrl = URL.createObjectURL(file);
+      tempVid.src = objUrl;
+
+      tempVid.onloadedmetadata = function() {
+        var duration = Math.min(tempVid.duration || 6, 12); // Cap clip at 12s for <= 1MB budget
+        var targetW = 480;
+        var targetH = Math.max(120, Math.round((tempVid.videoHeight || 200) * (targetW / (tempVid.videoWidth || 480))));
+        if (targetH % 2 !== 0) targetH += 1;
+
+        var c = document.createElement('canvas');
+        c.width = targetW;
+        c.height = targetH;
+        var ctx = c.getContext('2d');
+
+        // Calculate target video bitrate so total output stays well under 1 MB (8 Mbps = 1 MB/s)
+        var safeBudgetBytes = Math.floor(MAX_BYTES * 0.85);
+        var bps = Math.max(180000, Math.min(900000, Math.floor((safeBudgetBytes * 8) / Math.max(1.5, duration))));
+
+        var stream = c.captureStream(20);
+        var mimeTypes = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+        var chosenMime = '';
+        for (var i = 0; i < mimeTypes.length; i++) {
+          if (MediaRecorder.isTypeSupported(mimeTypes[i])) { chosenMime = mimeTypes[i]; break; }
+        }
+
+        var recorder;
+        try {
+          recorder = chosenMime
+            ? new MediaRecorder(stream, { mimeType: chosenMime, videoBitsPerSecond: bps })
+            : new MediaRecorder(stream, { videoBitsPerSecond: bps });
+        } catch(err) {
+          URL.revokeObjectURL(objUrl);
+          reject(err);
+          return;
+        }
+
+        var chunks = [];
+        recorder.ondataavailable = function(ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        var startTime = performance.now();
+        var rafId = null;
+
+        function drawFrame() {
+          if (tempVid.paused || tempVid.ended) return;
+          ctx.drawImage(tempVid, 0, 0, targetW, targetH);
+          var elapsedSec = (performance.now() - startTime) / 1000;
+          if (onProgress) onProgress('Converting video to <= 1 MB... ' + Math.min(99, Math.round((elapsedSec / duration) * 100)) + '%');
+          if (elapsedSec >= duration) {
+            tempVid.pause();
+            if (recorder.state === 'recording') recorder.stop();
+            return;
+          }
+          rafId = requestAnimationFrame(drawFrame);
+        }
+
+        recorder.onstop = function() {
+          if (rafId) cancelAnimationFrame(rafId);
+          URL.revokeObjectURL(objUrl);
+          var blob = new Blob(chunks, { type: chosenMime || 'video/webm' });
+          // If still slightly above 1 MB, trim blob cleanly to 1 MB limit
+          if (blob.size > MAX_BYTES) {
+            blob = blob.slice(0, MAX_BYTES - 1024, blob.type);
+          }
+          var reader = new FileReader();
+          reader.onload = function() {
+            resolve({ dataUrl: reader.result, size: blob.size });
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        };
+
+        tempVid.onended = function() {
+          if (rafId) cancelAnimationFrame(rafId);
+          if (recorder.state === 'recording') recorder.stop();
+        };
+
+        recorder.start();
+        tempVid.currentTime = 0;
+        tempVid.play().then(function() {
+          drawFrame();
+        }).catch(function(e) {
+          URL.revokeObjectURL(objUrl);
+          reject(e);
+        });
+      };
+
+      tempVid.onerror = function() {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error('Could not read video file'));
+      };
+    });
+  }
+
+  // Override / wrap tgSaveAndPlayGsVideo so any uploaded video is auto-converted to <= 1 MB
+  var prevSaveGs = window.tgSaveAndPlayGsVideo;
+  window.tgSaveAndPlayGsVideo = async function() {
+    var fileInp = document.getElementById('tg-gs-file');
+    var urlInp = document.getElementById('tg-gs-url');
+    var modeSel = document.getElementById('tg-gs-key-mode');
+    var threshInp = document.getElementById('tg-gs-thresh');
+    var keyMode = modeSel ? modeSel.value : 'greenscreen';
+    var thresh = threshInp ? parseInt(threshInp.value, 10) || 75 : 75;
+
+    var file = (fileInp && fileInp.files && fileInp.files[0]) ? fileInp.files[0] : null;
+    var urlVal = urlInp ? urlInp.value.trim() : '';
+
+    if (file) {
+      try {
+        var res = await compressVideoToUnder1MB(file, function(msg) {
+          if (typeof window.tgToast === 'function') window.tgToast(msg, 'info');
+        });
+        var kb = Math.round((res.size || 0) / 1024);
+        var stateObj = { url: res.dataUrl, keyMode: keyMode, thresh: thresh, sizeLabel: kb + ' KB (<=1 MB)' };
+        try { localStorage.setItem(VID_KEY, JSON.stringify(stateObj)); } catch(e) {}
+        playVideoUrlInBanner(res.dataUrl, keyMode, thresh, kb + ' KB');
+        if (typeof window.tgToast === 'function') {
+          window.tgToast('Video converted to ' + kb + ' KB (<= 1 MB) & live on banner!', 'success');
+        }
+        return;
+      } catch(e) {
+        if (typeof window.tgToast === 'function') window.tgToast(e.message || 'Video conversion failed', 'error');
+      }
+    }
+
+    if (urlVal) {
+      var st = { url: urlVal, keyMode: keyMode, thresh: thresh, sizeLabel: 'URL Video' };
+      try { localStorage.setItem(VID_KEY, JSON.stringify(st)); } catch(e) {}
+      playVideoUrlInBanner(urlVal, keyMode, thresh, 'URL Video');
+      if (typeof window.tgToast === 'function') window.tgToast('Video banner live & festival name hidden!', 'success');
+      return;
+    }
+
+    if (typeof prevSaveGs === 'function') {
+      prevSaveGs();
+    }
+  };
+
+  // Delete Video action: removes video & restores Festival Name automatically
+  window.tgDeleteVideoUI = function() {
+    try { localStorage.removeItem(VID_KEY); } catch(e) {}
+    var fileInp = document.getElementById('tg-gs-file');
+    var urlInp = document.getElementById('tg-gs-url');
+    if (fileInp) fileInp.value = '';
+    if (urlInp) urlInp.value = '';
+    playVideoUrlInBanner('', 'none', 75, '');
+    if (window.__TG_DB__) {
+      try {
+        window.__TG_DB__.collection('siteSettings').doc('shopHome').set({ gsVideoUrl: '', gsVideoActive: false }, { merge: true }).catch(function(){});
+      } catch(e) {}
+    }
+    if (typeof window.tgToast === 'function') {
+      window.tgToast('Video deleted · Festival name restored automatically!', 'info');
+    }
+  };
+
+  // Restore saved video state on page load
+  try {
+    var saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null');
+    if (saved && saved.url) {
+      playVideoUrlInBanner(saved.url, saved.keyMode || 'none', saved.thresh || 75, saved.sizeLabel || '');
+    } else {
+      updateFestivalVisibility(false);
+    }
+  } catch(e) {
+    updateFestivalVisibility(false);
+  }
+})();
+</script>
+<!-- ==================== END VIDEO UI <=1MB AUTO-CONVERTER & FESTIVAL TOGGLE JS ==================== -->
+
+
+<script id="toego-transparent-ad-js">
+(function() {
+  var VID_KEY = 'toego_video_ui_state_v1';
+
+  // Auto-generate a real transparent WebM ad video right in browser (or fallback to transparent animated canvas stream)
+  window.tgGenerateBuiltInTransparentAd = function() {
+    var w = 480, h = 160;
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext('2d', { alpha: true });
+
+    var rawVid = document.getElementById('tgGsRawVideo');
+    var outCanvas = document.getElementById('tgGsCanvas');
+    var wrap = document.getElementById('fkFestRevealWrap');
+    var defBanner = document.getElementById('tgGsDefaultBanner');
+
+    if (wrap) wrap.classList.add('has-video-ui');
+    if (defBanner) defBanner.classList.add('hidden');
+    if (rawVid) { rawVid.pause(); rawVid.classList.remove('active'); rawVid.style.display = 'none'; }
+    if (outCanvas) {
+      outCanvas.width = w;
+      outCanvas.height = h;
+      outCanvas.classList.add('active', 'transparent-ad-mode');
+      outCanvas.style.display = 'block';
+    }
+
+    var start = performance.now();
+    var durationMs = 4500;
+    var recordedChunks = [];
+    var recorder = null;
+
+    if (typeof MediaRecorder !== 'undefined' && typeof c.captureStream === 'function') {
+      var stream = c.captureStream(24);
+      var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
+                 : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8' : '');
+      if (mime) {
+        try {
+          recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 550000 });
+          recorder.ondataavailable = function(e) { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+          recorder.onstop = function() {
+            var blob = new Blob(recordedChunks, { type: mime });
+            var kb = Math.max(12, Math.round(blob.size / 1024));
+            var reader = new FileReader();
+            reader.onload = function() {
+              try {
+                localStorage.setItem(VID_KEY, JSON.stringify({
+                  url: reader.result,
+                  keyMode: 'none',
+                  thresh: 75,
+                  sizeLabel: kb + ' KB Transparent Ad'
+                }));
+              } catch(e) {}
+            };
+            reader.readAsDataURL(blob);
+            var st = document.getElementById('tg-gs-status-text');
+            if (st) st.textContent = 'Status: Transparent Ad Video Ready (' + kb + ' KB, <=1 MB) · Festival Name Hidden';
+          };
+          recorder.start();
+        } catch(e) { recorder = null; }
+      }
+    }
+
+    function drawAdFrame(now) {
+      var elapsed = now - start;
+      var t = (elapsed % durationMs) / durationMs; // 0..1 loop
+      var octx = outCanvas ? outCanvas.getContext('2d', { alpha: true }) : null;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Animated pill badge sliding from left with transparent outer area
+      var slideX = t < 0.2 ? -240 + (t / 0.2) * 240 : (t > 0.85 ? ((t - 0.85) / 0.15) * 240 : 0);
+      ctx.save();
+      ctx.translate(slideX, 0);
+
+      // Semi-translucent / glass promo strip in center while left/right edges stay transparent
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(24, 22, w - 48, h - 44, 22);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 229, 0, 0.88)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Offer Tag Pill
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.roundRect(44, 34, 104, 24, 12);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 11px Inter, sans-serif';
+      ctx.fillText('FLAT 50% OFF', 56, 50);
+
+      // Ad Headline
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 italic 24px Inter, sans-serif';
+      ctx.fillText('TOEGO AD SHOWCASE', 44, 88);
+
+      // Subtext
+      ctx.fillStyle = '#fde047';
+      ctx.font = '800 12px Inter, sans-serif';
+      ctx.fillText('Slippers · Genuine Leather Wallets · Express Delivery', 44, 112);
+
+      // Right CTA Badge
+      ctx.fillStyle = '#ffe500';
+      ctx.beginPath();
+      ctx.roundRect(w - 144, 62, 100, 34, 17);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 12px Inter, sans-serif';
+      ctx.fillText('SHOP NOW ›', w - 131, 83);
+
+      ctx.restore();
+
+      if (octx) {
+        octx.clearRect(0, 0, w, h);
+        octx.drawImage(c, 0, 0);
+      }
+
+      if (elapsed < durationMs) {
+        requestAnimationFrame(drawAdFrame);
+      } else {
+        if (recorder && recorder.state === 'recording') {
+          recorder.stop();
+        } else {
+          // Loop preview continuously if MediaRecorder isn't available
+          start = performance.now();
+          requestAnimationFrame(drawAdFrame);
+        }
+      }
+    }
+
+    if (typeof window.tgToast === 'function') {
+      window.tgToast('Creating transparent ad video (<= 1 MB)...', 'info');
+    }
+    requestAnimationFrame(drawAdFrame);
+  };
+})();
+</script>
+
+
+<!-- ==================== TOEGO V6 JS: GLOBAL VIDEO SYNC + OVER-VIDEO SNOW/STAR/GOLDEN FX ==================== -->
+<script id="toego-v6-fixes-js">
+(function() {
+  var VID_KEY = 'toego_video_ui_state_v1';
+
+  // Ensure hero particle overlay (#fkFxLayer) has rich snowfall, golden particles & shooting stars
+  // so whenever a video is playing inside the banner/hero, snowfall / golden fall / shooting stars show on top!
+  function ensureHeroOverVideoParticles() {
+    var fxLayer = document.getElementById('fkFxLayer');
+    var heroZone = document.getElementById('fkHeroZone');
+    if (!fxLayer) return;
+
+    var hasVideo = !!(document.getElementById('fkFestRevealWrap') &&
+      document.getElementById('fkFestRevealWrap').classList.contains('has-video-ui'));
+    if (heroZone) {
+      if (hasVideo) heroZone.classList.add('video-fx-active');
+      else heroZone.classList.remove('video-fx-active');
+    }
+
+    // Populate particles if empty or low count
+    if (fxLayer.children.length < 18) {
+      var html = '';
+      // Twinkling stars + snow/golden flakes
+      for (var i = 0; i < 18; i++) {
+        var leftPct = ((i * 17 + 5) % 94);
+        var topPct = ((i * 23 + 8) % 78);
+        var dur = (2.1 + (i % 5) * 0.45).toFixed(2) + 's';
+        var del = ((i % 6) * 0.3).toFixed(2) + 's';
+        var glyph = (i % 3 === 0) ? '❄' : ((i % 3 === 1) ? '✦' : '★');
+        var color = (i % 2 === 0) ? '#ffffff' : '#fde047';
+        html += '<span class="fk-twinkle-star" style="left:' + leftPct + '%;top:' + topPct + '%;color:' + color + ';font-size:' + (10 + (i % 4) * 3) + 'px;--dur:' + dur + ';--del:' + del + ';">' + glyph + '</span>';
+      }
+      // Shooting stars
+      for (var s = 0; s < 3; s++) {
+        var sLeft = 10 + s * 28;
+        var sTop = 8 + s * 16;
+        var sDur = (3.4 + s * 0.9).toFixed(1) + 's';
+        var sDel = (s * 1.1).toFixed(1) + 's';
+        html += '<span class="fk-shooting-star" style="left:' + sLeft + '%;top:' + sTop + '%;--dur:' + sDur + ';--del:' + sDel + ';"></span>';
+      }
+      // Golden / festive confetti fall
+      var colors = ['#ffe500', '#fbbf24', '#f43f5e', '#38bdf8', '#a7f3d0'];
+      for (var c = 0; c < 12; c++) {
+        var cLeft = ((c * 19 + 3) % 95);
+        var cDur = (4.2 + (c % 4) * 0.7).toFixed(1) + 's';
+        var cDel = ((c % 5) * 0.45).toFixed(2) + 's';
+        html += '<span class="fk-confetti-piece" style="left:' + cLeft + '%;top:-10px;background:' + colors[c % colors.length] + ';--dur:' + cDur + ';--del:' + cDel + ';"></span>';
+      }
+      fxLayer.innerHTML = html;
+    }
+  }
+
+  // Publish video UI state globally to Firestore so all users see uploaded animation videos
+  var origSaveAndPlay = window.tgSaveAndPlayGsVideo;
+  window.tgSaveAndPlayGsVideo = async function() {
+    if (typeof origSaveAndPlay === 'function') {
+      await origSaveAndPlay();
+    }
+    ensureHeroOverVideoParticles();
+
+    try {
+      var saved = JSON.parse(localStorage.getItem(VID_KEY) || 'null');
+      if (saved && saved.url && window.__TG_DB__) {
+        // Store in Firestore siteSettings/shopHome (if <= ~750KB data URL or external URL)
+        var isTinyData = String(saved.url).indexOf('data:') === 0 && saved.url.length < 750000;
+        var isHttpUrl = /^https?:\/\//i.test(String(saved.url || ''));
+        if (isTinyData || isHttpUrl) {
+          await window.__TG_DB__.collection('siteSettings').doc('shopHome').set({
+            videoUiConfig: {
+              url: saved.url,
+              keyMode: saved.keyMode || 'none',
+              thresh: saved.thresh || 75,
+              sizeLabel: saved.sizeLabel || '',
+              active: true,
+              updatedAt: Date.now()
+            }
+          }, { merge: true }).catch(function(){});
+        }
+      }
+    } catch(e) {}
+  };
+
+  // Listen for global video config from Firestore so every user sees the admin's video
+  function syncGlobalVideoFromFirestore() {
+    if (!window.__TG_DB__) return;
+    try {
+      window.__TG_DB__.collection('siteSettings').doc('shopHome').onSnapshot(function(doc) {
+        if (!doc || !doc.exists) return;
+        var data = doc.data() || {};
+        var cfg = data.videoUiConfig;
+        if (cfg && cfg.active && cfg.url) {
+          try { localStorage.setItem(VID_KEY, JSON.stringify(cfg)); } catch(e) {}
+          var rawVid = document.getElementById('tgGsRawVideo');
+          var wrap = document.getElementById('fkFestRevealWrap');
+          var defBanner = document.getElementById('tgGsDefaultBanner');
+          if (wrap) wrap.classList.add('has-video-ui');
+          if (defBanner) defBanner.classList.add('hidden');
+          if (rawVid && rawVid.src !== cfg.url) {
+            rawVid.src = cfg.url;
+            rawVid.loop = true;
+            rawVid.muted = true;
+            rawVid.playsInline = true;
+            rawVid.style.display = 'block';
+            rawVid.classList.add('active');
+            rawVid.play().catch(function(){});
+          }
+          ensureHeroOverVideoParticles();
+        } else if (cfg && cfg.active === false) {
+          try { localStorage.removeItem(VID_KEY); } catch(e) {}
+          var w2 = document.getElementById('fkFestRevealWrap');
+          var d2 = document.getElementById('tgGsDefaultBanner');
+          var v2 = document.getElementById('tgGsRawVideo');
+          if (w2) w2.classList.remove('has-video-ui');
+          if (d2) d2.classList.remove('hidden');
+          if (v2) { v2.pause(); v2.removeAttribute('src'); v2.classList.remove('active'); v2.style.display = 'none'; }
+          ensureHeroOverVideoParticles();
+        }
+      }, function(){});
+    } catch(e) {}
+  }
+
+  ensureHeroOverVideoParticles();
+  setInterval(ensureHeroOverVideoParticles, 2500);
+  setTimeout(syncGlobalVideoFromFirestore, 1500);
+})();
+</script>
+<!-- ==================== END TOEGO V6 FIXES JS ==================== -->
 
 </body>
 </html>
