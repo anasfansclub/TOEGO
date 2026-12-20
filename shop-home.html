@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-  <!-- <link rel="preconnect" href="https://api.cloudinary.com" crossorigin> -->
+  <link rel="preconnect" href="https://api.cloudinary.com" crossorigin>
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 
   <meta name="theme-color" content="#ff6a00" id="tg-theme-color-meta">
@@ -8521,6 +8521,597 @@
 </style>
 <!-- ==================== END TOEGO V8 CSS ==================== -->
 
+
+<!-- ==================== TOEGO V9 FIX: FULL-WIDTH FESTIVAL BANNER + AUTO-SYNC ON TEMPLATE CHANGE ==================== -->
+<style id="toego-v9-fest-banner-css">
+  #fkFestRevealWrap:not(.has-video-ui) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 92px !important;
+    padding: 0 !important;
+    margin: 4px 0 6px !important;
+    overflow: hidden !important;
+    display: block !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 92px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  @media (min-width: 769px) {
+    #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+      height: 108px !important;
+    }
+  }
+  /* Full left-to-right themed background strip with zero left/right missing background */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 10px 14px !important;
+    background: linear-gradient(90deg, var(--tg-hero-top, #1d4ed8) 0%, var(--tg-banner-bg, #1e3a8a) 50%, var(--tg-hero-mid, #2563eb) 100%) !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(15, 23, 42, 0.16) !important;
+    position: relative !important;
+    z-index: 4 !important;
+  }
+  #fkFestRevealWrap.has-video-ui .tg-gs-default-banner,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner.hidden {
+    display: none !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+    width: 100% !important;
+    text-align: center !important;
+    font-size: clamp(20px, 6.2vw, 34px) !important;
+    font-weight: 900 !important;
+    font-style: italic !important;
+    letter-spacing: 1px !important;
+    color: #ffffff !important;
+    line-height: 1.08 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title span {
+    color: var(--tg-fest-accent, #ffe500) !important;
+  }
+</style>
+<!-- ==================== END TOEGO V9 CSS ==================== -->
+
+
+<!-- ==================== TOEGO V10: FULL-WIDTH FESTIVAL NAME + FULL ANIMATION ==================== -->
+<style id="toego-v10-fest-full-anim-css">
+  /* 1. Force 100% edge-to-edge full width with ZERO left/right gap on mobile & desktop */
+  #fkFestRevealWrap:not(.has-video-ui),
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  #fkFestRevealWrap:not(.has-video-ui) {
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 112px !important;
+    margin: 2px 0 6px !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    height: 112px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  @media (min-width: 769px) {
+    #fkFestRevealWrap:not(.has-video-ui) { min-height: 132px !important; }
+    #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage { height: 132px !important; }
+  }
+
+  /* Animated full-width gradient background (no missing left/right background) */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    position: relative !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 10px 14px !important;
+    overflow: hidden !important;
+    background: linear-gradient(120deg,
+      var(--tg-hero-top, #1d4ed8) 0%,
+      var(--tg-banner-bg, #1e3a8a) 28%,
+      var(--tg-hero-mid, #2563eb) 55%,
+      var(--tg-banner-bg, #1e3a8a) 80%,
+      var(--tg-hero-top, #1d4ed8) 100%) !important;
+    background-size: 260% 260% !important;
+    animation: tgV10FestBgFlow 5.5s ease-in-out infinite !important;
+    border-top: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.34) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 22px rgba(15,23,42,0.2) !important;
+  }
+
+  /* Glossy diagonal light sweep across full width */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::before {
+    content: '' !important;
+    position: absolute !important;
+    top: -40% !important;
+    bottom: -40% !important;
+    left: -55% !important;
+    width: 38% !important;
+    background: linear-gradient(110deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0.28) 48%,
+      rgba(255,255,255,0.52) 50%,
+      rgba(255,255,255,0.28) 52%,
+      rgba(255,255,255,0) 100%) !important;
+    transform: skewX(-24deg) !important;
+    animation: tgV10FestSweep 3.2s cubic-bezier(.4,0,.2,1) infinite !important;
+    pointer-events: none !important;
+    z-index: 1 !important;
+  }
+
+  /* Ensure text sits cleanly above sweep */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-kicker,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-ribbon {
+    position: relative !important;
+    z-index: 3 !important;
+  }
+
+  /* Full-width animated kicker */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-kicker {
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 3px !important;
+    color: var(--tg-fest-accent, #ffe500) !important;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.45) !important;
+    animation: tgV10KickerPulse 2.4s ease-in-out infinite !important;
+  }
+
+  /* Full-width headline with side-split elastic + glow animation */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+    width: 100% !important;
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    font-size: clamp(22px, 6.8vw, 38px) !important;
+    font-weight: 900 !important;
+    font-style: italic !important;
+    letter-spacing: 1.4px !important;
+    line-height: 1.06 !important;
+    color: #ffffff !important;
+    text-shadow: 0 3px 0 rgba(15,23,42,0.45), 0 8px 20px rgba(0,0,0,0.38) !important;
+    animation: none !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    display: inline-block !important;
+    color: #ffffff !important;
+    animation: tgV10SlideInL 3.8s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    display: inline-block !important;
+    color: var(--tg-fest-accent, #ffe500) !important;
+    animation: tgV10SlideInR 3.8s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+
+  /* Ribbon pill with subtle bounce & shine */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-ribbon {
+    padding: 4px 18px !important;
+    border-radius: 999px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    border: 1.5px solid rgba(255,255,255,0.35) !important;
+    color: #ffffff !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.2px !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28) !important;
+    animation: tgV10RibbonPop 3.8s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+
+  /* Hide default banner when video is active */
+  #fkFestRevealWrap.has-video-ui .tg-gs-default-banner {
+    display: none !important;
+  }
+
+  @keyframes tgV10FestBgFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes tgV10FestSweep {
+    0% { left: -55%; opacity: 0.2; }
+    45% { opacity: 1; }
+    100% { left: 125%; opacity: 0.1; }
+  }
+  @keyframes tgV10KickerPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+  @keyframes tgV10SlideInL {
+    0% { transform: translateX(-48px) skewX(12deg); opacity: 0; }
+    18% { transform: translateX(3px) skewX(-3deg); opacity: 1; }
+    24%, 78% { transform: translateX(0) skewX(0); opacity: 1; }
+    94%, 100% { transform: translateX(-48px) skewX(12deg); opacity: 0; }
+  }
+  @keyframes tgV10SlideInR {
+    0% { transform: translateX(48px) skewX(-12deg); opacity: 0; }
+    18% { transform: translateX(-3px) skewX(3deg); opacity: 1; }
+    24%, 78% { transform: translateX(0) skewX(0); opacity: 1; }
+    94%, 100% { transform: translateX(48px) skewX(-12deg); opacity: 0; }
+  }
+  @keyframes tgV10RibbonPop {
+    0% { transform: scaleX(0.45); opacity: 0; }
+    20%, 80% { transform: scaleX(1); opacity: 1; }
+    95%, 100% { transform: scaleX(0.45); opacity: 0; }
+  }
+</style>
+<!-- ==================== END TOEGO V10 CSS ==================== -->
+
+
+<!-- ==================== TOEGO V11: TRANSPARENT PNG FESTIVAL STAGE + HANGING GARLAND/JHALAR + NO LETTER CUT ==================== -->
+<style id="toego-v11-fest-garland-css">
+  /* 1. Transparent PNG Look — Remove dark background, box & borders behind festival name */
+  #fkFestRevealWrap:not(.has-video-ui),
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Remove the glossy sweep box overlay from v10 */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  #fkFestRevealWrap:not(.has-video-ui) {
+    position: relative !important;
+    min-height: 118px !important;
+    padding: 0 0 8px !important;
+    margin: 2px 0 4px !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    height: auto !important;
+    min-height: 114px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0 !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 2px 14px 6px !important;
+    animation: none !important;
+  }
+  #fkFestRevealWrap.has-video-ui .tg-gs-default-banner,
+  #fkFestRevealWrap.has-video-ui #tgV11GarlandWrap {
+    display: none !important;
+  }
+
+  /* 2. Hanging Festive Garland / Jhalar (Top Bunting Pennants) */
+  #tgV11GarlandWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    overflow: hidden !important;
+    position: relative !important;
+    pointer-events: none !important;
+    z-index: 4 !important;
+    margin-bottom: 2px !important;
+  }
+  .tg-v11-garland-svg {
+    width: 100% !important;
+    height: 36px !important;
+    display: block !important;
+    transform-origin: top center !important;
+    animation: tgV11GarlandSway 4.2s ease-in-out infinite !important;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.25)) !important;
+  }
+  @keyframes tgV11GarlandSway {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(1.5px) rotate(0.4deg); }
+  }
+
+  /* 3. Clean TOEGO Brand Kicker (No "THEME #16 LIVE") */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-kicker {
+    font-size: 10.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 2.8px !important;
+    text-transform: uppercase !important;
+    color: var(--tg-fest-accent, #ffe500) !important;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    animation: tgV11KickerGlow 2.6s ease-in-out infinite !important;
+  }
+  @keyframes tgV11KickerGlow {
+    0%, 100% { opacity: 0.92; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+
+  /* 4. Festival Name — Full Visibility, Zero Left/Right Letter Clipping */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    column-gap: 8px !important;
+    row-gap: 2px !important;
+    padding: 0 18px !important;
+    box-sizing: border-box !important;
+    font-size: clamp(19px, 5.6vw, 34px) !important;
+    font-weight: 900 !important;
+    font-style: italic !important;
+    letter-spacing: 0.6px !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    text-align: center !important;
+    color: #ffffff !important;
+    text-shadow:
+      0 2px 0 rgba(15, 23, 42, 0.45),
+      0 5px 14px rgba(0, 0, 0, 0.35) !important;
+    animation: none !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    display: inline-block !important;
+    padding: 0 3px !important;
+    overflow: visible !important;
+    white-space: nowrap !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    animation: tgV11SoftSlideL 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: var(--tg-fest-accent, #ffe500) !important;
+    animation: tgV11SoftSlideR 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
+  }
+  @keyframes tgV11SoftSlideL {
+    0% { transform: translateX(-18px); opacity: 0.35; }
+    18%, 82% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(-18px); opacity: 0.35; }
+  }
+  @keyframes tgV11SoftSlideR {
+    0% { transform: translateX(18px); opacity: 0.35; }
+    18%, 82% { transform: translateX(0); opacity: 1; }
+    100% { transform: translateX(18px); opacity: 0.35; }
+  }
+
+  /* 5. Clean Transparent-Friendly Ribbon Badge */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-ribbon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px 16px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+    color: #ffffff !important;
+    font-size: 9.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1px !important;
+    text-transform: uppercase !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15) !important;
+    animation: tgV11RibbonFloat 3.6s ease-in-out infinite !important;
+  }
+  @keyframes tgV11RibbonFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-2px) scale(1.03); }
+  }
+</style>
+<!-- ==================== END TOEGO V11 CSS ==================== -->
+
+
+<!-- ==================== TOEGO V12: ATTRACTIVE UNIQUE FESTIVAL NAME UI + FIRE/SPARK/GLOW ANIMATIONS ==================== -->
+<style id="toego-v12-fire-fest-css">
+  /* Transparent PNG festival stage, zero clipping, full-width edge-to-edge */
+  #fkFestRevealWrap:not(.has-video-ui) {
+    position: relative !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    position: relative !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  /* 1. Fire / Ember Sparks Container Behind & Around Festival Name */
+  #tgV12FireStage {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+  }
+  .tg-v12-ember {
+    position: absolute;
+    bottom: -6px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    animation: tgV12EmberRise var(--edur, 2.4s) ease-out infinite;
+    animation-delay: var(--edel, 0s);
+    filter: blur(0.4px);
+  }
+  @keyframes tgV12EmberRise {
+    0% {
+      transform: translateY(0) translateX(0) scale(1);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.95;
+    }
+    65% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translateY(-108px) translateX(var(--edrift, 14px)) scale(0.18);
+      opacity: 0;
+    }
+  }
+
+  /* 2. Unique Festival Name UI Styles (5 Distinct Families Rotating Across Templates 1..50) */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    position: relative !important;
+    z-index: 4 !important;
+    padding: 4px 16px 8px !important;
+  }
+
+  /* UI Style 1: Molten Fire Text (Flame Flicker Glow) */
+  .tg-fest-ui-1 .tg-v10-left,
+  .tg-fest-ui-1 .tg-v10-right {
+    text-shadow:
+      0 0 8px rgba(255, 210, 0, 0.95),
+      0 0 18px rgba(255, 115, 0, 0.9),
+      0 0 32px rgba(220, 38, 38, 0.85),
+      0 3px 0 rgba(127, 29, 29, 0.8) !important;
+    animation: tgV12FireFlicker 1.3s ease-in-out infinite alternate !important;
+  }
+  @keyframes tgV12FireFlicker {
+    0% { transform: scale(1) translateY(0); filter: brightness(1); }
+    100% { transform: scale(1.03) translateY(-1.5px); filter: brightness(1.18); }
+  }
+
+  /* UI Style 2: 3D Extruded Chrome / Gold Emboss */
+  .tg-fest-ui-2 .tg-gs-title {
+    font-style: normal !important;
+    letter-spacing: 2px !important;
+  }
+  .tg-fest-ui-2 .tg-v10-left {
+    color: #ffffff !important;
+    text-shadow:
+      0 1px 0 #cbd5e1,
+      0 2px 0 #94a3b8,
+      0 3px 0 #475569,
+      0 6px 14px rgba(0, 0, 0, 0.45) !important;
+    animation: tgV12BouncePop 2.8s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  .tg-fest-ui-2 .tg-v10-right {
+    color: var(--tg-fest-accent, #ffe500) !important;
+    text-shadow:
+      0 1px 0 #fde047,
+      0 2px 0 #eab308,
+      0 3px 0 #a16207,
+      0 6px 16px rgba(0, 0, 0, 0.48) !important;
+    animation: tgV12BouncePop 2.8s cubic-bezier(.22,1,.36,1) infinite 0.18s !important;
+  }
+  @keyframes tgV12BouncePop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    30% { transform: translateY(-4px) scale(1.04); }
+    55% { transform: translateY(0) scale(1); }
+  }
+
+  /* UI Style 3: Electric Neon Outlined Glow */
+  .tg-fest-ui-3 .tg-v10-left,
+  .tg-fest-ui-3 .tg-v10-right {
+    text-shadow:
+      0 0 6px #ffffff,
+      0 0 14px var(--tg-fest-accent, #38bdf8),
+      0 0 28px var(--tg-hero-mid, #2563eb) !important;
+    animation: tgV12NeonPulse 2.1s ease-in-out infinite !important;
+  }
+  @keyframes tgV12NeonPulse {
+    0%, 100% { opacity: 0.94; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.035); }
+  }
+
+  /* UI Style 4: Royal Ribbon Tilt & Shimmer Slide */
+  .tg-fest-ui-4 .tg-gs-title {
+    transform: rotate(-1.5deg);
+  }
+  .tg-fest-ui-4 .tg-v10-left {
+    animation: tgV12TiltWaveL 3.2s ease-in-out infinite !important;
+  }
+  .tg-fest-ui-4 .tg-v10-right {
+    animation: tgV12TiltWaveR 3.2s ease-in-out infinite !important;
+  }
+  @keyframes tgV12TiltWaveL {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(-5px) rotate(-2deg); }
+  }
+  @keyframes tgV12TiltWaveR {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    50% { transform: translateX(5px) rotate(2deg); }
+  }
+
+  /* UI Style 5: Festive Zoom Stamp (Dynamic Entrance Feel) */
+  .tg-fest-ui-5 .tg-v10-left {
+    animation: tgV12StampL 3.4s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  .tg-fest-ui-5 .tg-v10-right {
+    animation: tgV12StampR 3.4s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  @keyframes tgV12StampL {
+    0% { transform: scale(1.18) translateX(-14px); opacity: 0.6; }
+    18%, 82% { transform: scale(1) translateX(0); opacity: 1; }
+    100% { transform: scale(1.12) translateX(-10px); opacity: 0.6; }
+  }
+  @keyframes tgV12StampR {
+    0% { transform: scale(1.18) translateX(14px); opacity: 0.6; }
+    18%, 82% { transform: scale(1) translateX(0); opacity: 1; }
+    100% { transform: scale(1.12) translateX(10px); opacity: 0.6; }
+  }
+
+  /* 3. Smooth Fade Transition When Festival Text Auto-Cycles */
+  #tgGsTitle.tg-v12-switching {
+    opacity: 0 !important;
+    transform: translateY(-6px) scale(0.95) !important;
+    transition: opacity 0.28s ease, transform 0.28s ease !important;
+  }
+  #tgGsTitle {
+    transition: opacity 0.35s ease, transform 0.35s ease !important;
+  }
+</style>
+<!-- ==================== END TOEGO V12 CSS ==================== -->
+
 </head>
 
 <body>
@@ -14112,6 +14703,383 @@
 })();
 </script>
 <!-- ==================== END TOEGO V8 JS ==================== -->
+
+
+<!-- ==================== TOEGO V9 JS: SYNC FESTIVAL NAME WITH EVERY THEME TEMPLATE (1..50) ==================== -->
+<script id="toego-v9-fest-sync-js">
+(function() {
+  var FEST_NAMES_50 = {
+    1 : ['ROYAL BLUE', 'MEGA FEST', 'UP TO 60% OFF'],
+    2 : ['SUNSET ORANGE', 'SUPER SALE', 'HOT DEALS LIVE'],
+    3 : ['RAMZAN NOOR', 'EMERALD FEST', 'BLESSED OFFERS'],
+    4 : ['EID MUBARAK', 'ROYAL FEST', 'FLAT 50% OFF'],
+    5 : ['CHAND RAAT', 'MIDNIGHT FEST', 'SPECIAL DROPS'],
+    6 : ['JUMMA MUBARAK', 'TEAL SPECIAL', 'FRIDAY BONANZA'],
+    7 : ['SHAB-E-BARAT', 'MIDNIGHT SALE', 'VIP DEALS'],
+    8 : ['DIWALI ROSHNI', 'FESTIVAL SALE', 'LIGHTS & LOOT'],
+    9 : ['HOLI GULAL', 'RANGOTSAV', 'COLOR SPLASH'],
+    10: ['NAVRATRI GARBA', 'MAHA UTSAV', '9 NIGHTS SALE'],
+    11: ['DUSSEHRA VIJAY', 'GRAND SALE', 'VICTORY DEALS'],
+    12: ['SANKRANTI FEST', 'KITE CARNIVAL', 'SKY HIGH OFFERS'],
+    13: ['GANESH UTSAV', 'SHUBH SALE', 'AARMBH DEALS'],
+    14: ['RAKSHA BANDHAN', 'GIFT FEST', 'COMBO OFFERS'],
+    15: ['JANMASHTAMI', 'ROYAL FEST', 'FESTIVE PICKS'],
+    16: ['MEGA FLASH', 'ELECTRIC SALE', 'LIGHTNING DEALS'],
+    17: ['24K GOLD', 'DHAMAKA SALE', 'LUXURY PICKS'],
+    18: ['RUSH 4HR', 'EXPRESS FEST', 'FAST DISPATCH'],
+    19: ['WINTER FROST', 'SEASON SALE', 'COZY COMFORT'],
+    20: ['SUMMER BREEZE', 'MINT FEST', 'COOL STYLES'],
+    21: ['MONSOON SPLASH', 'RAIN SALE', 'ALL-WEATHER'],
+    22: ['NEW YEAR', 'VELVET FEST', 'GRAND CELEBRATION'],
+    23: ['TIRANGA PRIDE', 'FREEDOM SALE', 'MADE IN INDIA'],
+    24: ['REPUBLIC DAY', 'SAFFRON FEST', 'PATRIOTIC DEALS'],
+    25: ['LOOT CLEARANCE', 'FIRE SALE', 'UP TO 80% OFF'],
+    26: ['WEEKEND PARTY', 'PURPLE FEST', 'SUPER SAVER'],
+    27: ['ROYAL PLUM', 'COUTURE SALE', 'PREMIUM EDIT'],
+    28: ['STREET URBAN', 'STYLE DROP', 'URBAN PICKS'],
+    29: ['FESTIVE COMBO', 'EMERALD SALE', 'BUNDLE OFFERS'],
+    30: ['GRAND UTSAV', 'FINALE SALE', 'MEGA BONANZA'],
+    31: ['CYBER NEON', 'TECH FEST', 'FLASH DROPS'],
+    32: ['CORAL PEACH', 'FIESTA SALE', 'FRESH ARRIVALS'],
+    33: ['LAVENDER GLOW', 'DREAM FEST', 'TRENDING NOW'],
+    34: ['OBSIDIAN GOLD', 'VIP SALE', 'EXCLUSIVE DEALS'],
+    35: ['TROPICAL LIME', 'ZEST FEST', 'BRIGHT OFFERS'],
+    36: ['OCEANIC TEAL', 'TIDE SALE', 'DEEP SAVINGS'],
+    37: ['SAKURA BLOSSOM', 'SPRING FEST', 'NEW SEASON'],
+    38: ['COPPER BRONZE', 'FORGE SALE', 'CRAFTED DEALS'],
+    39: ['INDIGO PULSE', 'LIVE FEST', 'INSTANT OFFERS'],
+    40: ['RUBY VELVET', 'ROYALE SALE', 'SIGNATURE PICKS'],
+    41: ['ARCTIC FROST', 'SILVER FEST', 'WINTER DEALS'],
+    42: ['MARIGOLD HALDI', 'FESTIVE SALE', 'GOLDEN OFFERS'],
+    43: ['JADE MINT', 'IMPERIAL FEST', 'FRESH DEALS'],
+    44: ['COBALT STAR', 'COMET SALE', 'STARLIGHT OFFERS'],
+    45: ['TERRACOTTA CLAY', 'EARTH FEST', 'HANDCRAFTED'],
+    46: ['ORCHID POP', 'DISCO SALE', 'PARTY DEALS'],
+    47: ['FOREST PINE', 'CLASSIC FEST', 'EVERYDAY VALUE'],
+    48: ['CRIMSON BLAZE', 'TURBO SALE', 'FAST DEALS'],
+    49: ['SAPPHIRE VIP', 'MIDNIGHT FEST', 'ELITE OFFERS'],
+    50: ['TOEGO GOLD', 'SIGNATURE FEST', 'BEST PRICES']
+  };
+
+  function getActiveTemplateId() {
+    try {
+      var el = document.getElementById('tg-meesho');
+      if (el && el.className) {
+        var m = el.className.match(/anim-t(\d+)/);
+        if (m && m[1]) {
+          var n = parseInt(m[1], 10);
+          if (n >= 1 && n <= 50) return n;
+        }
+      }
+    } catch(e) {}
+    try {
+      var stored = parseInt(localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '25', 10);
+      if (stored >= 1 && stored <= 50) return stored;
+    } catch(e) {}
+    return 25;
+  }
+
+  window.tgSyncFestivalBannerWithTemplate = function(forceTplId) {
+    var tplId = (forceTplId && forceTplId >= 1 && forceTplId <= 50) ? parseInt(forceTplId, 10) : getActiveTemplateId();
+    var item = FEST_NAMES_50[tplId] || FEST_NAMES_50[25];
+
+    var presets = window.__TOEGO_TPL_PRESETS__;
+    if (presets && presets[tplId]) {
+      var p = presets[tplId];
+      var r = document.documentElement;
+      r.style.setProperty('--tg-hero-top', p.top);
+      r.style.setProperty('--tg-hero-mid', p.mid);
+      r.style.setProperty('--tg-page-tint', p.tint);
+      r.style.setProperty('--tg-fest-accent', p.accent);
+      r.style.setProperty('--tg-check-cell', p.check);
+      r.style.setProperty('--tg-banner-bg', p.bannerBg);
+    }
+
+    var kickEl = document.getElementById('tgGsKicker');
+    var titleEl = document.getElementById('tgGsTitle');
+    var ribEl = document.getElementById('tgGsRibbon');
+    var wlInp = document.getElementById('tg-fest-custom-wl');
+    var wrInp = document.getElementById('tg-fest-custom-wr');
+
+    var customLeft = (wlInp && wlInp.value && wlInp.value.trim()) ? wlInp.value.trim().toUpperCase() : '';
+    var customRight = (wrInp && wrInp.value && wrInp.value.trim()) ? wrInp.value.trim().toUpperCase() : '';
+
+    var leftWord = customLeft || item[0];
+    var rightWord = customRight || item[1];
+    var ribbonTxt = item[2];
+
+    if (kickEl) kickEl.textContent = 'THEME #' + String(tplId).padStart(2, '0') + ' LIVE';
+    if (titleEl) {
+      titleEl.innerHTML = leftWord + ' <span>' + rightWord + '</span>';
+    }
+    if (ribEl) {
+      ribEl.textContent = ribbonTxt + ' • FREE DELIVERY';
+    }
+
+    // Also update wing elements if present
+    var wingL = document.querySelector('.fk-fest-wing-left');
+    var wingR = document.querySelector('.fk-fest-wing-right');
+    if (wingL) wingL.textContent = leftWord;
+    if (wingR) wingR.textContent = rightWord;
+  };
+
+  // Watch class mutations on #tg-meesho so every template change updates festival name immediately
+  var target = document.getElementById('tg-meesho');
+  if (target && typeof MutationObserver !== 'undefined') {
+    var obs = new MutationObserver(function() {
+      window.tgSyncFestivalBannerWithTemplate();
+    });
+    obs.observe(target, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Also hook clicks on template buttons inside Admin modal
+  document.addEventListener('click', function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.tg-50-item, .tg-tpl-opt') : null;
+    if (btn) {
+      setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 40);
+    }
+  });
+
+  window.tgSyncFestivalBannerWithTemplate();
+  setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 400);
+})();
+</script>
+<!-- ==================== END TOEGO V9 JS ==================== -->
+
+
+<!-- ==================== TOEGO V10 JS: WRAP FESTIVAL LEFT/RIGHT TEXT FOR FULL ANIMATION ==================== -->
+<script id="toego-v10-fest-anim-js">
+(function() {
+  var _prevSyncV9 = window.tgSyncFestivalBannerWithTemplate;
+  window.tgSyncFestivalBannerWithTemplate = function(forceTplId) {
+    if (typeof _prevSyncV9 === 'function') {
+      _prevSyncV9(forceTplId);
+    }
+    var titleEl = document.getElementById('tgGsTitle');
+    if (!titleEl) return;
+    var spanEl = titleEl.querySelector('span');
+    var rightTxt = spanEl ? spanEl.textContent.trim() : '';
+    var fullTxt = titleEl.textContent.trim();
+    var leftTxt = rightTxt ? fullTxt.replace(rightTxt, '').trim() : fullTxt;
+    if (!leftTxt && !rightTxt) { leftTxt = 'TOEGO'; rightTxt = 'FEST'; }
+    titleEl.innerHTML =
+      '<span class="tg-v10-left">' + leftTxt + '</span>' +
+      (rightTxt ? '<span class="tg-v10-right">' + rightTxt + '</span>' : '');
+  };
+  window.tgSyncFestivalBannerWithTemplate();
+  setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 350);
+})();
+</script>
+<!-- ==================== END TOEGO V10 JS ==================== -->
+
+
+<!-- ==================== TOEGO V11 JS: HANGING GARLAND SVG + TOEGO KICKER + NO CLIPPING ==================== -->
+<script id="toego-v11-fest-garland-js">
+(function() {
+  var TOEGO_TAGLINES = [
+    'TOEGO EXCLUSIVE',
+    'TOEGO SPECIAL FEST',
+    'TOEGO CELEBRATION',
+    'TOEGO MEGA DEALS',
+    'TOEGO GRAND OFFER'
+  ];
+
+  function buildGarlandSVG(c1, c2, c3) {
+    // 10 hanging pennant flags + gentle curved string like a birthday/festival jhalar
+    var flags = '';
+    var colors = [c1, c2, c3, '#ffffff', c2, c1, c3, '#ffffff', c2, c1];
+    for (var i = 0; i < 10; i++) {
+      var x1 = i * 40;
+      var x2 = x1 + 40;
+      var xm = x1 + 20;
+      var yTop = 5 + Math.sin((i / 9) * Math.PI) * 3.5;
+      var yBot = 28 + Math.sin((i / 9) * Math.PI) * 4;
+      flags += '<polygon points="' + x1 + ',' + yTop + ' ' + x2 + ',' + yTop + ' ' + xm + ',' + yBot + '" fill="' + colors[i % colors.length] + '" opacity="0.95"/>';
+      flags += '<circle cx="' + xm + '" cy="' + (yBot + 2.5) + '" r="2" fill="' + c2 + '"/>';
+    }
+    return '<svg class="tg-v11-garland-svg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M 0 4 Q 200 13 400 4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6"/>' +
+      flags +
+      '</svg>';
+  }
+
+  function ensureGarlandElement() {
+    var stage = document.getElementById('tgGsStage');
+    var banner = document.getElementById('tgGsDefaultBanner');
+    if (!stage || !banner) return null;
+    var g = document.getElementById('tgV11GarlandWrap');
+    if (!g) {
+      g = document.createElement('div');
+      g.id = 'tgV11GarlandWrap';
+      stage.insertBefore(g, banner);
+    }
+    return g;
+  }
+
+  function getActiveTplNum() {
+    try {
+      var el = document.getElementById('tg-meesho');
+      if (el && el.className) {
+        var m = el.className.match(/anim-t(\d+)/);
+        if (m && m[1]) {
+          var n = parseInt(m[1], 10);
+          if (n >= 1 && n <= 50) return n;
+        }
+      }
+    } catch(e) {}
+    try {
+      var s = parseInt(localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '25', 10);
+      if (s >= 1 && s <= 50) return s;
+    } catch(e) {}
+    return 25;
+  }
+
+  var _prevSyncV10 = window.tgSyncFestivalBannerWithTemplate;
+  window.tgSyncFestivalBannerWithTemplate = function(forceTplId) {
+    if (typeof _prevSyncV10 === 'function') {
+      _prevSyncV10(forceTplId);
+    }
+    var tplId = (forceTplId && forceTplId >= 1 && forceTplId <= 50) ? parseInt(forceTplId, 10) : getActiveTplNum();
+    var p = (window.__TOEGO_TPL_PRESETS__ && window.__TOEGO_TPL_PRESETS__[tplId]) || {
+      top: '#ff6a00', mid: '#ff8c1a', accent: '#ffe500'
+    };
+
+    // Update garland colors to match active template
+    var g = ensureGarlandElement();
+    if (g) {
+      g.innerHTML = buildGarlandSVG(p.top, p.accent, p.mid);
+    }
+
+    // Replace "THEME #XX LIVE" with clean TOEGO brand tagline
+    var kickEl = document.getElementById('tgGsKicker');
+    if (kickEl) {
+      kickEl.textContent = TOEGO_TAGLINES[(tplId - 1) % TOEGO_TAGLINES.length];
+    }
+  };
+
+  window.tgSyncFestivalBannerWithTemplate();
+  setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 350);
+})();
+</script>
+<!-- ==================== END TOEGO V11 JS ==================== -->
+
+
+<!-- ==================== TOEGO V12 JS: AUTO-CHANGING ATTRACTIVE FESTIVAL TEXT + FIRE EMBERS + UNIQUE UI PER TEMPLATE ==================== -->
+<script id="toego-v12-fire-fest-js">
+(function() {
+  var DYNAMIC_FEST_PHRASES = [
+    ['MEGA', 'FESTIVAL'],
+    ['FIRE', 'DEALS'],
+    ['GRAND', 'CELEBRATION'],
+    ['ROYAL', 'SAVINGS'],
+    ['SUPER', 'DHAMAKA'],
+    ['LIMITED', 'DROPS']
+  ];
+  var _cycleIdx = 0;
+  var _cycleTimer = null;
+
+  function getActiveTplIdV12() {
+    try {
+      var el = document.getElementById('tg-meesho');
+      if (el && el.className) {
+        var m = el.className.match(/anim-t(\d+)/);
+        if (m && m[1]) {
+          var n = parseInt(m[1], 10);
+          if (n >= 1 && n <= 50) return n;
+        }
+      }
+    } catch(e) {}
+    try {
+      var s = parseInt(localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl') || '25', 10);
+      if (s >= 1 && s <= 50) return s;
+    } catch(e) {}
+    return 25;
+  }
+
+  function ensureFireEmbers(tplId) {
+    var stage = document.getElementById('tgGsStage');
+    if (!stage) return;
+    var fireBox = document.getElementById('tgV12FireStage');
+    if (!fireBox) {
+      fireBox = document.createElement('div');
+      fireBox.id = 'tgV12FireStage';
+      stage.insertBefore(fireBox, stage.firstChild);
+    }
+
+    var p = (window.__TOEGO_TPL_PRESETS__ && window.__TOEGO_TPL_PRESETS__[tplId]) || {
+      top: '#ff6a00', accent: '#ffe500', mid: '#dc2626'
+    };
+    var emberColors = ['#ffe500', '#ff8c00', '#ef4444', p.accent || '#fde047', '#ffffff'];
+
+    var html = '';
+    for (var i = 0; i < 18; i++) {
+      var left = Math.round((i / 18) * 96 + (Math.random() * 4));
+      var size = 3 + Math.round(Math.random() * 5);
+      var dur = (1.8 + Math.random() * 1.9).toFixed(2) + 's';
+      var del = (Math.random() * 2.2).toFixed(2) + 's';
+      var drift = (Math.round(Math.random() * 34) - 17) + 'px';
+      var col = emberColors[i % emberColors.length];
+      html += '<span class="tg-v12-ember" style="' +
+        'left:' + left + '%;' +
+        'width:' + size + 'px;height:' + size + 'px;' +
+        'background:' + col + ';' +
+        'box-shadow:0 0 ' + (size * 2) + 'px ' + col + ';' +
+        '--edur:' + dur + ';--edel:' + del + ';--edrift:' + drift + ';' +
+        '"></span>';
+    }
+    fireBox.innerHTML = html;
+  }
+
+  function applyFestUiStyle(tplId) {
+    var banner = document.getElementById('tgGsDefaultBanner');
+    if (!banner) return;
+    banner.classList.remove('tg-fest-ui-1', 'tg-fest-ui-2', 'tg-fest-ui-3', 'tg-fest-ui-4', 'tg-fest-ui-5');
+    var uiNum = ((tplId - 1) % 5) + 1;
+    banner.classList.add('tg-fest-ui-' + uiNum);
+  }
+
+  var _prevSyncV11 = window.tgSyncFestivalBannerWithTemplate;
+  window.tgSyncFestivalBannerWithTemplate = function(forceTplId) {
+    if (typeof _prevSyncV11 === 'function') {
+      _prevSyncV11(forceTplId);
+    }
+    var tplId = (forceTplId && forceTplId >= 1 && forceTplId <= 50) ? parseInt(forceTplId, 10) : getActiveTplIdV12();
+    applyFestUiStyle(tplId);
+    ensureFireEmbers(tplId);
+  };
+
+  // Auto-cycle festival name smoothly every 4.2s if no video is playing & no custom admin override is locked
+  function startFestivalTextAutoCycle() {
+    if (_cycleTimer) clearInterval(_cycleTimer);
+    _cycleTimer = setInterval(function() {
+      var wrap = document.getElementById('fkFestRevealWrap');
+      if (wrap && wrap.classList.contains('has-video-ui')) return;
+      var wlInp = document.getElementById('tg-fest-custom-wl');
+      var wrInp = document.getElementById('tg-fest-custom-wr');
+      if ((wlInp && wlInp.value.trim()) || (wrInp && wrInp.value.trim())) return;
+
+      var titleEl = document.getElementById('tgGsTitle');
+      if (!titleEl) return;
+
+      _cycleIdx = (_cycleIdx + 1) % DYNAMIC_FEST_PHRASES.length;
+      var pair = DYNAMIC_FEST_PHRASES[_cycleIdx];
+
+      titleEl.classList.add('tg-v12-switching');
+      setTimeout(function() {
+        titleEl.innerHTML =
+          '<span class="tg-v10-left">' + pair[0] + '</span>' +
+          '<span class="tg-v10-right">' + pair[1] + '</span>';
+        titleEl.classList.remove('tg-v12-switching');
+      }, 260);
+    }, 4200);
+  }
+
+  window.tgSyncFestivalBannerWithTemplate();
+  startFestivalTextAutoCycle();
+  setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 400);
+})();
+</script>
+<!-- ==================== END TOEGO V12 JS ==================== -->
 
 </body>
 </html>
