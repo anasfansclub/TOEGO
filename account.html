@@ -2125,5 +2125,304 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 })();
 </script>
 
+
+<!-- ==================== TOEGO ACCOUNT V3: AUTO-SYNC THEME FROM SHOP HOME + RED CART BADGE ON NAV ==================== -->
+<style id="toego-acc-v3-css">
+  /* Red Cart Badge on Top-Right Corner of Cart Nav Item (Matching Shop-Home / Standard E-Commerce) */
+  nav.tg-mbnav .tg-mbnav-item[data-nav="cart"] {
+    position: relative !important;
+  }
+  nav.tg-mbnav .tg-mbnav-item .tg-mbnav-badge,
+  nav.tg-mbnav #tg-cart-badge-m {
+    position: absolute !important;
+    top: 4px !important;
+    right: calc(50% - 19px) !important;
+    min-width: 17px !important;
+    height: 17px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    font-size: 9px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1.5px solid #ffffff !important;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35) !important;
+    z-index: 10 !important;
+    pointer-events: none !important;
+  }
+  nav.tg-mbnav .tg-mbnav-item .tg-mbnav-badge.is-empty,
+  nav.tg-mbnav #tg-cart-badge-m.is-empty {
+    display: none !important;
+  }
+
+  /* Ensure dynamic theme variables drive hero, buttons, icons, badges & accents immediately */
+  .tg-hero-band {
+    background: linear-gradient(180deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 78%, var(--tg-page-tint) 100%) !important;
+  }
+  .tg-hd.scrolled {
+    background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid)) !important;
+  }
+  .tg-stat-num, .tg-q3-icon, .tg-list-icon svg, .tg-order-tile-icon svg {
+    color: var(--tg-hero-mid) !important;
+    stroke: var(--tg-hero-mid) !important;
+  }
+  #tg-wallet-card {
+    background: linear-gradient(135deg, var(--tg-hero-top) 0%, var(--tg-hero-mid) 100%) !important;
+  }
+  .tg-modal-save {
+    background: linear-gradient(135deg, var(--tg-hero-top), var(--tg-hero-mid)) !important;
+  }
+</style>
+
+<script id="toego-acc-v3-js">
+(function() {
+  'use strict';
+
+  var FULL_50_THEMES = {
+    1 : { top:'#1d4ed8', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    2 : { top:'#ff6a00', mid:'#ff8c1a', tint:'#fff3e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    3 : { top:'#064e3b', mid:'#047857', tint:'#ecfdf5', accent:'#fde047', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    4 : { top:'#022c22', mid:'#065f46', tint:'#d1fae5', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    5 : { top:'#1e1b4b', mid:'#312e81', tint:'#eef2ff', accent:'#fcd34d', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    6 : { top:'#134e4a', mid:'#0f766e', tint:'#ccfbf1', accent:'#86efac', badge:'#e11d48', fg:'#ffffff', anim:'rain' },
+    7 : { top:'#0f172a', mid:'#1e3a8a', tint:'#dbeafe', accent:'#fde68a', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    8 : { top:'#7c2d12', mid:'#ea580c', tint:'#ffedd5', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    9 : { top:'#831843', mid:'#db2777', tint:'#fce7f3', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'gulal' },
+    10: { top:'#7c2d12', mid:'#c2410c', tint:'#ffedd5', accent:'#fde047', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    11: { top:'#7f1d1d', mid:'#dc2626', tint:'#fee2e2', accent:'#ffedd5', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    12: { top:'#0c4a6e', mid:'#0284c7', tint:'#e0f2fe', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    13: { top:'#9a3412', mid:'#ea580c', tint:'#ffedd5', accent:'#fde047', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    14: { top:'#881337', mid:'#e11d48', tint:'#ffe4e6', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff', anim:'gulal' },
+    15: { top:'#172554', mid:'#1d4ed8', tint:'#dbeafe', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    16: { top:'#1e3a8a', mid:'#2563eb', tint:'#eff6ff', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    17: { top:'#451a03', mid:'#b45309', tint:'#fef3c7', accent:'#ffd700', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    18: { top:'#78350f', mid:'#d97706', tint:'#fef3c7', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    19: { top:'#0c4a6e', mid:'#0369a1', tint:'#e0f2fe', accent:'#bae6fd', badge:'#e11d48', fg:'#ffffff', anim:'snow' },
+    20: { top:'#115e59', mid:'#0d9488', tint:'#ccfbf1', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    21: { top:'#0f172a', mid:'#1d4ed8', tint:'#dbeafe', accent:'#a5f3fc', badge:'#e11d48', fg:'#ffffff', anim:'rain' },
+    22: { top:'#2e1065', mid:'#6d28d9', tint:'#ede9fe', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    23: { top:'#14532d', mid:'#15803d', tint:'#dcfce7', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    24: { top:'#c2410c', mid:'#f97316', tint:'#ffedd5', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    25: { top:'#450a0a', mid:'#b91c1c', tint:'#fee2e2', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    26: { top:'#4c1d95', mid:'#7c3aed', tint:'#f3e8ff', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    27: { top:'#311042', mid:'#6d28d9', tint:'#f3e8ff', accent:'#fde68a', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    28: { top:'#1e293b', mid:'#334155', tint:'#e2e8f0', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'rain' },
+    29: { top:'#064e3b', mid:'#059669', tint:'#d1fae5', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    30: { top:'#4c0519', mid:'#be123c', tint:'#ffe4e6', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    31: { top:'#083344', mid:'#0e7490', tint:'#ecfeff', accent:'#22d3ee', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    32: { top:'#9a3412', mid:'#fb7185', tint:'#fff1f2', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    33: { top:'#4c1d95', mid:'#8b5cf6', tint:'#f5f3ff', accent:'#fde047', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    34: { top:'#09090b', mid:'#27272a', tint:'#f4f4f5', accent:'#fbbf24', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    35: { top:'#1a2e05', mid:'#4d7c0f', tint:'#f7fee7', accent:'#bef264', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    36: { top:'#042f2e', mid:'#115e59', tint:'#f0fdfa', accent:'#5eead4', badge:'#e11d48', fg:'#ffffff', anim:'rain' },
+    37: { top:'#831843', mid:'#ec4899', tint:'#fdf2f8', accent:'#fbcfe8', badge:'#e11d48', fg:'#ffffff', anim:'gulal' },
+    38: { top:'#431407', mid:'#9a3412', tint:'#fff7ed', accent:'#fed7aa', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    39: { top:'#1e1b4b', mid:'#4f46e5', tint:'#eef2ff', accent:'#a5b4fc', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    40: { top:'#4c0519', mid:'#9f1239', tint:'#fff1f2', accent:'#fda4af', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    41: { top:'#1e293b', mid:'#475569', tint:'#f8fafc', accent:'#38bdf8', badge:'#e11d48', fg:'#ffffff', anim:'snow' },
+    42: { top:'#713f12', mid:'#ca8a04', tint:'#fefce8', accent:'#fef08a', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    43: { top:'#064e3b', mid:'#10b981', tint:'#ecfdf5', accent:'#a7f3d0', badge:'#e11d48', fg:'#ffffff', anim:'lanterns' },
+    44: { top:'#172554', mid:'#2563eb', tint:'#eff6ff', accent:'#93c5fd', badge:'#e11d48', fg:'#ffffff', anim:'stars' },
+    45: { top:'#7c2d12', mid:'#c2410c', tint:'#fff7ed', accent:'#fdba74', badge:'#e11d48', fg:'#ffffff', anim:'sun' },
+    46: { top:'#581c87', mid:'#a855f7', tint:'#faf5ff', accent:'#f0abfc', badge:'#e11d48', fg:'#ffffff', anim:'confetti' },
+    47: { top:'#14532d', mid:'#16a34a', tint:'#f0fdf4', accent:'#86efac', badge:'#e11d48', fg:'#ffffff', anim:'lanterns' },
+    48: { top:'#7f1d1d', mid:'#ef4444', tint:'#fef2f2', accent:'#fde047', badge:'#e11d48', fg:'#ffffff', anim:'sparks' },
+    49: { top:'#090d16', mid:'#1e3a8a', tint:'#eff6ff', accent:'#60a5fa', badge:'#e11d48', fg:'#ffffff', anim:'waves' },
+    50: { top:'#111827', mid:'#b45309', tint:'#fffbeb', accent:'#ffe500', badge:'#e11d48', fg:'#ffffff', anim:'stars' }
+  };
+
+  window.__TOEGO_TPL_THEMES__ = FULL_50_THEMES;
+
+  function extractTplId(val) {
+    if (val == null) return 0;
+    if (typeof val === 'object') {
+      val = val.templateId || val.tpl || val.themeId || val.activeTemplate || val.animationTemplate || val.animTemplate || '';
+    }
+    var m = String(val).match(/(\d+)/);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    return (n >= 1 && n <= 50) ? n : 0;
+  }
+
+  function applyAccountThemeNow(tidOrHex) {
+    var tid = extractTplId(tidOrHex);
+    var th = tid ? FULL_50_THEMES[tid] : null;
+    var r = document.documentElement;
+
+    if (th) {
+      r.style.setProperty('--tg-primary', th.mid);
+      r.style.setProperty('--tg-primary-dark', th.top);
+      r.style.setProperty('--tg-hero-top', th.top);
+      r.style.setProperty('--tg-hero-mid', th.mid);
+      r.style.setProperty('--tg-page-tint', th.tint);
+      r.style.setProperty('--tg-fest-accent', th.accent);
+      r.style.setProperty('--tg-fest-badge-bg', '#e11d48');
+      r.style.setProperty('--tg-fest-badge-fg', '#ffffff');
+      var meta = document.getElementById('tg-theme-meta');
+      if (meta) meta.setAttribute('content', th.top);
+      if (typeof window.__setAccBgAnim === 'function' && th.anim) {
+        window.__setAccBgAnim(th.anim);
+      }
+      var d = document.getElementById('tg-cur-tpl50-desc');
+      var b = document.getElementById('tg-cur-tpl50-badge');
+      if (d) d.textContent = 'Template #' + tid;
+      if (b) b.textContent = '#' + tid;
+      document.querySelectorAll('.tg-tpl-chip-50').forEach(function(btn) {
+        btn.classList.toggle('active', btn.textContent.trim() === ('#' + tid));
+      });
+      return tid;
+    } else if (typeof tidOrHex === 'string' && /^#[0-9a-fA-F]{6}$/.test(tidOrHex.trim())) {
+      var c = tidOrHex.trim();
+      r.style.setProperty('--tg-primary', c);
+      r.style.setProperty('--tg-hero-mid', c);
+      r.style.setProperty('--tg-hero-top', c);
+      var meta2 = document.getElementById('tg-theme-meta');
+      if (meta2) meta2.setAttribute('content', c);
+    }
+    return 0;
+  }
+
+  function readShopHomeThemeFromStorage() {
+    try {
+      var rawTpl = localStorage.getItem('toego_anim_template_30')
+        || localStorage.getItem('toego_active_tpl')
+        || sessionStorage.getItem('toego_anim_template_30')
+        || sessionStorage.getItem('toego_active_tpl')
+        || '';
+      var tid = extractTplId(rawTpl);
+      if (tid) {
+        applyAccountThemeNow(tid);
+        return tid;
+      }
+      var tc = localStorage.getItem('toego_theme_colors');
+      if (tc) {
+        var parsed = JSON.parse(tc);
+        if (parsed && parsed.primary) applyAccountThemeNow(parsed.primary);
+      }
+    } catch(e) {}
+    return 0;
+  }
+
+  // Update Red Cart Badge Count on Bottom Navigation Bar
+  function updateNavCartRedBadge(count) {
+    var n = parseInt(count, 10) || 0;
+    if (!n) {
+      try {
+        var gc = JSON.parse(localStorage.getItem('toego_cart_guest') || '[]');
+        if (Array.isArray(gc)) {
+          n = gc.reduce(function(acc, item) { return acc + (parseInt(item && item.qty, 10) || 1); }, 0);
+        }
+      } catch(e) {}
+    }
+    if (!n) {
+      try {
+        var c2 = JSON.parse(localStorage.getItem('toego_cart') || '[]');
+        if (Array.isArray(c2)) {
+          n = c2.reduce(function(acc, item) { return acc + (parseInt(item && item.qty, 10) || 1); }, 0);
+        }
+      } catch(e) {}
+    }
+
+    var statCart = document.getElementById('tg-stat-cart');
+    if (statCart && n > 0 && (parseInt(statCart.textContent, 10) || 0) === 0) {
+      statCart.textContent = String(n);
+    }
+
+    var badges = document.querySelectorAll('nav.tg-mbnav #tg-cart-badge-m, nav.tg-mbnav .tg-mbnav-badge, #tg-cart-badge');
+    badges.forEach(function(b) {
+      if (!b) return;
+      if (n > 0) {
+        b.textContent = String(n);
+        b.style.display = 'inline-flex';
+        b.classList.remove('is-empty');
+      } else {
+        b.textContent = '0';
+        b.style.display = 'none';
+        b.classList.add('is-empty');
+      }
+    });
+  }
+
+  // Override tgPickTpl50 so picking a template updates all 50 presets & persists everywhere
+  window.tgPickTpl50 = function(tid) {
+    tid = parseInt(tid, 10);
+    if (!tid || tid < 1 || tid > 50) return;
+    try {
+      localStorage.setItem('toego_anim_template_30', String(tid));
+      localStorage.setItem('toego_active_tpl', String(tid));
+      sessionStorage.setItem('toego_anim_template_30', String(tid));
+      sessionStorage.setItem('toego_active_tpl', String(tid));
+    } catch(e) {}
+    applyAccountThemeNow(tid);
+  };
+
+  // Listen to storage & focus/visibility changes when user switches theme in shop-home tab/page
+  window.addEventListener('storage', function(e) {
+    if (!e || !e.key) return;
+    if (e.key === 'toego_anim_template_30' || e.key === 'toego_active_tpl') {
+      applyAccountThemeNow(e.newValue);
+    } else if (e.key === 'toego_theme_colors' && e.newValue) {
+      try {
+        var obj = JSON.parse(e.newValue);
+        if (obj && obj.primary) applyAccountThemeNow(obj.primary);
+      } catch(err) {}
+    } else if (e.key === 'toego_cart_guest' || e.key === 'toego_cart') {
+      updateNavCartRedBadge(0);
+    }
+  });
+
+  window.addEventListener('focus', function() {
+    readShopHomeThemeFromStorage();
+    updateNavCartRedBadge(0);
+  });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      readShopHomeThemeFromStorage();
+      updateNavCartRedBadge(0);
+    }
+  });
+
+  // Also listen to Firestore siteSettings docs for live theme changes from shop-home admin/theme sync
+  function attachFirestoreThemeSync() {
+    try {
+      if (!window.firebase || !firebase.apps || !firebase.apps.length) {
+        return setTimeout(attachFirestoreThemeSync, 150);
+      }
+      var db = firebase.firestore();
+      ['theme', 'shopHome', 'shop_home', 'homeTheme', 'uiSettings'].forEach(function(docId) {
+        db.collection('siteSettings').doc(docId).onSnapshot(function(snap) {
+          if (!snap || !snap.exists) return;
+          var d = snap.data() || {};
+          var candidate = d.animationTemplate ?? d.animTemplate ?? d.templateId ?? d.tpl ?? d.themeId ?? d.activeTemplate;
+          var tid = extractTplId(candidate);
+          if (tid) {
+            try {
+              localStorage.setItem('toego_anim_template_30', String(tid));
+              localStorage.setItem('toego_active_tpl', String(tid));
+            } catch(e) {}
+            applyAccountThemeNow(tid);
+          } else if (d.themeColor || d.primaryColor || d.heroTop) {
+            applyAccountThemeNow(d.themeColor || d.primaryColor || d.heroTop);
+          }
+        }, function() {});
+      });
+    } catch(e) {}
+  }
+
+  // Initial + continuous lightweight sync for theme & red cart badge
+  readShopHomeThemeFromStorage();
+  updateNavCartRedBadge(0);
+  attachFirestoreThemeSync();
+  setInterval(function() {
+    readShopHomeThemeFromStorage();
+    updateNavCartRedBadge(0);
+  }, 900);
+})();
+</script>
+
 </body>
 </html>
