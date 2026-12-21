@@ -9348,10 +9348,6 @@
             <button type="button" class="fk-icon-btn" id="tg-mbell" onclick="tgMToggleBell(event)" aria-label="Notifications">
               <svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
             </button>
-            <a href="wishlist.html" class="fk-icon-btn" aria-label="Wishlist">
-              <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8Z"></path></svg>
-              <span class="fk-badge-dot" id="tg-wishlist-badge" style="display:none;">0</span>
-            </a>
             <a href="cart.html" class="fk-icon-btn" aria-label="Cart">
               <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
               <span class="fk-badge-dot" id="tg-mcart-badge" style="display:none;">0</span>
@@ -17156,6 +17152,324 @@
   }
   window.addEventListener('pageshow', renderCachedHomeImmediately);
   window.addEventListener('focus', renderCachedHomeImmediately);
+})();
+</script>
+
+
+<!-- ==================== TOEGO V22: STRICT NAV LOCK + INSTANT HOME RENDER ==================== -->
+<style id="toego-v22-strict-nav-lock-css">
+  nav.tg-mbnav *, nav.tg-mbnav.bk-nav-bar * {
+    box-sizing: border-box !important;
+  }
+  nav.tg-mbnav .tg-mbnav-item,
+  nav.tg-mbnav .tg-mbnav-item.active,
+  nav.tg-mbnav .tg-mbnav-item:hover,
+  nav.tg-mbnav .tg-mbnav-item:active,
+  nav.tg-mbnav .tg-mbnav-item:focus {
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    padding: 4px 2px !important;
+    margin: 0 !important;
+    gap: 2px !important;
+    transform: none !important;
+  }
+  nav.tg-mbnav .tg-mbnav-item svg,
+  nav.tg-mbnav .tg-mbnav-item.active svg {
+    width: 20px !important;
+    height: 20px !important;
+    min-width: 20px !important;
+    min-height: 20px !important;
+    transform: none !important;
+  }
+  nav.tg-mbnav .tg-mbnav-item span:last-child:not(.tg-mbnav-badge),
+  nav.tg-mbnav .tg-mbnav-item.active span:last-child:not(.tg-mbnav-badge) {
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+    transform: none !important;
+  }
+</style>
+<script id="toego-v22-instant-home-products">
+(function() {
+  function hydrateHomeFromAllCaches() {
+    try {
+      var prodKeys = ['toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'];
+      var items = [];
+      for (var i = 0; i < prodKeys.length; i++) {
+        var raw = localStorage.getItem(prodKeys[i]);
+        if (!raw) continue;
+        var parsed = JSON.parse(raw);
+        var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.data) ? parsed.data : []);
+        if (arr && arr.length) {
+          items = arr;
+          break;
+        }
+      }
+      if (items.length) {
+        try {
+          localStorage.setItem('toego_home_prod_v46', JSON.stringify({ data: items, time: Date.now() }));
+        } catch(e) {}
+      }
+      if (typeof window.fkRenderHomeSections === 'function') {
+        window.fkRenderHomeSections(true);
+      }
+    } catch(e) {}
+  }
+
+  hydrateHomeFromAllCaches();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hydrateHomeFromAllCaches);
+  }
+  window.addEventListener('pageshow', hydrateHomeFromAllCaches);
+  window.addEventListener('focus', hydrateHomeFromAllCaches);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) hydrateHomeFromAllCaches();
+  });
+})();
+</script>
+
+
+<!-- ==================== TOEGO V23: ZEPTO + BLINKIT PRO TOP BAR (NO WISHLIST, WALLET + BELL + CART) ==================== -->
+<style id="toego-v23-pro-topbar-css">
+  #tg-meesho a[href="wishlist.html"] {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #tg-meesho .fk-loc-bar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 12px 8px !important;
+  }
+  @media (min-width: 769px) {
+    #tg-meesho .fk-loc-bar {
+      padding: 12px 24px 10px !important;
+      gap: 12px !important;
+    }
+  }
+
+  /* Pro Zepto / Blinkit Address Pill */
+  #tg-meesho .fk-loc-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.42), rgba(15, 23, 42, 0.24)) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+    border-radius: 16px !important;
+    padding: 6px 10px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    transition: transform 0.15s ease, border-color 0.15s ease !important;
+  }
+  #tg-meesho .fk-loc-left:active {
+    transform: scale(0.985) !important;
+  }
+  #tg-meesho .fk-loc-pin {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 10px !important;
+    background: var(--tg-fest-accent, #ffe500) !important;
+    color: #0f172a !important;
+    font-size: 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22) !important;
+  }
+  #tg-meesho .fk-loc-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    gap: 1.5px !important;
+    line-height: 1.15 !important;
+  }
+  #tg-meesho .fk-loc-sub {
+    font-size: 8.5px !important;
+    font-weight: 900 !important;
+    color: var(--tg-fest-accent, #ffe500) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.65px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  #tg-meesho .fk-loc-sub::before {
+    content: '⚡';
+    font-size: 9px;
+  }
+  #tg-meesho .fk-loc-txt {
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #tg-meesho .fk-loc-txt::after {
+    content: ' ▾';
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* Right Action Cluster: Wallet + Bell + Cart */
+  #tg-meesho .fk-loc-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  #tg-meesho .fk-wallet-pill {
+    height: 32px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.22), inset 0 1px 0 #ffffff !important;
+    border: 1.5px solid #ffffff !important;
+  }
+  #tg-meesho .fk-icon-btn {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+    color: #ffffff !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.18) !important;
+  }
+  #tg-meesho .fk-icon-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    stroke: #ffffff !important;
+    fill: none !important;
+    stroke-width: 2.2 !important;
+  }
+  #tg-meesho .fk-badge-dot {
+    top: -3px !important;
+    right: -3px !important;
+    min-width: 15px !important;
+    height: 15px !important;
+    font-size: 8.5px !important;
+    font-weight: 900 !important;
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ffffff !important;
+  }
+</style>
+<script id="toego-v23-remove-wishlist-dom">
+(function() {
+  function stripWishlistEl() {
+    document.querySelectorAll('#tg-meesho a[href="wishlist.html"]').forEach(function(el) {
+      el.remove();
+    });
+  }
+  stripWishlistEl();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', stripWishlistEl);
+  }
+})();
+</script>
+
+
+<!-- ==================== TOEGO V25 FINAL: ICE PARTICLES ONLY IN FESTIVAL BANNER (NOT ON TIMER OR PRODUCT PICS) + CLEAN FLOATING CARD ==================== -->
+<style id="toego-v25-ice-fest-only-css">
+  /* 1. Never render ice / snowflake / spark overlays over the Timer Banner (#fkCountdownCard) */
+  #fkCountdownWrap .fk-cd-inner-fx,
+  #fkCountdownCard .fk-cd-inner-fx {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* 2. Never render ice / snowflake overlays over product images, category pop-outs, or floating product card */
+  .fk-pcard-img::before, .fk-pcard-img::after,
+  .fk-up-img::before, .fk-up-img::after,
+  .fk-checker-img::before, .fk-checker-img::after,
+  .fk-3dcat-pop::before, .fk-3dcat-pop::after,
+  .tg-float-prod-img::before, .tg-float-prod-img::after {
+    content: none !important;
+  }
+
+  /* 3. Keep floating spotlight card cleanly in bottom-right above nav bar (never covering top-left address bar) */
+  #tg-float-prod-card,
+  .tg-float-prod-card {
+    top: auto !important;
+    left: auto !important;
+    right: 14px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 9996 !important;
+  }
+
+  /* 4. Keep festival banner ice/sparkle animation strictly inside the festival banner stage */
+  #fkFestRevealWrap {
+    position: relative !important;
+    overflow: hidden !important;
+  }
+</style>
+<script id="toego-v25-clean-ice-scope">
+(function() {
+  function keepIceOnlyInFestBanner() {
+    try {
+      // Remove any ice/snowflake nodes accidentally placed inside countdown timer or product cards
+      var badContainers = document.querySelectorAll('#fkCountdownCard, #fkCountdownWrap, .fk-pcard, .fk-up-card, .fk-checker-tile, #tg-float-prod-card');
+      badContainers.forEach(function(box) {
+        box.querySelectorAll('.fk-twinkle-star, .fk-shooting-star, .fk-confetti-piece, .fk-cd-spark').forEach(function(n) {
+          n.remove();
+        });
+      });
+
+      // Ensure festival banner has subtle ice/twinkle particles inside #fkFestRevealWrap only
+      var festWrap = document.getElementById('fkFestRevealWrap');
+      if (festWrap && !festWrap.querySelector('.tg-v25-fest-ice-layer')) {
+        var iceLayer = document.createElement('div');
+        iceLayer.className = 'tg-v25-fest-ice-layer';
+        iceLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;';
+        var spots = [
+          { l: '8%',  t: '18%', s: '13px', d: '2.4s', dl: '0s',   ch: '❄' },
+          { l: '22%', t: '68%', s: '11px', d: '2.9s', dl: '0.5s', ch: '✦' },
+          { l: '45%', t: '14%', s: '12px', d: '2.6s', dl: '0.9s', ch: '❄' },
+          { l: '72%', t: '64%', s: '12px', d: '3.1s', dl: '0.3s', ch: '✦' },
+          { l: '88%', t: '24%', s: '14px', d: '2.5s', dl: '0.7s', ch: '❄' }
+        ];
+        spots.forEach(function(sp) {
+          var el = document.createElement('span');
+          el.className = 'fk-twinkle-star';
+          el.textContent = sp.ch;
+          el.style.left = sp.l;
+          el.style.top = sp.t;
+          el.style.fontSize = sp.s;
+          el.style.setProperty('--dur', sp.d);
+          el.style.setProperty('--del', sp.dl);
+          iceLayer.appendChild(el);
+        });
+        festWrap.appendChild(iceLayer);
+      }
+    } catch(e) {}
+  }
+
+  keepIceOnlyInFestBanner();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', keepIceOnlyInFestBanner);
+  }
+  window.addEventListener('pageshow', keepIceOnlyInFestBanner);
+  setInterval(keepIceOnlyInFestBanner, 1000);
 })();
 </script>
 
