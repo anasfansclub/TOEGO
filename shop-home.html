@@ -7882,7 +7882,7 @@
     text-shadow: 0 4px 16px rgba(0,0,0,0.45);
     animation: tgGsTitleSlide 3.6s cubic-bezier(.22,1,.36,1) infinite;
   }
-  .tg-gs-title span { color: var(--tg-fest-accent, #ffe500); }
+  .tg-gs-title span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   .tg-gs-ribbon {
     margin-top: 6px; display: inline-block;
     padding: 4px 16px; border-radius: 999px;
@@ -7975,9 +7975,12 @@
     object-fit: cover !important;
   }
   .tg-mabanner-card {
-    border-radius: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    margin: 10px 12px !important;
+    width: calc(100% - 24px) !important;
+    border: 1.5px solid #e2e8f0 !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
   }
   .fk-strip-card,
   .fk-five-bento-card,
@@ -8586,7 +8589,8 @@
     text-overflow: ellipsis !important;
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title span {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
   }
 </style>
 <!-- ==================== END TOEGO V9 CSS ==================== -->
@@ -8713,7 +8717,8 @@
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
     display: inline-block !important;
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     animation: tgV10SlideInR 3.8s cubic-bezier(.22,1,.36,1) infinite !important;
   }
 
@@ -8907,7 +8912,8 @@
     animation: tgV11SoftSlideL 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     animation: tgV11SoftSlideR 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
   }
   @keyframes tgV11SoftSlideL {
@@ -9035,7 +9041,8 @@
     animation: tgV12BouncePop 2.8s cubic-bezier(.22,1,.36,1) infinite !important;
   }
   .tg-fest-ui-2 .tg-v10-right {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     text-shadow:
       0 1px 0 #fde047,
       0 2px 0 #eab308,
@@ -14884,23 +14891,130 @@
     'TOEGO GRAND OFFER'
   ];
 
-  function buildGarlandSVG(c1, c2, c3) {
-    // 10 hanging pennant flags + gentle curved string like a birthday/festival jhalar
-    var flags = '';
-    var colors = [c1, c2, c3, '#ffffff', c2, c1, c3, '#ffffff', c2, c1];
-    for (var i = 0; i < 10; i++) {
-      var x1 = i * 40;
-      var x2 = x1 + 40;
-      var xm = x1 + 20;
-      var yTop = 5 + Math.sin((i / 9) * Math.PI) * 3.5;
-      var yBot = 28 + Math.sin((i / 9) * Math.PI) * 4;
-      flags += '<polygon points="' + x1 + ',' + yTop + ' ' + x2 + ',' + yTop + ' ' + xm + ',' + yBot + '" fill="' + colors[i % colors.length] + '" opacity="0.95"/>';
-      flags += '<circle cx="' + xm + '" cy="' + (yBot + 2.5) + '" r="2" fill="' + c2 + '"/>';
+  function buildGarlandSVG(c1, c2, c3, tplId) {
+    var tid = (tplId && tplId >= 1 && tplId <= 50) ? parseInt(tplId, 10) : 1;
+    var styleIdx = ((tid - 1) % 10) + 1;
+    var colors = [c1, c2, c3, '#ffffff', c2, c1, c3, '#ffffff'];
+    var out = '';
+    var W = 1200;
+    var H = 48;
+
+    if (styleIdx === 1) {
+      // Classic Triangle Bunting Flags with Beaded Drops
+      var n = 20, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        var yT = 6 + Math.sin((i / (n - 1)) * Math.PI) * 6;
+        var yB = 34 + Math.sin((i / (n - 1)) * Math.PI) * 7;
+        out += '<polygon points="' + x1 + ',' + yT + ' ' + x2 + ',' + yT + ' ' + xm + ',' + yB + '" fill="' + colors[i % colors.length] + '" opacity="0.96"/>';
+        out += '<circle cx="' + xm + '" cy="' + (yB + 3.2) + '" r="2.8" fill="' + c2 + '"/>';
+      }
+      out = '<path d="M 0 6 Q 600 18 1200 6" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2"/>' + out;
+    } else if (styleIdx === 2) {
+      // Glowing Fairy Bulbs / Diwali String Lights
+      var n = 24, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var cx = i * step + step / 2;
+        var cy = 12 + Math.sin((i / (n - 1)) * Math.PI) * 14;
+        var col = (i % 3 === 0) ? '#ffe500' : (i % 3 === 1 ? c2 : '#ffffff');
+        out += '<line x1="' + cx + '" y1="' + (cy - 6) + '" x2="' + cx + '" y2="' + (cy + 3) + '" stroke="rgba(255,255,255,0.7)" stroke-width="1.6"/>';
+        out += '<circle cx="' + cx + '" cy="' + (cy + 7) + '" r="7.5" fill="' + col + '" opacity="0.32"/>';
+        out += '<circle cx="' + cx + '" cy="' + (cy + 7) + '" r="4.5" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 8 Q 600 28 1200 8" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 3) {
+      // Royal Scallop Arch Toran with Gold Tassels
+      var n = 12, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<path d="M ' + x1 + ' 6 Q ' + xm + ' 34 ' + x2 + ' 6 Z" fill="' + colors[i % colors.length] + '" opacity="0.93"/>';
+        out += '<line x1="' + xm + '" y1="20" x2="' + xm + '" y2="39" stroke="#fde047" stroke-width="2"/>';
+        out += '<circle cx="' + xm + '" cy="41" r="3.4" fill="#fde047"/>';
+      }
+      out = '<path d="M 0 6 L 1200 6" fill="none" stroke="#ffffff" stroke-width="2.4"/>' + out;
+    } else if (styleIdx === 4) {
+      // Diamond Kite / Patang Festive Drops
+      var n = 18, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var yT = 8 + (i % 2) * 5;
+        var col = colors[i % colors.length];
+        out += '<line x1="' + xm + '" y1="5" x2="' + xm + '" y2="' + (yT + 4) + '" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>';
+        out += '<polygon points="' + xm + ',' + (yT + 4) + ' ' + (xm + 11) + ',' + (yT + 17) + ' ' + xm + ',' + (yT + 30) + ' ' + (xm - 11) + ',' + (yT + 17) + '" fill="' + col + '"/>';
+        out += '<circle cx="' + xm + '" cy="' + (yT + 17) + '" r="2.2" fill="#ffffff"/>';
+      }
+      out = '<path d="M 0 5 Q 600 12 1200 5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 5) {
+      // Hanging Stars & Crescent Sparkle Jhalar
+      var n = 16, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var len = (i % 2 === 0) ? 28 : 19;
+        var col = (i % 2 === 0) ? '#ffe500' : '#ffffff';
+        out += '<line x1="' + xm + '" y1="5" x2="' + xm + '" y2="' + len + '" stroke="rgba(255,255,255,0.8)" stroke-width="1.4"/>';
+        out += '<polygon points="' + xm + ',' + (len - 5) + ' ' + (xm + 2.5) + ',' + (len + 1) + ' ' + (xm + 9) + ',' + (len + 1) + ' ' + (xm + 3.5) + ',' + (len + 5) + ' ' + (xm + 5.5) + ',' + (len + 11) + ' ' + xm + ',' + (len + 7) + ' ' + (xm - 5.5) + ',' + (len + 11) + ' ' + (xm - 3.5) + ',' + (len + 5) + ' ' + (xm - 9) + ',' + (len + 1) + ' ' + (xm - 2.5) + ',' + (len + 1) + '" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 5 Q 600 14 1200 5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 6) {
+      // Marigold / Genda Phool Floral Beads Garland
+      var n = 26, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var cx = i * step + step / 2;
+        var cy = 14 + Math.sin((i / (n - 1)) * Math.PI) * 14;
+        var col = (i % 2 === 0) ? '#f97316' : '#facc15';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="8.5" fill="' + col + '"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#fef08a"/>';
+        if (i % 4 === 0) {
+          out += '<circle cx="' + cx + '" cy="' + (cy + 13) + '" r="5" fill="#16a34a"/>';
+        }
+      }
+      out = '<path d="M 0 8 Q 600 28 1200 8" fill="none" stroke="#15803d" stroke-width="3"/>' + out;
+    } else if (styleIdx === 7) {
+      // Ribbon Swag Double Wave Drape
+      var n = 10, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<path d="M ' + x1 + ' 6 Q ' + xm + ' 38 ' + x2 + ' 6" fill="none" stroke="' + (i % 2 === 0 ? c2 : '#ffffff') + '" stroke-width="4.5" stroke-linecap="round"/>';
+        out += '<circle cx="' + x1 + '" cy="7" r="3.5" fill="' + c1 + '"/>';
+      }
+      out = '<path d="M 0 5 L 1200 5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8"/>' + out;
+    } else if (styleIdx === 8) {
+      // Lantern / Kandeel Drops
+      var n = 14, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var y = (i % 2 === 0) ? 14 : 9;
+        var col = colors[i % colors.length];
+        out += '<line x1="' + xm + '" y1="4" x2="' + xm + '" y2="' + y + '" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>';
+        out += '<rect x="' + (xm - 8) + '" y="' + y + '" width="16" height="20" rx="5" fill="' + col + '" stroke="#ffffff" stroke-width="1.2"/>';
+        out += '<line x1="' + xm + '" y1="' + (y + 20) + '" x2="' + xm + '" y2="' + (y + 28) + '" stroke="#ffe500" stroke-width="2"/>';
+      }
+      out = '<path d="M 0 4 Q 600 12 1200 4" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 9) {
+      // Neon Laser Beaded Curtain
+      var n = 30, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var h = 12 + ((i * 13) % 26);
+        var col = (i % 2 === 0) ? c2 : '#ffffff';
+        out += '<line x1="' + xm + '" y1="4" x2="' + xm + '" y2="' + h + '" stroke="' + col + '" stroke-width="2" opacity="0.9"/>';
+        out += '<circle cx="' + xm + '" cy="' + (h + 2) + '" r="3.2" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 4 L 1200 4" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2.2"/>' + out;
+    } else {
+      // Style 10: Signature Royal Double-Row Pennants
+      var n = 22, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<polygon points="' + x1 + ',6 ' + x2 + ',6 ' + xm + ',28" fill="' + colors[i % colors.length] + '" opacity="0.94"/>';
+        if (i % 2 === 0) {
+          out += '<polygon points="' + (xm - 8) + ',28 ' + (xm + 8) + ',28 ' + xm + ',42" fill="#ffe500"/>';
+        }
+      }
+      out = '<path d="M 0 6 L 1200 6" fill="none" stroke="#ffffff" stroke-width="2.4"/>' + out;
     }
-    return '<svg class="tg-v11-garland-svg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M 0 4 Q 200 13 400 4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6"/>' +
-      flags +
-      '</svg>';
+
+    return '<svg class="tg-v11-garland-svg tg-garland-style-' + styleIdx + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + out + '</svg>';
   }
 
   function ensureGarlandElement() {
@@ -14947,7 +15061,7 @@
     // Update garland colors to match active template
     var g = ensureGarlandElement();
     if (g) {
-      g.innerHTML = buildGarlandSVG(p.top, p.accent, p.mid);
+      g.innerHTML = buildGarlandSVG(p.top, p.accent, p.mid, tplId);
     }
 
     // Replace "THEME #XX LIVE" with clean TOEGO brand tagline
@@ -15080,6 +15194,337 @@
 })();
 </script>
 <!-- ==================== END TOEGO V12 JS ==================== -->
+
+
+<!-- ==================== TOEGO V5 DIRECT FIX: WHITE FESTIVAL TEXT + ROUNDED BANNER CARDS ==================== -->
+<style id="toego-v5-direct-fix-css">
+  #tgGsTitle,
+  #tgGsTitle *,
+  #fkFestRevealWrap .tg-gs-title,
+  #fkFestRevealWrap .tg-gs-title *,
+  #fkFestRevealWrap .tg-v10-left,
+  #fkFestRevealWrap .tg-v10-right,
+  #fkFestRevealWrap .fk-fest-wing-left,
+  #fkFestRevealWrap .fk-fest-wing-right,
+  .tg-fest-ui-1 .tg-v10-left,
+  .tg-fest-ui-1 .tg-v10-right,
+  .tg-fest-ui-2 .tg-v10-left,
+  .tg-fest-ui-2 .tg-v10-right,
+  .tg-fest-ui-3 .tg-v10-left,
+  .tg-fest-ui-3 .tg-v10-right,
+  .tg-fest-ui-4 .tg-v10-left,
+  .tg-fest-ui-4 .tg-v10-right,
+  .tg-fest-ui-5 .tg-v10-left,
+  .tg-fest-ui-5 .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .tg-rounded-banner-card {
+    width: calc(100% - 24px) !important;
+    max-width: 1256px !important;
+    margin: 10px 12px !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    border: 1.5px solid #e2e8f0 !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+  }
+
+  .tg-rounded-banner-card > .tg-mabanner-card,
+  .tg-rounded-banner-card > .tg-rec-sale-card,
+  .tg-rounded-banner-card > .tg-slim-banner-card,
+  .tg-rounded-banner-card .tg-mabanner,
+  .tg-rounded-banner-card .tg-rec-sale-scrim,
+  .tg-rounded-banner-card .tg-slim-banner-overlay {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  #tg-banner-wrap .tg-mabanner-card,
+  .tg-mabanner-card,
+  .tg-mabanner,
+  .tg-rec-sale-card,
+  .tg-slim-banner-card {
+    border-radius: 24px !important;
+    overflow: hidden !important;
+  }
+</style>
+
+<script id="toego-v5-direct-fix-js">
+(function() {
+  function lockWhiteFestivalText() {
+    var titleEl = document.getElementById('tgGsTitle');
+    if (!titleEl) return;
+    titleEl.style.setProperty('color', '#ffffff', 'important');
+    titleEl.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+    var children = titleEl.querySelectorAll('*');
+    for (var i = 0; i < children.length; i++) {
+      children[i].style.setProperty('color', '#ffffff', 'important');
+      children[i].style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+    }
+  }
+
+  function wrapBannersInRoundedCards() {
+    var list = document.querySelectorAll('#tg-banner-wrap .tg-mabanner-card, .tg-rec-sale-card, .tg-slim-banner-card');
+    list.forEach(function(el) {
+      el.style.setProperty('border-radius', '24px', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
+      var parent = el.parentElement;
+      if (parent && !parent.classList.contains('tg-rounded-banner-card')) {
+        var card = document.createElement('div');
+        card.className = 'tg-rounded-banner-card';
+        card.style.setProperty('border-radius', '24px', 'important');
+        card.style.setProperty('overflow', 'hidden', 'important');
+        parent.insertBefore(card, el);
+        card.appendChild(el);
+      }
+    });
+  }
+
+  function applyAll() {
+    lockWhiteFestivalText();
+    wrapBannersInRoundedCards();
+  }
+
+  applyAll();
+  if (typeof MutationObserver !== 'undefined') {
+    var m = document.getElementById('tg-mmain') || document.body;
+    new MutationObserver(applyAll).observe(m, { childList: true, subtree: true });
+    var f = document.getElementById('fkFestRevealWrap') || document.getElementById('tgGsTitle');
+    if (f) new MutationObserver(lockWhiteFestivalText).observe(f, { childList: true, subtree: true, characterData: true, attributes: true });
+  }
+  setInterval(applyAll, 450);
+})();
+</script>
+<!-- ==================== END TOEGO V5 DIRECT FIX ==================== -->
+
+
+<!-- ==================== TOEGO V6 FIX: 3-BANNER SLIDER + TOUCH/MOUSE SWIPE ==================== -->
+<style id="toego-v6-banner-slider-fix-css">
+  #tg-banner-wrap .tg-mabanner-track,
+  .tg-rounded-banner-card .tg-mabanner-track,
+  #tg-mabanner-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform !important;
+  }
+  #tg-banner-wrap .tg-mabanner-track.no-trans,
+  #tg-mabanner-track.no-trans {
+    transition: none !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide,
+  .tg-rounded-banner-card .tg-mabanner-slide,
+  .tg-mabanner-slide {
+    flex: 0 0 100% !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide img,
+  .tg-rounded-banner-card .tg-mabanner-slide img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    border-radius: 24px !important;
+  }
+  #tg-mabanner {
+    touch-action: pan-y !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    cursor: grab !important;
+  }
+  #tg-mabanner:active {
+    cursor: grabbing !important;
+  }
+</style>
+
+<script id="toego-v6-banner-swipe-js">
+(function() {
+  function attachBannerSwipe() {
+    var slider = document.getElementById('tg-mabanner');
+    var track = document.getElementById('tg-mabanner-track');
+    if (!slider || !track || slider.dataset.v6SwipeBound === '1') return;
+    slider.dataset.v6SwipeBound = '1';
+
+    var startX = 0;
+    var deltaX = 0;
+    var isDragging = false;
+    var didSwipe = false;
+
+    function getSlideWidth() {
+      return slider.clientWidth || slider.offsetWidth || window.innerWidth || 320;
+    }
+
+    function onStart(clientX) {
+      if (typeof MAB_COUNT !== 'undefined' && MAB_COUNT <= 1) return;
+      isDragging = true;
+      didSwipe = false;
+      startX = clientX;
+      deltaX = 0;
+      track.classList.add('no-trans');
+    }
+
+    function onMove(clientX) {
+      if (!isDragging) return;
+      deltaX = clientX - startX;
+      if (Math.abs(deltaX) > 10) didSwipe = true;
+      var w = getSlideWidth();
+      var idx = (typeof MAB_INDEX !== 'undefined') ? MAB_INDEX : 0;
+      track.style.transform = 'translate3d(' + (-idx * w + deltaX) + 'px, 0, 0)';
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove('no-trans');
+      var count = (typeof MAB_COUNT !== 'undefined') ? MAB_COUNT : track.children.length;
+      if (count > 1) {
+        if (deltaX < -45) {
+          MAB_INDEX = (MAB_INDEX + 1) % count;
+        } else if (deltaX > 45) {
+          MAB_INDEX = (MAB_INDEX - 1 + count) % count;
+        }
+        if (typeof updateMAB === 'function') updateMAB();
+        if (typeof restartBannerAuto === 'function') restartBannerAuto();
+      }
+      deltaX = 0;
+    }
+
+    // Touch events (mobile)
+    slider.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches.length) onStart(e.touches[0].clientX);
+    }, { passive: true });
+    slider.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches.length) onMove(e.touches[0].clientX);
+    }, { passive: true });
+    slider.addEventListener('touchend', onEnd, { passive: true });
+    slider.addEventListener('touchcancel', onEnd, { passive: true });
+
+    // Mouse events (desktop drag)
+    slider.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.tg-mabanner-arrow') || e.target.closest('.tg-mabanner-dot')) return;
+      onStart(e.clientX);
+    });
+    window.addEventListener('mousemove', function(e) { onMove(e.clientX); });
+    window.addEventListener('mouseup', onEnd);
+
+    // Prevent accidental click when user swiped
+    slider.addEventListener('click', function(e) {
+      if (didSwipe) {
+        e.preventDefault();
+        e.stopPropagation();
+        didSwipe = false;
+      }
+    }, true);
+
+    if (typeof updateMAB === 'function') updateMAB();
+  }
+
+  attachBannerSwipe();
+  setInterval(attachBannerSwipe, 500);
+})();
+</script>
+<!-- ==================== END TOEGO V6 BANNER SLIDER FIX ==================== -->
+
+
+<!-- ==================== TOEGO V7: 50-TEMPLATE DYNAMIC JHALAR + MOBILE/LAPTOP/DESKTOP RESPONSIVE FIX ==================== -->
+<style id="toego-v7-responsive-css">
+  /* Garland wrapper — seamless edge-to-edge on mobile, tablet, laptop & desktop */
+  #tgV11GarlandWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    overflow: hidden !important;
+    margin: 0 0 2px !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+  .tg-v11-garland-svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+  }
+
+  /* Responsive spacing & sizing across Mobile (<768px), Tablet/Laptop (768px-1199px), and Desktop (1200px+) */
+  @media (max-width: 767px) {
+    #tgV11GarlandWrap { height: 34px !important; }
+    #tgGsTitle { font-size: clamp(20px, 6.2vw, 28px) !important; padding: 0 12px !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 20px) !important;
+      margin: 8px 10px !important;
+      border-radius: 20px !important;
+    }
+    .tg-rounded-banner-card .tg-mabanner-slide,
+    .tg-rounded-banner-card .tg-mabanner-slide img,
+    .tg-mabanner-card,
+    .tg-mabanner,
+    .tg-rec-sale-card,
+    .tg-slim-banner-card {
+      border-radius: 20px !important;
+    }
+    .tg-mabanner { aspect-ratio: 16 / 7.5 !important; min-height: 136px !important; max-height: 205px !important; }
+    .fk-countdown-wrap { padding: 8px 10px 4px !important; }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    #tgV11GarlandWrap { height: 42px !important; }
+    #tgGsTitle { font-size: clamp(28px, 4vw, 36px) !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 32px) !important;
+      max-width: 1160px !important;
+      margin: 12px auto !important;
+      border-radius: 24px !important;
+    }
+    .tg-mabanner { height: 210px !important; max-height: 220px !important; }
+    .fk-countdown-wrap { max-width: 1160px !important; margin: 0 auto !important; padding: 10px 16px 6px !important; }
+  }
+
+  @media (min-width: 1200px) {
+    #tgV11GarlandWrap { height: 48px !important; }
+    #tgGsTitle { font-size: clamp(32px, 3vw, 44px) !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 48px) !important;
+      max-width: 1360px !important;
+      margin: 14px auto !important;
+      border-radius: 24px !important;
+    }
+    .tg-mabanner { height: 250px !important; max-height: 260px !important; }
+    .fk-countdown-wrap { max-width: 1360px !important; margin: 0 auto !important; padding: 12px 24px 8px !important; }
+    .tg-mmain { padding: 8px 24px 20px !important; }
+    .tg-mbnav.bk-nav-bar {
+      max-width: 680px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+    }
+  }
+</style>
+<!-- ==================== END TOEGO V7 RESPONSIVE FIX ==================== -->
 
 </body>
 </html>
