@@ -14007,6 +14007,449 @@
 })();
 </script>
 <!-- ==================== END TOEGO V9 INTERLEAVED BANNERS + DRAGGABLE POPUP ==================== -->
+
+<!-- ==================== TOEGO V12: HOLD-TO-MOVE POPUP (NO AUTO-MOVE ON HOVER, NO 'FIXED' LABEL) + INSTANT ZERO-LOADING HOME ==================== -->
+<style id="toego-v12-hold-drag-zero-load-css">
+  #tg-float-prod-card.tg-hold-ready {
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    animation: none !important;
+    cursor: grab !important;
+  }
+  #tg-float-prod-card.tg-holding-armed {
+    cursor: grabbing !important;
+    box-shadow: 0 22px 44px rgba(15, 23, 42, 0.48), 0 0 0 2.5px #ffe500 !important;
+    transform: scale(1.04) !important;
+  }
+  /* Ensure NO 'FIXED' badge ever appears on the popup card */
+  #tg-float-prod-card::before {
+    content: none !important;
+    display: none !important;
+  }
+</style>
+
+<script id="toego-v12-hold-drag-zero-load-js">
+(function() {
+  var POS_KEY = 'toego_float_popup_pos_v1';
+
+  // 1. Mobile Touch & Desktop Mouse Drag (ONLY when actively pressed/held — NEVER on hover/cursor move)
+  (function setupHoldAndMove() {
+    var card = document.getElementById('tg-float-prod-card');
+    if (!card || card.dataset.v12HoldBound === '1') return;
+    card.dataset.v12HoldBound = '1';
+    card.classList.add('tg-hold-ready');
+
+    var isPressing = false;
+    var holdTimer = null;
+    var armedForMove = false;
+    var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    var moved = false;
+    window.__TG_POPUP_DRAGGED__ = false;
+
+    function clampXY(left, top) {
+      var w = card.offsetWidth || 118;
+      var h = card.offsetHeight || 150;
+      var vw = window.innerWidth || 390;
+      var vh = window.innerHeight || 844;
+      var maxL = Math.max(8, vw - w - 8);
+      var maxT = Math.max(12, vh - h - 84);
+      return {
+        left: Math.min(maxL, Math.max(8, left)),
+        top: Math.min(maxT, Math.max(12, top))
+      };
+    }
+
+    function restoreSavedPosition() {
+      try {
+        var pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
+          var c = clampXY(pos.left, pos.top);
+          card.style.left = c.left + 'px';
+          card.style.top = c.top + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+          card.style.animation = 'none';
+        }
+      } catch(e) {}
+    }
+    restoreSavedPosition();
+    window.addEventListener('resize', restoreSavedPosition, { passive: true });
+    window.addEventListener('pageshow', restoreSavedPosition, { passive: true });
+
+    function getClientXY(e) {
+      if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.changedTouches && e.changedTouches.length) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function beginPress(e) {
+      if (e.target && e.target.closest && e.target.closest('.tg-float-prod-close')) return;
+      if (e.type === 'mousedown' && e.button !== 0) return; // Left mouse button only
+      var pt = getClientXY(e);
+      var rect = card.getBoundingClientRect();
+      isPressing = true;
+      startX = pt.x;
+      startY = pt.y;
+      origLeft = rect.left;
+      origTop = rect.top;
+      moved = false;
+      armedForMove = false;
+      window.__TG_POPUP_DRAGGED__ = false;
+
+      if (holdTimer) clearTimeout(holdTimer);
+      holdTimer = setTimeout(function() {
+        if (!isPressing) return;
+        armedForMove = true;
+        card.style.left = origLeft + 'px';
+        card.style.top = origTop + 'px';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.animation = 'none';
+        card.classList.add('tg-holding-armed');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch(err) {}
+        }
+      }, 160);
+    }
+
+    function movePress(e) {
+      // CRITICAL FIX: Never move the card unless user is actively holding/pressing down!
+      if (!isPressing) return;
+
+      var pt = getClientXY(e);
+      var dx = pt.x - startX;
+      var dy = pt.y - startY;
+      var dist = Math.hypot(dx, dy);
+
+      if (dist > 6) {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (!armedForMove) {
+          armedForMove = true;
+          card.style.left = origLeft + 'px';
+          card.style.top = origTop + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+          card.style.animation = 'none';
+          card.classList.add('tg-holding-armed');
+        }
+        moved = true;
+        window.__TG_POPUP_DRAGGED__ = true;
+        if (e.cancelable) e.preventDefault();
+        var clamped = clampXY(origLeft + dx, origTop + dy);
+        card.style.left = clamped.left + 'px';
+        card.style.top = clamped.top + 'px';
+      }
+    }
+
+    function finishPress() {
+      if (!isPressing) return;
+      isPressing = false;
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      card.classList.remove('tg-holding-armed');
+
+      if (armedForMove && moved) {
+        var r = card.getBoundingClientRect();
+        var fixedPos = clampXY(r.left, r.top);
+        card.style.left = fixedPos.left + 'px';
+        card.style.top = fixedPos.top + 'px';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.animation = 'none';
+        try {
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: fixedPos.left, top: fixedPos.top }));
+        } catch(e) {}
+        setTimeout(function() { window.__TG_POPUP_DRAGGED__ = false; }, 220);
+      }
+      armedForMove = false;
+      moved = false;
+    }
+
+    card.addEventListener('touchstart', beginPress, { passive: true });
+    document.addEventListener('touchmove', movePress, { passive: false });
+    document.addEventListener('touchend', finishPress, { passive: true });
+    document.addEventListener('touchcancel', finishPress, { passive: true });
+
+    card.addEventListener('mousedown', beginPress);
+    document.addEventListener('mousemove', movePress);
+    document.addEventListener('mouseup', finishPress);
+    window.addEventListener('blur', finishPress);
+  })();
+
+  // 2. Instant Already-Loaded Products on Back / Home Navigation (Zero Loading Spinner)
+  function hydrateInstantProductsWithoutLoading() {
+    var keys = ['toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'];
+    var cachedList = [];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : null);
+        if (list && list.length) {
+          cachedList = list;
+          break;
+        }
+      } catch(e) {}
+    }
+
+    if (cachedList.length) {
+      try {
+        localStorage.setItem('toego_home_prod_v46', JSON.stringify({ data: cachedList, time: Date.now() }));
+      } catch(e) {}
+      if (typeof window.fkRenderHomeSections === 'function') {
+        window.fkRenderHomeSections(true);
+      }
+    }
+
+    document.querySelectorAll('#tg-mmain .tg-glass-sheen').forEach(function(box) {
+      box.classList.remove('is-loading');
+      var im = box.querySelector('img');
+      if (im) {
+        im.style.opacity = '1';
+        im.style.display = 'block';
+        im.loading = 'eager';
+      }
+    });
+    document.querySelectorAll('#tg-mmain .tg-skel-card').forEach(function(sk) {
+      if (cachedList.length) sk.remove();
+    });
+    if (typeof window.tgRefreshInterleavedSaleBanners === 'function') {
+      setTimeout(window.tgRefreshInterleavedSaleBanners, 50);
+    }
+  }
+
+  window.addEventListener('pageshow', function() {
+    hydrateInstantProductsWithoutLoading();
+    setTimeout(hydrateInstantProductsWithoutLoading, 120);
+  });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      hydrateInstantProductsWithoutLoading();
+    }
+  });
+  setTimeout(hydrateInstantProductsWithoutLoading, 150);
+})();
+</script>
+<!-- ==================== END TOEGO V12 HOLD-TO-MOVE + ZERO-LOADING HOME ==================== -->
+
+<!-- ==================== TOEGO V14: FIXED-SIZE BLINKIT-STYLE CART POPUP (MAX 3 THUMBS + "+N" MORE BADGE) ==================== -->
+<style id="toego-v14-instant-cart-css">
+  #bkFloatCart,
+  .bk-float-cart {
+    position: fixed !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    width: auto !important;
+    min-width: 220px !important;
+    max-width: 256px !important;
+    height: 50px !important;
+    padding: 6px 12px 6px 8px !important;
+    border-radius: 999px !important;
+    display: none;
+    align-items: center !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: transform 0.14s ease-out !important;
+    will-change: transform !important;
+    z-index: 100005 !important;
+  }
+  #bkFloatCart.show {
+    display: flex !important;
+    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #bkFcThumbs {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+    height: 30px !important;
+    margin-right: 0 !important;
+  }
+  .tg-v14-fc-thumb {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    border: 2px solid #ffffff !important;
+    background: #f1f5f9 !important;
+    margin-left: -10px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22) !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+  }
+  .tg-v14-fc-thumb:first-child {
+    margin-left: 0 !important;
+  }
+  /* 4th circle: Blinkit-style "+N" counter when cart has more than 3 items */
+  .tg-v14-fc-more {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    background: #0f172a !important;
+    color: #ffe500 !important;
+    border: 2px solid #ffffff !important;
+    margin-left: -10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.3px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28) !important;
+    flex-shrink: 0 !important;
+    line-height: 1 !important;
+  }
+  #bkFloatCart .bk-fc-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #bkFloatCart .bk-fc-title {
+    font-size: 12.5px !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-sub {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-arrow {
+    flex-shrink: 0 !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+  #tg-mcart-badge,
+  #tg-mcart-badge-m {
+    transition: none !important;
+  }
+</style>
+
+<script id="toego-v14-instant-cart-js">
+(function() {
+  var GUEST_CART_KEY = 'toego_cart_guest';
+  var _lastCartSig = '';
+
+  function readInstantCart() {
+    var list = [];
+    try {
+      var raw = localStorage.getItem(GUEST_CART_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch(e) {}
+    if ((!list || !list.length) && typeof window.cartItems !== 'undefined' && Array.isArray(window.cartItems) && window.cartItems.length) {
+      list = window.cartItems;
+    }
+    return list;
+  }
+
+  function getTotalQty(list) {
+    var total = 0;
+    for (var i = 0; i < list.length; i++) {
+      var q = parseInt(list[i] && (list[i].qty || list[i].quantity || 1), 10);
+      total += (isNaN(q) || q < 1) ? 1 : q;
+    }
+    return total;
+  }
+
+  function getItemThumb(item) {
+    if (!item) return '';
+    return item.img || item.image || item.photo || (Array.isArray(item.images) && item.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+  }
+
+  function renderInstantCartUI(force) {
+    var list = readInstantCart();
+    var totalQty = getTotalQty(list);
+    var sig = totalQty + '|' + list.length + '|' + (list[0] ? (list[0].id || list[0].productId || '') : '') + '|' + (list[list.length - 1] ? (list[list.length - 1].id || list[list.length - 1].productId || '') : '');
+    if (!force && sig === _lastCartSig) return;
+    _lastCartSig = sig;
+
+    // 1. Update Top Header Badge & Bottom Nav Badge IMMEDIATELY (0ms delay)
+    var bTop = document.getElementById('tg-mcart-badge');
+    var bBot = document.getElementById('tg-mcart-badge-m');
+    if (bTop) {
+      bTop.textContent = String(totalQty);
+      bTop.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+    if (bBot) {
+      bBot.textContent = String(totalQty);
+      bBot.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+
+    // 2. Update Floating Cart Popup (#bkFloatCart) — FIXED SIZE, MAX 3 THUMBS + 4TH "+N" CIRCLE
+    var pill = document.getElementById('bkFloatCart');
+    var cnt = document.getElementById('bkFcCount');
+    var thumbs = document.getElementById('bkFcThumbs');
+    if (pill) {
+      if (totalQty > 0) {
+        pill.classList.add('show');
+        if (cnt) cnt.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+        if (thumbs) {
+          var showItems = list.slice(-3).reverse();
+          var html = '';
+          for (var i = 0; i < showItems.length; i++) {
+            var src = getItemThumb(showItems[i]);
+            html += '<img class="tg-v14-fc-thumb" src="' + String(src).replace(/"/g, '&quot;') + '" alt="" loading="eager" decoding="async" onerror="this.style.display=\'none\'">';
+          }
+          // 4th circle: show "+N" when user adds more than 3 products/items
+          var extraCount = Math.max(list.length - 3, totalQty - 3);
+          if (extraCount > 0) {
+            html += '<span class="tg-v14-fc-more">+' + extraCount + '</span>';
+          }
+          thumbs.innerHTML = html;
+        }
+      } else {
+        pill.classList.remove('show');
+        if (cnt) cnt.textContent = '0 items';
+        if (thumbs) thumbs.innerHTML = '';
+      }
+    }
+  }
+
+  window.tgInstantCartRender = renderInstantCartUI;
+
+  // 3. Wrap localStorage.setItem so ANY write to toego_cart_guest triggers instant 0ms UI update
+  try {
+    var _origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(k, v) {
+      _origSetItem(k, v);
+      if (k === GUEST_CART_KEY) {
+        renderInstantCartUI(true);
+      }
+    };
+  } catch(e) {}
+
+  // 4. Instant visual response when user taps any Add to Cart button on shop-home
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.fk-btn-add') : null;
+    if (!btn) return;
+    setTimeout(function() { renderInstantCartUI(true); }, 0);
+    setTimeout(function() { renderInstantCartUI(true); }, 60);
+  }, false);
+
+  // 5. Instant sync across pages, back button, tab focus & storage events
+  window.addEventListener('storage', function(e) {
+    if (!e || e.key === GUEST_CART_KEY) renderInstantCartUI(true);
+  });
+  window.addEventListener('pageshow', function() { renderInstantCartUI(true); });
+  window.addEventListener('focus', function() { renderInstantCartUI(true); });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) renderInstantCartUI(true);
+  });
+
+  renderInstantCartUI(true);
+})();
+</script>
+<!-- ==================== END TOEGO V14 FIXED-SIZE BLINKIT-STYLE CART POPUP ==================== -->
+
+
 <!-- ==================== END RECOMMENDED SALE BANNERS JS ==================== -->
 
 
