@@ -7882,7 +7882,7 @@
     text-shadow: 0 4px 16px rgba(0,0,0,0.45);
     animation: tgGsTitleSlide 3.6s cubic-bezier(.22,1,.36,1) infinite;
   }
-  .tg-gs-title span { color: var(--tg-fest-accent, #ffe500); }
+  .tg-gs-title span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   .tg-gs-ribbon {
     margin-top: 6px; display: inline-block;
     padding: 4px 16px; border-radius: 999px;
@@ -7975,9 +7975,12 @@
     object-fit: cover !important;
   }
   .tg-mabanner-card {
-    border-radius: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    margin: 10px 12px !important;
+    width: calc(100% - 24px) !important;
+    border: 1.5px solid #e2e8f0 !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
   }
   .fk-strip-card,
   .fk-five-bento-card,
@@ -8586,7 +8589,8 @@
     text-overflow: ellipsis !important;
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title span {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
   }
 </style>
 <!-- ==================== END TOEGO V9 CSS ==================== -->
@@ -8713,7 +8717,8 @@
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
     display: inline-block !important;
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     animation: tgV10SlideInR 3.8s cubic-bezier(.22,1,.36,1) infinite !important;
   }
 
@@ -8907,7 +8912,8 @@
     animation: tgV11SoftSlideL 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
   }
   #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     animation: tgV11SoftSlideR 4.4s cubic-bezier(.22, 1, .36, 1) infinite !important;
   }
   @keyframes tgV11SoftSlideL {
@@ -9035,7 +9041,8 @@
     animation: tgV12BouncePop 2.8s cubic-bezier(.22,1,.36,1) infinite !important;
   }
   .tg-fest-ui-2 .tg-v10-right {
-    color: var(--tg-fest-accent, #ffe500) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
     text-shadow:
       0 1px 0 #fde047,
       0 2px 0 #eab308,
@@ -12073,7 +12080,7 @@
       _spotRotateTimer = setInterval(cycleSpotSlowly, 5200);
     }
 
-    window.tgOpenFloatSpotlightProduct = function() {
+    window.tgOpenFloatSpotlightProduct = function() { if (window.__TG_POPUP_DRAGGED__) return;
       var item = window.__TG_ACTIVE_SPOTLIGHT__ || (_spotlightList && _spotlightList[0]);
       if (item && item.link) window.location.href = item.link;
     };
@@ -13337,14 +13344,11 @@
     }
   })();
   
-    /* Direct Instant Page Open on Navigation Bar Click (Zero Toast / Zero "Page loaded" Message) */
+    /* Smooth Instant Home & Navigation Handling (No Reload Flash on Home Click) */
     (function bindInstantDirectNav() {
-      function goDirect(href) {
-        if (!href || href === '#') return false;
-        if (/^mailto:|^tel:|^javascript:/i.test(href)) return false;
-        var resolved = (typeof window.tgResolvePageUrl === 'function') ? window.tgResolvePageUrl(href) : href;
-        window.location.assign(resolved);
-        return true;
+      function isSameHomeTarget(href) {
+        var clean = String(href || '').split('#')[0].split('?')[0].toLowerCase();
+        return clean === 'shop-home.html' || clean === 'shop.html' || clean === 'index.html' || clean === './' || clean === '/';
       }
       document.addEventListener('click', function(e) {
         var navLink = e.target && e.target.closest ? e.target.closest('.tg-mbnav a[href], .tg-bnav a[href], nav[aria-label="Bottom Navigation"] a[href]') : null;
@@ -13354,7 +13358,16 @@
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-        goDirect(href);
+
+        if (isSameHomeTarget(href)) {
+          document.querySelectorAll('.tg-mbnav-item').forEach(function(it) {
+            it.classList.toggle('active', it.getAttribute('data-nav') === 'home');
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        var resolved = (typeof window.tgResolvePageUrl === 'function') ? window.tgResolvePageUrl(href) : href;
+        window.location.assign(resolved);
       }, true);
     })();
 
@@ -13694,6 +13707,7 @@
   };
 
   renderAll();
+  if (typeof window.tgRefreshInterleavedSaleBanners === 'function') setTimeout(window.tgRefreshInterleavedSaleBanners, 250);
   setTimeout(function() {
     if (window.__TG_DB__) {
       try {
@@ -13708,6 +13722,1108 @@
   }, 1600);
 })();
 </script>
+
+<!-- ==================== TOEGO V9: INTERLEAVED SALE BANNERS + DRAGGABLE SPOTLIGHT POPUP ==================== -->
+<style id="toego-v9-interleaved-banners-drag-css">
+  .tg-inline-sale-banner {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-height: 76px;
+    border-radius: 18px !important;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: linear-gradient(110deg, var(--tg-hero-top, #1d4ed8) 0%, var(--tg-hero-mid, #2563eb) 58%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    gap: 10px;
+    margin: 4px 0;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .tg-inline-sale-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .tg-inline-sale-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.36) 100%);
+    z-index: 1;
+  }
+  .tg-inline-sale-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tg-inline-sale-badge {
+    display: inline-block;
+    width: fit-content;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .tg-inline-sale-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tg-inline-sale-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fde047;
+  }
+  .tg-inline-sale-cta {
+    position: relative;
+    z-index: 2;
+    background: var(--tg-fest-accent, #ffe500);
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 7px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Draggable Spotlight Popup Product Card (User Can Drag Anywhere with Finger or Mouse) */
+  #tg-float-prod-card.tg-draggable-popup {
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    animation: none !important;
+    cursor: grab !important;
+  }
+  #tg-float-prod-card.tg-draggable-popup.is-dragging {
+    cursor: grabbing !important;
+    box-shadow: 0 20px 42px rgba(15, 23, 42, 0.42), 0 0 0 2px #ffffff !important;
+    transform: scale(1.04) !important;
+  }
+</style>
+
+<script id="toego-v9-interleaved-banners-drag-js">
+(function() {
+  var RS_KEY = 'toego_rec_sale_banners_v1';
+  var POS_KEY = 'toego_float_popup_pos_v1';
+  var DEFAULTS = [
+    { id: 'rs_1', badge: 'FLASH SALE', title: 'Men & Women Comfort Footwear', sub: 'Flat 50% OFF · Express Dispatch', cta: 'Shop Now', link: 'https://toego.in/products.html?sale=50', img: '' },
+    { id: 'rs_2', badge: 'TOP PICK', title: 'Genuine Leather Flip Wallets', sub: 'Extra ₹50 OFF on UPI Payments', cta: 'Explore', link: 'https://toego.in/products.html?category=wallets', img: '' }
+  ];
+
+  function loadBanners() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(RS_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch(e) {}
+    return DEFAULTS.slice();
+  }
+
+  function buildBannerHtml(b) {
+    var imgTag = b.img ? '<img src="' + b.img + '" alt="">' : '';
+    var safeLink = (b.link || 'https://toego.in/products.html?sale=50').replace(/'/g, '');
+    return '<div class="tg-inline-sale-banner" onclick="location.href=\'' + safeLink + '\'">' +
+      imgTag +
+      '<div class="tg-inline-sale-scrim"></div>' +
+      '<div class="tg-inline-sale-body">' +
+        '<span class="tg-inline-sale-badge">' + (b.badge || 'SALE') + '</span>' +
+        '<div class="tg-inline-sale-title">' + (b.title || 'Special Offer') + '</div>' +
+        '<div class="tg-inline-sale-sub">' + (b.sub || '') + '</div>' +
+      '</div>' +
+      '<span class="tg-inline-sale-cta">' + (b.cta || 'Shop Now') + ' ›</span>' +
+    '</div>';
+  }
+
+  function injectBannersBetweenProducts() {
+    var topWrap = document.getElementById('tgRecSaleBanners');
+    if (topWrap) {
+      topWrap.style.display = 'none';
+      topWrap.innerHTML = '';
+    }
+
+    var grid = document.getElementById('fkProductFeedGrid');
+    if (!grid) return;
+
+    // Remove previously injected inline banners before placing fresh
+    grid.querySelectorAll('.tg-inline-sale-banner').forEach(function(el) { el.remove(); });
+
+    var cards = Array.prototype.slice.call(grid.children).filter(function(c) {
+      return !c.classList || !c.classList.contains('tg-inline-sale-banner');
+    });
+    if (!cards.length) return;
+
+    var banners = loadBanners();
+    if (!banners.length) return;
+
+    // Place banner #1 after ~4 products and banner #2 further down after ~10 products (spread cleanly between products)
+    var slots = [4, 10, 16];
+    banners.forEach(function(b, idx) {
+      var posIdx = slots[idx] !== undefined ? slots[idx] : (4 + idx * 6);
+      var html = buildBannerHtml(b);
+      var temp = document.createElement('div');
+      temp.innerHTML = html.trim();
+      var bannerNode = temp.firstChild;
+
+      if (posIdx < cards.length && cards[posIdx] && cards[posIdx].parentNode === grid) {
+        grid.insertBefore(bannerNode, cards[posIdx]);
+      } else {
+        grid.appendChild(bannerNode);
+      }
+    });
+  }
+
+  // Expose banner placement refresher
+  window.tgRefreshInterleavedSaleBanners = injectBannersBetweenProducts;
+
+  // Observe product grid updates once
+  var feedGrid = document.getElementById('fkProductFeedGrid');
+  if (feedGrid && typeof MutationObserver !== 'undefined') {
+    var _debTimer = null;
+    new MutationObserver(function() {
+      if (_debTimer) clearTimeout(_debTimer);
+      _debTimer = setTimeout(injectBannersBetweenProducts, 120);
+    }).observe(feedGrid, { childList: true });
+  }
+  setTimeout(injectBannersBetweenProducts, 300);
+
+  // ==================== DRAGGABLE POPUP PRODUCT CARD (FINGER TOUCH + MOUSE) ====================
+  (function initDraggableSpotlightPopup() {
+    var card = document.getElementById('tg-float-prod-card');
+    if (!card) return;
+    card.classList.add('tg-draggable-popup');
+
+    function clampPos(left, top) {
+      var w = card.offsetWidth || 118;
+      var h = card.offsetHeight || 150;
+      var vw = window.innerWidth || 390;
+      var vh = window.innerHeight || 844;
+      var maxLeft = Math.max(8, vw - w - 8);
+      var maxTop = Math.max(12, vh - h - 78);
+      return {
+        left: Math.min(maxLeft, Math.max(8, left)),
+        top: Math.min(maxTop, Math.max(12, top))
+      };
+    }
+
+    function applySavedPos() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          var c = clampPos(saved.left, saved.top);
+          card.style.left = c.left + 'px';
+          card.style.top = c.top + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+        }
+      } catch(e) {}
+    }
+    applySavedPos();
+    window.addEventListener('resize', applySavedPos, { passive: true });
+
+    var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    var dragging = false;
+    var movedDist = 0;
+    window.__TG_POPUP_DRAGGED__ = false;
+
+    function getPt(e) {
+      if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.changedTouches && e.changedTouches.length) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function onStart(e) {
+      if (e.target && e.target.closest && e.target.closest('.tg-float-prod-close')) return;
+      var pt = getPt(e);
+      var rect = card.getBoundingClientRect();
+      startX = pt.x;
+      startY = pt.y;
+      origLeft = rect.left;
+      origTop = rect.top;
+      movedDist = 0;
+      dragging = true;
+      window.__TG_POPUP_DRAGGED__ = false;
+      card.style.left = origLeft + 'px';
+      card.style.top = origTop + 'px';
+      card.style.right = 'auto';
+      card.style.bottom = 'auto';
+      card.classList.add('is-dragging');
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      var pt = getPt(e);
+      var dx = pt.x - startX;
+      var dy = pt.y - startY;
+      movedDist = Math.hypot(dx, dy);
+      if (movedDist > 5) {
+        window.__TG_POPUP_DRAGGED__ = true;
+        if (e.cancelable) e.preventDefault();
+        var c = clampPos(origLeft + dx, origTop + dy);
+        card.style.left = c.left + 'px';
+        card.style.top = c.top + 'px';
+      }
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-dragging');
+      if (window.__TG_POPUP_DRAGGED__) {
+        try {
+          var rect = card.getBoundingClientRect();
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch(e) {}
+        setTimeout(function() { window.__TG_POPUP_DRAGGED__ = false; }, 180);
+      }
+    }
+
+    card.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd, { passive: true });
+
+    card.addEventListener('mousedown', onStart);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+  })();
+})();
+</script>
+<!-- ==================== END TOEGO V9 INTERLEAVED BANNERS + DRAGGABLE POPUP ==================== -->
+
+<!-- ==================== TOEGO V12: HOLD-TO-MOVE POPUP (NO AUTO-MOVE ON HOVER, NO 'FIXED' LABEL) + INSTANT ZERO-LOADING HOME ==================== -->
+<style id="toego-v12-hold-drag-zero-load-css">
+  #tg-float-prod-card.tg-hold-ready {
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    animation: none !important;
+    cursor: grab !important;
+  }
+  #tg-float-prod-card.tg-holding-armed {
+    cursor: grabbing !important;
+    box-shadow: 0 22px 44px rgba(15, 23, 42, 0.48), 0 0 0 2.5px #ffe500 !important;
+    transform: scale(1.04) !important;
+  }
+  /* Ensure NO 'FIXED' badge ever appears on the popup card */
+  #tg-float-prod-card::before {
+    content: none !important;
+    display: none !important;
+  }
+</style>
+
+<script id="toego-v12-hold-drag-zero-load-js">
+(function() {
+  var POS_KEY = 'toego_float_popup_pos_v1';
+
+  // 1. Mobile Touch & Desktop Mouse Drag (ONLY when actively pressed/held — NEVER on hover/cursor move)
+  (function setupHoldAndMove() {
+    var card = document.getElementById('tg-float-prod-card');
+    if (!card || card.dataset.v12HoldBound === '1') return;
+    card.dataset.v12HoldBound = '1';
+    card.classList.add('tg-hold-ready');
+
+    var isPressing = false;
+    var holdTimer = null;
+    var armedForMove = false;
+    var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    var moved = false;
+    window.__TG_POPUP_DRAGGED__ = false;
+
+    function clampXY(left, top) {
+      var w = card.offsetWidth || 118;
+      var h = card.offsetHeight || 150;
+      var vw = window.innerWidth || 390;
+      var vh = window.innerHeight || 844;
+      var maxL = Math.max(8, vw - w - 8);
+      var maxT = Math.max(12, vh - h - 84);
+      return {
+        left: Math.min(maxL, Math.max(8, left)),
+        top: Math.min(maxT, Math.max(12, top))
+      };
+    }
+
+    function restoreSavedPosition() {
+      try {
+        var pos = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (pos && typeof pos.left === 'number' && typeof pos.top === 'number') {
+          var c = clampXY(pos.left, pos.top);
+          card.style.left = c.left + 'px';
+          card.style.top = c.top + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+          card.style.animation = 'none';
+        }
+      } catch(e) {}
+    }
+    restoreSavedPosition();
+    window.addEventListener('resize', restoreSavedPosition, { passive: true });
+    window.addEventListener('pageshow', restoreSavedPosition, { passive: true });
+
+    function getClientXY(e) {
+      if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.changedTouches && e.changedTouches.length) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function beginPress(e) {
+      if (e.target && e.target.closest && e.target.closest('.tg-float-prod-close')) return;
+      if (e.type === 'mousedown' && e.button !== 0) return; // Left mouse button only
+      var pt = getClientXY(e);
+      var rect = card.getBoundingClientRect();
+      isPressing = true;
+      startX = pt.x;
+      startY = pt.y;
+      origLeft = rect.left;
+      origTop = rect.top;
+      moved = false;
+      armedForMove = false;
+      window.__TG_POPUP_DRAGGED__ = false;
+
+      if (holdTimer) clearTimeout(holdTimer);
+      holdTimer = setTimeout(function() {
+        if (!isPressing) return;
+        armedForMove = true;
+        card.style.left = origLeft + 'px';
+        card.style.top = origTop + 'px';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.animation = 'none';
+        card.classList.add('tg-holding-armed');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(14); } catch(err) {}
+        }
+      }, 160);
+    }
+
+    function movePress(e) {
+      // CRITICAL FIX: Never move the card unless user is actively holding/pressing down!
+      if (!isPressing) return;
+
+      var pt = getClientXY(e);
+      var dx = pt.x - startX;
+      var dy = pt.y - startY;
+      var dist = Math.hypot(dx, dy);
+
+      if (dist > 6) {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+        if (!armedForMove) {
+          armedForMove = true;
+          card.style.left = origLeft + 'px';
+          card.style.top = origTop + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+          card.style.animation = 'none';
+          card.classList.add('tg-holding-armed');
+        }
+        moved = true;
+        window.__TG_POPUP_DRAGGED__ = true;
+        if (e.cancelable) e.preventDefault();
+        var clamped = clampXY(origLeft + dx, origTop + dy);
+        card.style.left = clamped.left + 'px';
+        card.style.top = clamped.top + 'px';
+      }
+    }
+
+    function finishPress() {
+      if (!isPressing) return;
+      isPressing = false;
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      card.classList.remove('tg-holding-armed');
+
+      if (armedForMove && moved) {
+        var r = card.getBoundingClientRect();
+        var fixedPos = clampXY(r.left, r.top);
+        card.style.left = fixedPos.left + 'px';
+        card.style.top = fixedPos.top + 'px';
+        card.style.right = 'auto';
+        card.style.bottom = 'auto';
+        card.style.animation = 'none';
+        try {
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: fixedPos.left, top: fixedPos.top }));
+        } catch(e) {}
+        setTimeout(function() { window.__TG_POPUP_DRAGGED__ = false; }, 220);
+      }
+      armedForMove = false;
+      moved = false;
+    }
+
+    card.addEventListener('touchstart', beginPress, { passive: true });
+    document.addEventListener('touchmove', movePress, { passive: false });
+    document.addEventListener('touchend', finishPress, { passive: true });
+    document.addEventListener('touchcancel', finishPress, { passive: true });
+
+    card.addEventListener('mousedown', beginPress);
+    document.addEventListener('mousemove', movePress);
+    document.addEventListener('mouseup', finishPress);
+    window.addEventListener('blur', finishPress);
+  })();
+
+  // 2. Instant Already-Loaded Products on Back / Home Navigation (Zero Loading Spinner)
+  function hydrateInstantProductsWithoutLoading() {
+    var keys = ['toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'];
+    var cachedList = [];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : null);
+        if (list && list.length) {
+          cachedList = list;
+          break;
+        }
+      } catch(e) {}
+    }
+
+    if (cachedList.length) {
+      try {
+        localStorage.setItem('toego_home_prod_v46', JSON.stringify({ data: cachedList, time: Date.now() }));
+      } catch(e) {}
+      if (typeof window.fkRenderHomeSections === 'function') {
+        window.fkRenderHomeSections(true);
+      }
+    }
+
+    document.querySelectorAll('#tg-mmain .tg-glass-sheen').forEach(function(box) {
+      box.classList.remove('is-loading');
+      var im = box.querySelector('img');
+      if (im) {
+        im.style.opacity = '1';
+        im.style.display = 'block';
+        im.loading = 'eager';
+      }
+    });
+    document.querySelectorAll('#tg-mmain .tg-skel-card').forEach(function(sk) {
+      if (cachedList.length) sk.remove();
+    });
+    if (typeof window.tgRefreshInterleavedSaleBanners === 'function') {
+      setTimeout(window.tgRefreshInterleavedSaleBanners, 50);
+    }
+  }
+
+  window.addEventListener('pageshow', function() {
+    hydrateInstantProductsWithoutLoading();
+    setTimeout(hydrateInstantProductsWithoutLoading, 120);
+  });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      hydrateInstantProductsWithoutLoading();
+    }
+  });
+  setTimeout(hydrateInstantProductsWithoutLoading, 150);
+})();
+</script>
+<!-- ==================== END TOEGO V12 HOLD-TO-MOVE + ZERO-LOADING HOME ==================== -->
+
+<!-- ==================== TOEGO V14: FIXED-SIZE BLINKIT-STYLE CART POPUP (MAX 3 THUMBS + "+N" MORE BADGE) ==================== -->
+<style id="toego-v14-instant-cart-css">
+  #bkFloatCart,
+  .bk-float-cart {
+    position: fixed !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    width: auto !important;
+    min-width: 220px !important;
+    max-width: 256px !important;
+    height: 50px !important;
+    padding: 6px 12px 6px 8px !important;
+    border-radius: 999px !important;
+    display: none;
+    align-items: center !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: transform 0.14s ease-out !important;
+    will-change: transform !important;
+    z-index: 100005 !important;
+  }
+  #bkFloatCart.show {
+    display: flex !important;
+    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #bkFcThumbs {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+    height: 30px !important;
+    margin-right: 0 !important;
+  }
+  .tg-v14-fc-thumb {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    border: 2px solid #ffffff !important;
+    background: #f1f5f9 !important;
+    margin-left: -10px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22) !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+  }
+  .tg-v14-fc-thumb:first-child {
+    margin-left: 0 !important;
+  }
+  /* 4th circle: Blinkit-style "+N" counter when cart has more than 3 items */
+  .tg-v14-fc-more {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    background: #0f172a !important;
+    color: #ffe500 !important;
+    border: 2px solid #ffffff !important;
+    margin-left: -10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.3px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28) !important;
+    flex-shrink: 0 !important;
+    line-height: 1 !important;
+  }
+  #bkFloatCart .bk-fc-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #bkFloatCart .bk-fc-title {
+    font-size: 12.5px !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-sub {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-arrow {
+    flex-shrink: 0 !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+  #tg-mcart-badge,
+  #tg-mcart-badge-m {
+    transition: none !important;
+  }
+</style>
+
+<script id="toego-v14-instant-cart-js">
+(function() {
+  var GUEST_CART_KEY = 'toego_cart_guest';
+  var _lastCartSig = '';
+
+  function readInstantCart() {
+    var list = [];
+    try {
+      var raw = localStorage.getItem(GUEST_CART_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch(e) {}
+    if ((!list || !list.length) && typeof window.cartItems !== 'undefined' && Array.isArray(window.cartItems) && window.cartItems.length) {
+      list = window.cartItems;
+    }
+    return list;
+  }
+
+  function getTotalQty(list) {
+    var total = 0;
+    for (var i = 0; i < list.length; i++) {
+      var q = parseInt(list[i] && (list[i].qty || list[i].quantity || 1), 10);
+      total += (isNaN(q) || q < 1) ? 1 : q;
+    }
+    return total;
+  }
+
+  function getItemThumb(item) {
+    if (!item) return '';
+    return item.img || item.image || item.photo || (Array.isArray(item.images) && item.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+  }
+
+  function renderInstantCartUI(force) {
+    var list = readInstantCart();
+    var totalQty = getTotalQty(list);
+    var sig = totalQty + '|' + list.length + '|' + (list[0] ? (list[0].id || list[0].productId || '') : '') + '|' + (list[list.length - 1] ? (list[list.length - 1].id || list[list.length - 1].productId || '') : '');
+    if (!force && sig === _lastCartSig) return;
+    _lastCartSig = sig;
+
+    // 1. Update Top Header Badge & Bottom Nav Badge IMMEDIATELY (0ms delay)
+    var bTop = document.getElementById('tg-mcart-badge');
+    var bBot = document.getElementById('tg-mcart-badge-m');
+    if (bTop) {
+      bTop.textContent = String(totalQty);
+      bTop.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+    if (bBot) {
+      bBot.textContent = String(totalQty);
+      bBot.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+
+    // 2. Update Floating Cart Popup (#bkFloatCart) — FIXED SIZE, MAX 3 THUMBS + 4TH "+N" CIRCLE
+    var pill = document.getElementById('bkFloatCart');
+    var cnt = document.getElementById('bkFcCount');
+    var thumbs = document.getElementById('bkFcThumbs');
+    if (pill) {
+      if (totalQty > 0) {
+        pill.classList.add('show');
+        if (cnt) cnt.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+        if (thumbs) {
+          var showItems = list.slice(-3).reverse();
+          var html = '';
+          for (var i = 0; i < showItems.length; i++) {
+            var src = getItemThumb(showItems[i]);
+            html += '<img class="tg-v14-fc-thumb" src="' + String(src).replace(/"/g, '&quot;') + '" alt="" loading="eager" decoding="async" onerror="this.style.display=\'none\'">';
+          }
+          // 4th circle: show "+N" when user adds more than 3 products/items
+          var extraCount = Math.max(list.length - 3, totalQty - 3);
+          if (extraCount > 0) {
+            html += '<span class="tg-v14-fc-more">+' + extraCount + '</span>';
+          }
+          thumbs.innerHTML = html;
+        }
+      } else {
+        pill.classList.remove('show');
+        if (cnt) cnt.textContent = '0 items';
+        if (thumbs) thumbs.innerHTML = '';
+      }
+    }
+  }
+
+  window.tgInstantCartRender = renderInstantCartUI;
+
+  // 3. Wrap localStorage.setItem so ANY write to toego_cart_guest triggers instant 0ms UI update
+  try {
+    var _origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(k, v) {
+      _origSetItem(k, v);
+      if (k === GUEST_CART_KEY) {
+        renderInstantCartUI(true);
+      }
+    };
+  } catch(e) {}
+
+  // 4. Instant visual response when user taps any Add to Cart button on shop-home
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.fk-btn-add') : null;
+    if (!btn) return;
+    setTimeout(function() { renderInstantCartUI(true); }, 0);
+    setTimeout(function() { renderInstantCartUI(true); }, 60);
+  }, false);
+
+  // 5. Instant sync across pages, back button, tab focus & storage events
+  window.addEventListener('storage', function(e) {
+    if (!e || e.key === GUEST_CART_KEY) renderInstantCartUI(true);
+  });
+  window.addEventListener('pageshow', function() { renderInstantCartUI(true); });
+  window.addEventListener('focus', function() { renderInstantCartUI(true); });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) renderInstantCartUI(true);
+  });
+
+  renderInstantCartUI(true);
+})();
+</script>
+<!-- ==================== END TOEGO V14 FIXED-SIZE BLINKIT-STYLE CART POPUP ==================== -->
+
+<!-- ==================== TOEGO V15: TRUE ZERO-LOADING HOME PRODUCTS (HTML SNAPSHOT + NO SKELETON ON RETURN) ==================== -->
+<style id="toego-v15-zero-load-css">
+  /* Immediately hide skeletons/glass-sheen shimmer whenever snapshot is restored */
+  #tg-mmain.tg-v15-instant-ready .tg-skel-card {
+    display: none !important;
+  }
+  #tg-mmain.tg-v15-instant-ready .tg-glass-sheen.is-loading::after {
+    display: none !important;
+    animation: none !important;
+    content: none !important;
+  }
+  #tg-mmain.tg-v15-instant-ready .fk-pcard-img img,
+  #tg-mmain.tg-v15-instant-ready .fk-up-img img,
+  #tg-mmain.tg-v15-instant-ready .fk-checker-img img {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+</style>
+
+<script id="toego-v15-zero-load-js">
+(function() {
+  var SNAP_KEYS = {
+    still: 'toego_v15_snap_still',
+    spot:  'toego_v15_snap_spot',
+    bento: 'toego_v15_snap_bento',
+    up:    'toego_v15_snap_up',
+    feed:  'toego_v15_snap_feed'
+  };
+  var IDS = {
+    still: 'fkStillLookingGrid',
+    spot:  'fkSpotlightBrandsGrid',
+    bento: 'fkFiveBentoGrid',
+    up:    'fkUpcomingDealsGrid',
+    feed:  'fkProductFeedGrid'
+  };
+
+  function isRealContent(html) {
+    return html && html.length > 120 && html.indexOf('tg-skel-card') === -1;
+  }
+
+  function restoreSnapshotsImmediately() {
+    var main = document.getElementById('tg-mmain');
+    var restoredAny = false;
+    Object.keys(IDS).forEach(function(k) {
+      var el = document.getElementById(IDS[k]);
+      if (!el) return;
+      // Only restore if element is empty or currently showing skeleton placeholders
+      if (isRealContent(el.innerHTML)) {
+        restoredAny = true;
+        return;
+      }
+      try {
+        var saved = localStorage.getItem(SNAP_KEYS[k]) || sessionStorage.getItem(SNAP_KEYS[k]);
+        if (isRealContent(saved)) {
+          el.innerHTML = saved;
+          restoredAny = true;
+        }
+      } catch(e) {}
+    });
+
+    if (restoredAny && main) {
+      main.classList.add('tg-v15-instant-ready');
+      // Force all images inside restored grids to eager + visible with no loading sheen
+      main.querySelectorAll('.tg-glass-sheen.is-loading').forEach(function(box) {
+        box.classList.remove('is-loading');
+      });
+      main.querySelectorAll('img').forEach(function(im) {
+        im.loading = 'eager';
+        im.decoding = 'sync';
+        im.style.opacity = '1';
+      });
+    }
+  }
+
+  function saveSnapshots() {
+    Object.keys(IDS).forEach(function(k) {
+      var el = document.getElementById(IDS[k]);
+      if (!el) return;
+      var html = el.innerHTML;
+      if (isRealContent(html)) {
+        try {
+          sessionStorage.setItem(SNAP_KEYS[k], html);
+          localStorage.setItem(SNAP_KEYS[k], html);
+        } catch(e) {}
+      }
+    });
+    var main = document.getElementById('tg-mmain');
+    if (main && isRealContent(document.getElementById('fkProductFeedGrid')?.innerHTML || '')) {
+      main.classList.add('tg-v15-instant-ready');
+    }
+  }
+
+  // 1. Restore IMMEDIATELY as soon as script executes (0ms)
+  restoreSnapshotsImmediately();
+
+  // 2. Save snapshot whenever products finish rendering or before user leaves via bottom nav
+  var _saveTimer = null;
+  function scheduleSave() {
+    if (_saveTimer) clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(saveSnapshots, 180);
+  }
+
+  // Observe product feed for real content being rendered
+  var feedEl = document.getElementById('fkProductFeedGrid');
+  if (feedEl && window.MutationObserver) {
+    try {
+      var mo = new MutationObserver(function() {
+        if (isRealContent(feedEl.innerHTML)) {
+          scheduleSave();
+        }
+      });
+      mo.observe(feedEl, { childList: true });
+    } catch(e) {}
+  }
+
+  // Save right before clicking any bottom navigation link (Order Again / Categories / Cart / Account)
+  document.addEventListener('click', function(e) {
+    var navLink = e.target && e.target.closest ? e.target.closest('.tg-mbnav-item, a[href]') : null;
+    if (navLink) saveSnapshots();
+  }, true);
+
+  window.addEventListener('pagehide', saveSnapshots);
+  window.addEventListener('beforeunload', saveSnapshots);
+
+  // 3. Re-restore on pageshow (bfcache back navigation) & visibilitychange
+  window.addEventListener('pageshow', function() {
+    restoreSnapshotsImmediately();
+  });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) restoreSnapshotsImmediately();
+  });
+  setTimeout(saveSnapshots, 800);
+  setTimeout(saveSnapshots, 2200);
+})();
+</script>
+<!-- ==================== END TOEGO V15 ZERO-LOADING HOME PRODUCTS ==================== -->
+
+<!-- ==================== TOEGO V16: LIVE CART POPUP (REAL-TIME POLL + CUSTOM EVENT + INSTANT RENDER) ==================== -->
+<style id="toego-v16-live-cart-css">
+  #bkFloatCart,
+  .bk-float-cart {
+    position: fixed !important;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 50% !important;
+    width: auto !important;
+    min-width: 220px !important;
+    max-width: 256px !important;
+    height: 50px !important;
+    padding: 6px 12px 6px 8px !important;
+    border-radius: 999px !important;
+    display: none;
+    align-items: center !important;
+    gap: 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    transition: transform 0.14s ease-out !important;
+    will-change: transform !important;
+    z-index: 100005 !important;
+  }
+  #bkFloatCart.show {
+    display: flex !important;
+    transform: translateX(-50%) translateY(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #bkFcThumbs {
+    display: inline-flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+    height: 30px !important;
+    margin-right: 0 !important;
+  }
+  .tg-v14-fc-thumb {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    border: 2px solid #ffffff !important;
+    background: #f1f5f9 !important;
+    margin-left: -10px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22) !important;
+    flex-shrink: 0 !important;
+    display: block !important;
+  }
+  .tg-v14-fc-thumb:first-child {
+    margin-left: 0 !important;
+  }
+  .tg-v14-fc-more {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 50% !important;
+    background: #0f172a !important;
+    color: #ffe500 !important;
+    border: 2px solid #ffffff !important;
+    margin-left: -10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 9.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.3px !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28) !important;
+    flex-shrink: 0 !important;
+    line-height: 1 !important;
+  }
+  #bkFloatCart .bk-fc-info {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  #bkFloatCart .bk-fc-title {
+    font-size: 12.5px !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-sub {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+  #bkFloatCart .bk-fc-arrow {
+    flex-shrink: 0 !important;
+    width: 26px !important;
+    height: 26px !important;
+  }
+</style>
+
+<script id="toego-v16-live-cart-js">
+(function() {
+  var GUEST_CART_KEY = 'toego_cart_guest';
+  var _lastLiveSig = '';
+
+  function readLiveCart() {
+    var list = [];
+    try {
+      var raw = localStorage.getItem(GUEST_CART_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    } catch(e) {}
+    if ((!list || !list.length) && typeof window.cartItems !== 'undefined' && Array.isArray(window.cartItems) && window.cartItems.length) {
+      list = window.cartItems;
+    }
+    return list;
+  }
+
+  function getTotalQty(list) {
+    var total = 0;
+    for (var i = 0; i < list.length; i++) {
+      var q = parseInt(list[i] && (list[i].qty || list[i].quantity || 1), 10);
+      total += (isNaN(q) || q < 1) ? 1 : q;
+    }
+    return total;
+  }
+
+  function getItemThumb(item) {
+    if (!item) return '';
+    return item.img || item.image || item.photo || (Array.isArray(item.images) && item.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+  }
+
+  function renderLiveCartNow(force) {
+    var list = readLiveCart();
+    var totalQty = getTotalQty(list);
+    var sig = totalQty + '|' + list.length + '|' + (list[0] ? (list[0].id || list[0].productId || '') : '') + '|' + (list[list.length - 1] ? (list[list.length - 1].id || list[list.length - 1].productId || '') : '');
+    if (!force && sig === _lastLiveSig) return;
+    _lastLiveSig = sig;
+
+    var bTop = document.getElementById('tg-mcart-badge');
+    var bBot = document.getElementById('tg-mcart-badge-m');
+    if (bTop) {
+      bTop.textContent = String(totalQty);
+      bTop.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+    if (bBot) {
+      bBot.textContent = String(totalQty);
+      bBot.style.display = totalQty > 0 ? 'flex' : 'none';
+    }
+
+    var pill = document.getElementById('bkFloatCart');
+    var cnt = document.getElementById('bkFcCount');
+    var thumbs = document.getElementById('bkFcThumbs');
+    if (pill) {
+      if (totalQty > 0) {
+        pill.classList.add('show');
+        if (cnt) cnt.textContent = totalQty + (totalQty === 1 ? ' item' : ' items');
+        if (thumbs) {
+          var showItems = list.slice(-3).reverse();
+          var html = '';
+          for (var i = 0; i < showItems.length; i++) {
+            var src = getItemThumb(showItems[i]);
+            html += '<img class="tg-v14-fc-thumb" src="' + String(src).replace(/"/g, '&quot;') + '" alt="" loading="eager" decoding="async" onerror="this.style.display=\'none\'">';
+          }
+          var extraCount = Math.max(list.length - 3, totalQty - 3);
+          if (extraCount > 0) {
+            html += '<span class="tg-v14-fc-more">+' + extraCount + '</span>';
+          }
+          thumbs.innerHTML = html;
+        }
+      } else {
+        pill.classList.remove('show');
+        if (cnt) cnt.textContent = '0 items';
+        if (thumbs) thumbs.innerHTML = '';
+      }
+    }
+  }
+
+  window.tgInstantCartRender = renderLiveCartNow;
+  window.tgLiveCartSync = renderLiveCartNow;
+
+  // Live helper to push/add an item into guest cart and immediately refresh popup
+  window.tgAddToLiveCart = function(item) {
+    if (!item) return;
+    var list = readLiveCart().slice();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && (list[i].id === item.id || (list[i].title && item.title && list[i].title === item.title))) {
+        idx = i;
+        break;
+      }
+    }
+    var addQty = parseInt(item.qty || 1, 10) || 1;
+    if (idx > -1) {
+      list[idx] = Object.assign({}, list[idx], { qty: (parseInt(list[idx].qty || 1, 10) || 1) + addQty });
+    } else {
+      list.push(Object.assign({ qty: addQty }, item));
+    }
+    try { localStorage.setItem(GUEST_CART_KEY, JSON.stringify(list)); } catch(e) {}
+    if (Array.isArray(window.cartItems)) {
+      window.cartItems = list;
+    }
+    renderLiveCartNow(true);
+  };
+
+  try {
+    var _origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(k, v) {
+      _origSetItem(k, v);
+      if (k === GUEST_CART_KEY) {
+        renderLiveCartNow(true);
+      }
+    };
+  } catch(e) {}
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.fk-btn-add, [data-add-cart], .add-to-cart') : null;
+    if (!btn) return;
+    renderLiveCartNow(true);
+    setTimeout(function() { renderLiveCartNow(true); }, 0);
+    setTimeout(function() { renderLiveCartNow(true); }, 50);
+  }, false);
+
+  window.addEventListener('toego:cart-updated', function() { renderLiveCartNow(true); });
+  window.addEventListener('storage', function(e) {
+    if (!e || e.key === GUEST_CART_KEY) renderLiveCartNow(true);
+  });
+  window.addEventListener('pageshow', function() { renderLiveCartNow(true); });
+  window.addEventListener('focus', function() { renderLiveCartNow(true); });
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) renderLiveCartNow(true);
+  });
+
+  // Instant event-driven cart sync (zero polling lag)
+
+  renderLiveCartNow(true);
+})();
+</script>
+<!-- ==================== END TOEGO V16 LIVE CART POPUP ==================== -->
+
+
+
+
 <!-- ==================== END RECOMMENDED SALE BANNERS JS ==================== -->
 
 
@@ -14884,23 +16000,130 @@
     'TOEGO GRAND OFFER'
   ];
 
-  function buildGarlandSVG(c1, c2, c3) {
-    // 10 hanging pennant flags + gentle curved string like a birthday/festival jhalar
-    var flags = '';
-    var colors = [c1, c2, c3, '#ffffff', c2, c1, c3, '#ffffff', c2, c1];
-    for (var i = 0; i < 10; i++) {
-      var x1 = i * 40;
-      var x2 = x1 + 40;
-      var xm = x1 + 20;
-      var yTop = 5 + Math.sin((i / 9) * Math.PI) * 3.5;
-      var yBot = 28 + Math.sin((i / 9) * Math.PI) * 4;
-      flags += '<polygon points="' + x1 + ',' + yTop + ' ' + x2 + ',' + yTop + ' ' + xm + ',' + yBot + '" fill="' + colors[i % colors.length] + '" opacity="0.95"/>';
-      flags += '<circle cx="' + xm + '" cy="' + (yBot + 2.5) + '" r="2" fill="' + c2 + '"/>';
+  function buildGarlandSVG(c1, c2, c3, tplId) {
+    var tid = (tplId && tplId >= 1 && tplId <= 50) ? parseInt(tplId, 10) : 1;
+    var styleIdx = ((tid - 1) % 10) + 1;
+    var colors = [c1, c2, c3, '#ffffff', c2, c1, c3, '#ffffff'];
+    var out = '';
+    var W = 1200;
+    var H = 48;
+
+    if (styleIdx === 1) {
+      // Classic Triangle Bunting Flags with Beaded Drops
+      var n = 20, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        var yT = 6 + Math.sin((i / (n - 1)) * Math.PI) * 6;
+        var yB = 34 + Math.sin((i / (n - 1)) * Math.PI) * 7;
+        out += '<polygon points="' + x1 + ',' + yT + ' ' + x2 + ',' + yT + ' ' + xm + ',' + yB + '" fill="' + colors[i % colors.length] + '" opacity="0.96"/>';
+        out += '<circle cx="' + xm + '" cy="' + (yB + 3.2) + '" r="2.8" fill="' + c2 + '"/>';
+      }
+      out = '<path d="M 0 6 Q 600 18 1200 6" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2"/>' + out;
+    } else if (styleIdx === 2) {
+      // Glowing Fairy Bulbs / Diwali String Lights
+      var n = 24, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var cx = i * step + step / 2;
+        var cy = 12 + Math.sin((i / (n - 1)) * Math.PI) * 14;
+        var col = (i % 3 === 0) ? '#ffe500' : (i % 3 === 1 ? c2 : '#ffffff');
+        out += '<line x1="' + cx + '" y1="' + (cy - 6) + '" x2="' + cx + '" y2="' + (cy + 3) + '" stroke="rgba(255,255,255,0.7)" stroke-width="1.6"/>';
+        out += '<circle cx="' + cx + '" cy="' + (cy + 7) + '" r="7.5" fill="' + col + '" opacity="0.32"/>';
+        out += '<circle cx="' + cx + '" cy="' + (cy + 7) + '" r="4.5" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 8 Q 600 28 1200 8" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 3) {
+      // Royal Scallop Arch Toran with Gold Tassels
+      var n = 12, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<path d="M ' + x1 + ' 6 Q ' + xm + ' 34 ' + x2 + ' 6 Z" fill="' + colors[i % colors.length] + '" opacity="0.93"/>';
+        out += '<line x1="' + xm + '" y1="20" x2="' + xm + '" y2="39" stroke="#fde047" stroke-width="2"/>';
+        out += '<circle cx="' + xm + '" cy="41" r="3.4" fill="#fde047"/>';
+      }
+      out = '<path d="M 0 6 L 1200 6" fill="none" stroke="#ffffff" stroke-width="2.4"/>' + out;
+    } else if (styleIdx === 4) {
+      // Diamond Kite / Patang Festive Drops
+      var n = 18, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var yT = 8 + (i % 2) * 5;
+        var col = colors[i % colors.length];
+        out += '<line x1="' + xm + '" y1="5" x2="' + xm + '" y2="' + (yT + 4) + '" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>';
+        out += '<polygon points="' + xm + ',' + (yT + 4) + ' ' + (xm + 11) + ',' + (yT + 17) + ' ' + xm + ',' + (yT + 30) + ' ' + (xm - 11) + ',' + (yT + 17) + '" fill="' + col + '"/>';
+        out += '<circle cx="' + xm + '" cy="' + (yT + 17) + '" r="2.2" fill="#ffffff"/>';
+      }
+      out = '<path d="M 0 5 Q 600 12 1200 5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 5) {
+      // Hanging Stars & Crescent Sparkle Jhalar
+      var n = 16, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var len = (i % 2 === 0) ? 28 : 19;
+        var col = (i % 2 === 0) ? '#ffe500' : '#ffffff';
+        out += '<line x1="' + xm + '" y1="5" x2="' + xm + '" y2="' + len + '" stroke="rgba(255,255,255,0.8)" stroke-width="1.4"/>';
+        out += '<polygon points="' + xm + ',' + (len - 5) + ' ' + (xm + 2.5) + ',' + (len + 1) + ' ' + (xm + 9) + ',' + (len + 1) + ' ' + (xm + 3.5) + ',' + (len + 5) + ' ' + (xm + 5.5) + ',' + (len + 11) + ' ' + xm + ',' + (len + 7) + ' ' + (xm - 5.5) + ',' + (len + 11) + ' ' + (xm - 3.5) + ',' + (len + 5) + ' ' + (xm - 9) + ',' + (len + 1) + ' ' + (xm - 2.5) + ',' + (len + 1) + '" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 5 Q 600 14 1200 5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 6) {
+      // Marigold / Genda Phool Floral Beads Garland
+      var n = 26, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var cx = i * step + step / 2;
+        var cy = 14 + Math.sin((i / (n - 1)) * Math.PI) * 14;
+        var col = (i % 2 === 0) ? '#f97316' : '#facc15';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="8.5" fill="' + col + '"/>';
+        out += '<circle cx="' + cx + '" cy="' + cy + '" r="3.5" fill="#fef08a"/>';
+        if (i % 4 === 0) {
+          out += '<circle cx="' + cx + '" cy="' + (cy + 13) + '" r="5" fill="#16a34a"/>';
+        }
+      }
+      out = '<path d="M 0 8 Q 600 28 1200 8" fill="none" stroke="#15803d" stroke-width="3"/>' + out;
+    } else if (styleIdx === 7) {
+      // Ribbon Swag Double Wave Drape
+      var n = 10, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<path d="M ' + x1 + ' 6 Q ' + xm + ' 38 ' + x2 + ' 6" fill="none" stroke="' + (i % 2 === 0 ? c2 : '#ffffff') + '" stroke-width="4.5" stroke-linecap="round"/>';
+        out += '<circle cx="' + x1 + '" cy="7" r="3.5" fill="' + c1 + '"/>';
+      }
+      out = '<path d="M 0 5 L 1200 5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.8"/>' + out;
+    } else if (styleIdx === 8) {
+      // Lantern / Kandeel Drops
+      var n = 14, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var y = (i % 2 === 0) ? 14 : 9;
+        var col = colors[i % colors.length];
+        out += '<line x1="' + xm + '" y1="4" x2="' + xm + '" y2="' + y + '" stroke="rgba(255,255,255,0.85)" stroke-width="1.5"/>';
+        out += '<rect x="' + (xm - 8) + '" y="' + y + '" width="16" height="20" rx="5" fill="' + col + '" stroke="#ffffff" stroke-width="1.2"/>';
+        out += '<line x1="' + xm + '" y1="' + (y + 20) + '" x2="' + xm + '" y2="' + (y + 28) + '" stroke="#ffe500" stroke-width="2"/>';
+      }
+      out = '<path d="M 0 4 Q 600 12 1200 4" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2"/>' + out;
+    } else if (styleIdx === 9) {
+      // Neon Laser Beaded Curtain
+      var n = 30, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var xm = i * step + step / 2;
+        var h = 12 + ((i * 13) % 26);
+        var col = (i % 2 === 0) ? c2 : '#ffffff';
+        out += '<line x1="' + xm + '" y1="4" x2="' + xm + '" y2="' + h + '" stroke="' + col + '" stroke-width="2" opacity="0.9"/>';
+        out += '<circle cx="' + xm + '" cy="' + (h + 2) + '" r="3.2" fill="' + col + '"/>';
+      }
+      out = '<path d="M 0 4 L 1200 4" fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="2.2"/>' + out;
+    } else {
+      // Style 10: Signature Royal Double-Row Pennants
+      var n = 22, step = W / n;
+      for (var i = 0; i < n; i++) {
+        var x1 = i * step, x2 = x1 + step, xm = x1 + step / 2;
+        out += '<polygon points="' + x1 + ',6 ' + x2 + ',6 ' + xm + ',28" fill="' + colors[i % colors.length] + '" opacity="0.94"/>';
+        if (i % 2 === 0) {
+          out += '<polygon points="' + (xm - 8) + ',28 ' + (xm + 8) + ',28 ' + xm + ',42" fill="#ffe500"/>';
+        }
+      }
+      out = '<path d="M 0 6 L 1200 6" fill="none" stroke="#ffffff" stroke-width="2.4"/>' + out;
     }
-    return '<svg class="tg-v11-garland-svg" viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path d="M 0 4 Q 200 13 400 4" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1.6"/>' +
-      flags +
-      '</svg>';
+
+    return '<svg class="tg-v11-garland-svg tg-garland-style-' + styleIdx + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + out + '</svg>';
   }
 
   function ensureGarlandElement() {
@@ -14947,7 +16170,7 @@
     // Update garland colors to match active template
     var g = ensureGarlandElement();
     if (g) {
-      g.innerHTML = buildGarlandSVG(p.top, p.accent, p.mid);
+      g.innerHTML = buildGarlandSVG(p.top, p.accent, p.mid, tplId);
     }
 
     // Replace "THEME #XX LIVE" with clean TOEGO brand tagline
@@ -15080,6 +16303,673 @@
 })();
 </script>
 <!-- ==================== END TOEGO V12 JS ==================== -->
+
+
+<!-- ==================== TOEGO V5 DIRECT FIX: WHITE FESTIVAL TEXT + ROUNDED BANNER CARDS ==================== -->
+<style id="toego-v5-direct-fix-css">
+  #tgGsTitle,
+  #tgGsTitle *,
+  #fkFestRevealWrap .tg-gs-title,
+  #fkFestRevealWrap .tg-gs-title *,
+  #fkFestRevealWrap .tg-v10-left,
+  #fkFestRevealWrap .tg-v10-right,
+  #fkFestRevealWrap .fk-fest-wing-left,
+  #fkFestRevealWrap .fk-fest-wing-right,
+  .tg-fest-ui-1 .tg-v10-left,
+  .tg-fest-ui-1 .tg-v10-right,
+  .tg-fest-ui-2 .tg-v10-left,
+  .tg-fest-ui-2 .tg-v10-right,
+  .tg-fest-ui-3 .tg-v10-left,
+  .tg-fest-ui-3 .tg-v10-right,
+  .tg-fest-ui-4 .tg-v10-left,
+  .tg-fest-ui-4 .tg-v10-right,
+  .tg-fest-ui-5 .tg-v10-left,
+  .tg-fest-ui-5 .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  .tg-rounded-banner-card {
+    width: calc(100% - 24px) !important;
+    max-width: 1256px !important;
+    margin: 10px 12px !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    border: 1.5px solid #e2e8f0 !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16) !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+  }
+
+  .tg-rounded-banner-card > .tg-mabanner-card,
+  .tg-rounded-banner-card > .tg-rec-sale-card,
+  .tg-rounded-banner-card > .tg-slim-banner-card,
+  .tg-rounded-banner-card .tg-mabanner,
+  .tg-rounded-banner-card .tg-rec-sale-scrim,
+  .tg-rounded-banner-card .tg-slim-banner-overlay {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  #tg-banner-wrap .tg-mabanner-card,
+  .tg-mabanner-card,
+  .tg-mabanner,
+  .tg-rec-sale-card,
+  .tg-slim-banner-card {
+    border-radius: 24px !important;
+    overflow: hidden !important;
+  }
+</style>
+
+<script id="toego-v5-direct-fix-js">
+(function() {
+  function lockWhiteFestivalText() {
+    var titleEl = document.getElementById('tgGsTitle');
+    if (!titleEl) return;
+    titleEl.style.setProperty('color', '#ffffff', 'important');
+    titleEl.style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+    var children = titleEl.querySelectorAll('*');
+    for (var i = 0; i < children.length; i++) {
+      children[i].style.setProperty('color', '#ffffff', 'important');
+      children[i].style.setProperty('-webkit-text-fill-color', '#ffffff', 'important');
+    }
+  }
+
+  function wrapBannersInRoundedCards() {
+    var list = document.querySelectorAll('#tg-banner-wrap .tg-mabanner-card, .tg-rec-sale-card, .tg-slim-banner-card');
+    list.forEach(function(el) {
+      el.style.setProperty('border-radius', '24px', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
+      var parent = el.parentElement;
+      if (parent && !parent.classList.contains('tg-rounded-banner-card')) {
+        var card = document.createElement('div');
+        card.className = 'tg-rounded-banner-card';
+        card.style.setProperty('border-radius', '24px', 'important');
+        card.style.setProperty('overflow', 'hidden', 'important');
+        parent.insertBefore(card, el);
+        card.appendChild(el);
+      }
+    });
+  }
+
+  function applyAll() {
+    lockWhiteFestivalText();
+    wrapBannersInRoundedCards();
+  }
+
+  applyAll();
+  if (typeof MutationObserver !== 'undefined') {
+    var m = document.getElementById('tg-mmain') || document.body;
+    new MutationObserver(applyAll).observe(m, { childList: true, subtree: true });
+    var f = document.getElementById('fkFestRevealWrap') || document.getElementById('tgGsTitle');
+    if (f) new MutationObserver(lockWhiteFestivalText).observe(f, { childList: true, subtree: true, characterData: true, attributes: true });
+  }
+  setInterval(function() { if (!document.hidden) applyAll(); }, 3000);
+})();
+</script>
+<!-- ==================== END TOEGO V5 DIRECT FIX ==================== -->
+
+
+<!-- ==================== TOEGO V6 FIX: 3-BANNER SLIDER + TOUCH/MOUSE SWIPE ==================== -->
+<style id="toego-v6-banner-slider-fix-css">
+  #tg-banner-wrap .tg-mabanner-track,
+  .tg-rounded-banner-card .tg-mabanner-track,
+  #tg-mabanner-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    width: auto !important;
+    max-width: none !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    will-change: transform !important;
+  }
+  #tg-banner-wrap .tg-mabanner-track.no-trans,
+  #tg-mabanner-track.no-trans {
+    transition: none !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide,
+  .tg-rounded-banner-card .tg-mabanner-slide,
+  .tg-mabanner-slide {
+    flex: 0 0 100% !important;
+    flex-shrink: 0 !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide img,
+  .tg-rounded-banner-card .tg-mabanner-slide img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    border-radius: 24px !important;
+  }
+  #tg-mabanner {
+    touch-action: pan-y !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    cursor: grab !important;
+  }
+  #tg-mabanner:active {
+    cursor: grabbing !important;
+  }
+</style>
+
+<script id="toego-v6-banner-swipe-js">
+(function() {
+  function attachBannerSwipe() {
+    var slider = document.getElementById('tg-mabanner');
+    var track = document.getElementById('tg-mabanner-track');
+    if (!slider || !track || slider.dataset.v6SwipeBound === '1') return;
+    slider.dataset.v6SwipeBound = '1';
+
+    var startX = 0;
+    var deltaX = 0;
+    var isDragging = false;
+    var didSwipe = false;
+
+    function getSlideWidth() {
+      return slider.clientWidth || slider.offsetWidth || window.innerWidth || 320;
+    }
+
+    function onStart(clientX) {
+      if (typeof MAB_COUNT !== 'undefined' && MAB_COUNT <= 1) return;
+      isDragging = true;
+      didSwipe = false;
+      startX = clientX;
+      deltaX = 0;
+      track.classList.add('no-trans');
+    }
+
+    function onMove(clientX) {
+      if (!isDragging) return;
+      deltaX = clientX - startX;
+      if (Math.abs(deltaX) > 10) didSwipe = true;
+      var w = getSlideWidth();
+      var idx = (typeof MAB_INDEX !== 'undefined') ? MAB_INDEX : 0;
+      track.style.transform = 'translate3d(' + (-idx * w + deltaX) + 'px, 0, 0)';
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      track.classList.remove('no-trans');
+      var count = (typeof MAB_COUNT !== 'undefined') ? MAB_COUNT : track.children.length;
+      if (count > 1) {
+        if (deltaX < -45) {
+          MAB_INDEX = (MAB_INDEX + 1) % count;
+        } else if (deltaX > 45) {
+          MAB_INDEX = (MAB_INDEX - 1 + count) % count;
+        }
+        if (typeof updateMAB === 'function') updateMAB();
+        if (typeof restartBannerAuto === 'function') restartBannerAuto();
+      }
+      deltaX = 0;
+    }
+
+    // Touch events (mobile)
+    slider.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches.length) onStart(e.touches[0].clientX);
+    }, { passive: true });
+    slider.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches.length) onMove(e.touches[0].clientX);
+    }, { passive: true });
+    slider.addEventListener('touchend', onEnd, { passive: true });
+    slider.addEventListener('touchcancel', onEnd, { passive: true });
+
+    // Mouse events (desktop drag)
+    slider.addEventListener('mousedown', function(e) {
+      if (e.target.closest('.tg-mabanner-arrow') || e.target.closest('.tg-mabanner-dot')) return;
+      onStart(e.clientX);
+    });
+    window.addEventListener('mousemove', function(e) { onMove(e.clientX); });
+    window.addEventListener('mouseup', onEnd);
+
+    // Prevent accidental click when user swiped
+    slider.addEventListener('click', function(e) {
+      if (didSwipe) {
+        e.preventDefault();
+        e.stopPropagation();
+        didSwipe = false;
+      }
+    }, true);
+
+    if (typeof updateMAB === 'function') updateMAB();
+  }
+
+  attachBannerSwipe();
+  setInterval(function() { if (!document.hidden) attachBannerSwipe(); }, 3000);
+})();
+</script>
+<!-- ==================== END TOEGO V6 BANNER SLIDER FIX ==================== -->
+
+
+<!-- ==================== TOEGO V7: 50-TEMPLATE DYNAMIC JHALAR + MOBILE/LAPTOP/DESKTOP RESPONSIVE FIX ==================== -->
+<style id="toego-v7-responsive-css">
+  /* Garland wrapper — seamless edge-to-edge on mobile, tablet, laptop & desktop */
+  #tgV11GarlandWrap {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 44px !important;
+    overflow: hidden !important;
+    margin: 0 0 2px !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+    display: block !important;
+  }
+  .tg-v11-garland-svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+  }
+
+  /* Responsive spacing & sizing across Mobile (<768px), Tablet/Laptop (768px-1199px), and Desktop (1200px+) */
+  @media (max-width: 767px) {
+    #tgV11GarlandWrap { height: 34px !important; }
+    #tgGsTitle { font-size: clamp(20px, 6.2vw, 28px) !important; padding: 0 12px !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 20px) !important;
+      margin: 8px 10px !important;
+      border-radius: 20px !important;
+    }
+    .tg-rounded-banner-card .tg-mabanner-slide,
+    .tg-rounded-banner-card .tg-mabanner-slide img,
+    .tg-mabanner-card,
+    .tg-mabanner,
+    .tg-rec-sale-card,
+    .tg-slim-banner-card {
+      border-radius: 20px !important;
+    }
+    .tg-mabanner { aspect-ratio: 16 / 7.5 !important; min-height: 136px !important; max-height: 205px !important; }
+    .fk-countdown-wrap { padding: 8px 10px 4px !important; }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    #tgV11GarlandWrap { height: 42px !important; }
+    #tgGsTitle { font-size: clamp(28px, 4vw, 36px) !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 32px) !important;
+      max-width: 1160px !important;
+      margin: 12px auto !important;
+      border-radius: 24px !important;
+    }
+    .tg-mabanner { height: 210px !important; max-height: 220px !important; }
+    .fk-countdown-wrap { max-width: 1160px !important; margin: 0 auto !important; padding: 10px 16px 6px !important; }
+  }
+
+  @media (min-width: 1200px) {
+    #tgV11GarlandWrap { height: 48px !important; }
+    #tgGsTitle { font-size: clamp(32px, 3vw, 44px) !important; }
+    .tg-rounded-banner-card {
+      width: calc(100% - 48px) !important;
+      max-width: 1360px !important;
+      margin: 14px auto !important;
+      border-radius: 24px !important;
+    }
+    .tg-mabanner { height: 250px !important; max-height: 260px !important; }
+    .fk-countdown-wrap { max-width: 1360px !important; margin: 0 auto !important; padding: 12px 24px 8px !important; }
+    .tg-mmain { padding: 8px 24px 20px !important; }
+    .tg-mbnav.bk-nav-bar {
+      max-width: 680px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+    }
+  }
+</style>
+<!-- ==================== END TOEGO V7 RESPONSIVE FIX ==================== -->
+
+
+<!-- ==================== TOEGO V8: ULTRA-SMOOTH SCROLL + INSTANT HOME + ZERO LAG ==================== -->
+<style id="toego-v8-smooth-scroll-css">
+  html, body {
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: none !important;
+  }
+  #tg-meesho,
+  .fk-hero-zone,
+  .tg-mmain,
+  .fk-strip-card,
+  .fk-five-bento-card,
+  .fk-upcoming-wrap,
+  .fk-feed-sec,
+  .fk-pcard,
+  .fk-up-card,
+  .fk-checker-tile,
+  .tg-rounded-banner-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: auto;
+  }
+  .fk-pcard,
+  .fk-up-card,
+  .fk-checker-tile {
+    transform: translateZ(0);
+    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+  }
+  .tg-mbnav.bk-nav-bar {
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    will-change: transform !important;
+    backface-visibility: hidden !important;
+  }
+  @media (min-width: 1200px) {
+    .tg-mbnav.bk-nav-bar {
+      transform: translate3d(-50%, 0, 0) !important;
+      -webkit-transform: translate3d(-50%, 0, 0) !important;
+    }
+  }
+</style>
+
+<script id="toego-v8-smooth-scroll-js">
+(function() {
+  var _isScrolling = false;
+  var _scrollReleaseTimer = null;
+
+  window.addEventListener('scroll', function() {
+    if (!_isScrolling) {
+      _isScrolling = true;
+      document.documentElement.classList.add('tg-user-scrolling');
+    }
+    if (_scrollReleaseTimer) clearTimeout(_scrollReleaseTimer);
+    _scrollReleaseTimer = setTimeout(function() {
+      _isScrolling = false;
+      document.documentElement.classList.remove('tg-user-scrolling');
+    }, 140);
+  }, { passive: true });
+})();
+</script>
+<!-- ==================== END TOEGO V8 SMOOTH SCROLL ==================== -->
+
+<!-- ==================== TOEGO V17: EXTRA SPACE CLEANUP + MOBILE BANNER FULL-FIT & SWIPE FIX ==================== -->
+<style id="toego-v17-space-banner-css">
+  /* 1. Remove extra empty space below footer / page end & tighten section gaps cleanly */
+  html, body {
+    min-height: auto !important;
+    height: auto !important;
+  }
+  #tg-meesho {
+    min-height: 0 !important;
+    padding-bottom: 78px !important;
+  }
+  .tg-mft {
+    margin-top: 8px !important;
+    padding-bottom: 18px !important;
+  }
+  .tg-mft-bottom {
+    margin-bottom: 0 !important;
+    padding-bottom: 4px !important;
+  }
+
+  /* 2. Fix Mobile Banner Image Cropping (Show full banner picture cleanly without side/top-bottom cut) */
+  #tg-banner-wrap .tg-mabanner,
+  #tg-mabanner {
+    width: 100% !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    min-height: 148px !important;
+    max-height: 220px !important;
+    touch-action: pan-y pinch-zoom !important;
+    overflow: hidden !important;
+  }
+  @media (min-width: 769px) {
+    #tg-banner-wrap .tg-mabanner,
+    #tg-mabanner {
+      aspect-ratio: 32 / 7 !important;
+      height: clamp(155px, 15vw, 215px) !important;
+      max-height: 215px !important;
+    }
+  }
+  #tg-banner-wrap .tg-mabanner-track,
+  #tg-mabanner-track {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    height: 100% !important;
+    touch-action: pan-y !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide,
+  .tg-mabanner-slide {
+    flex: 0 0 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: #0f172a !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide img,
+  .tg-mabanner-slide img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    display: block !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-drag: none !important;
+  }
+</style>
+
+<script id="toego-v17-banner-mobile-swipe-js">
+(function() {
+  var _v17TouchStartX = 0;
+  var _v17TouchStartY = 0;
+  var _v17TouchDeltaX = 0;
+  var _v17ActiveSlider = null;
+  var _v17ActiveTrack = null;
+  var _v17Swiping = false;
+
+  function getSliderWidth(slider) {
+    if (!slider) return window.innerWidth || 360;
+    return slider.getBoundingClientRect().width || slider.clientWidth || window.innerWidth || 360;
+  }
+
+  function getSlideCount(track) {
+    if (!track) return 0;
+    return track.children ? track.children.length : 0;
+  }
+
+  function applyTrackOffset(track, index, extraPx) {
+    if (!track) return;
+    var w = getSliderWidth(track.parentElement);
+    track.style.transform = 'translate3d(' + (-index * w + (extraPx || 0)) + 'px, 0, 0)';
+  }
+
+  function syncIndicators(index, count) {
+    var dots = document.querySelectorAll('#tg-banner-wrap .tg-mabanner-dot, #tg-mabanner-dots .tg-mabanner-dot');
+    dots.forEach(function(d, idx) {
+      d.classList.toggle('active', idx === index);
+    });
+    var cnt = document.getElementById('tg-mabanner-count');
+    if (cnt && count > 0) {
+      cnt.textContent = (index + 1) + ' / ' + count;
+    }
+  }
+
+  function goToSlide(idx) {
+    var track = document.getElementById('tg-banner-track') || document.querySelector('#tg-banner-wrap .tg-mabanner-track');
+    var slider = document.getElementById('tg-mabanner') || document.querySelector('#tg-banner-wrap .tg-mabanner');
+    if (!track || !slider) return;
+    var count = getSlideCount(track);
+    if (count <= 1) {
+      track.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
+    var nextIdx = ((idx % count) + count) % count;
+    if (typeof window.MAB_INDEX !== 'undefined') window.MAB_INDEX = nextIdx;
+    track.classList.remove('no-trans');
+    applyTrackOffset(track, nextIdx, 0);
+    syncIndicators(nextIdx, count);
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    var slider = e.target && e.target.closest ? e.target.closest('#tg-mabanner, .tg-mabanner') : null;
+    if (!slider) return;
+    var track = slider.querySelector('.tg-mabanner-track');
+    if (!track || getSlideCount(track) <= 1) return;
+    if (!e.touches || !e.touches.length) return;
+
+    _v17ActiveSlider = slider;
+    _v17ActiveTrack = track;
+    _v17TouchStartX = e.touches[0].clientX;
+    _v17TouchStartY = e.touches[0].clientY;
+    _v17TouchDeltaX = 0;
+    _v17Swiping = false;
+    track.classList.add('no-trans');
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!_v17ActiveSlider || !_v17ActiveTrack || !e.touches || !e.touches.length) return;
+    var dx = e.touches[0].clientX - _v17TouchStartX;
+    var dy = e.touches[0].clientY - _v17TouchStartY;
+
+    if (!_v17Swiping) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        _v17Swiping = true;
+      } else if (Math.abs(dy) > 14) {
+        _v17ActiveSlider = null;
+        _v17ActiveTrack = null;
+        return;
+      }
+    }
+
+    if (_v17Swiping) {
+      _v17TouchDeltaX = dx;
+      var curIdx = (typeof window.MAB_INDEX === 'number') ? window.MAB_INDEX : 0;
+      applyTrackOffset(_v17ActiveTrack, curIdx, dx);
+    }
+  }, { passive: true, capture: true });
+
+  function finishTouchSwipe() {
+    if (!_v17ActiveSlider || !_v17ActiveTrack) return;
+    var track = _v17ActiveTrack;
+    var count = getSlideCount(track);
+    var curIdx = (typeof window.MAB_INDEX === 'number') ? window.MAB_INDEX : 0;
+
+    track.classList.remove('no-trans');
+    if (_v17Swiping && count > 1 && Math.abs(_v17TouchDeltaX) > 32) {
+      if (_v17TouchDeltaX < -32) {
+        goToSlide(curIdx + 1);
+      } else if (_v17TouchDeltaX > 32) {
+        goToSlide(curIdx - 1);
+      }
+      if (typeof window.restartBannerAuto === 'function') {
+        try { window.restartBannerAuto(); } catch(e) {}
+      }
+    } else {
+      goToSlide(curIdx);
+    }
+
+    _v17ActiveSlider = null;
+    _v17ActiveTrack = null;
+    _v17Swiping = false;
+    _v17TouchDeltaX = 0;
+  }
+
+  document.addEventListener('touchend', finishTouchSwipe, { passive: true, capture: true });
+  document.addEventListener('touchcancel', finishTouchSwipe, { passive: true, capture: true });
+
+  window.addEventListener('resize', function() {
+    var curIdx = (typeof window.MAB_INDEX === 'number') ? window.MAB_INDEX : 0;
+    goToSlide(curIdx);
+  });
+})();
+</script>
+<!-- ==================== END TOEGO V17 EXTRA SPACE + MOBILE BANNER FIX ==================== -->
+
+
+<!-- ==================== TOEGO V20: FAST INSTANT LOAD + SHOP-HOME ONLY NAV + CLEAN BANNER & FOOTER ==================== -->
+<style id="toego-v20-fast-clean-css">
+  /* Instant rendering & zero hanging */
+  #tg-splash { display: none !important; }
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  #tg-meesho {
+    min-height: 0 !important;
+    padding-bottom: 72px !important;
+    margin-bottom: 0 !important;
+  }
+  .tg-mft {
+    margin-top: 8px !important;
+    margin-bottom: 0 !important;
+    padding: 20px 16px 14px !important;
+  }
+  .tg-mft-bottom {
+    margin-top: 10px !important;
+    margin-bottom: 0 !important;
+    padding-top: 10px !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Clean banner without top/bottom black bars, full image fit + smooth mobile swipe */
+  #tg-banner-wrap .tg-mabanner,
+  #tg-mabanner {
+    width: 100% !important;
+    aspect-ratio: 16 / 8.5 !important;
+    height: auto !important;
+    min-height: 142px !important;
+    max-height: 210px !important;
+    background: transparent !important;
+    overflow: hidden !important;
+  }
+  @media (min-width: 769px) {
+    #tg-banner-wrap .tg-mabanner,
+    #tg-mabanner {
+      aspect-ratio: 32 / 7 !important;
+      height: clamp(155px, 15vw, 215px) !important;
+      max-height: 215px !important;
+    }
+  }
+  #tg-banner-wrap .tg-mabanner-slide,
+  .tg-mabanner-slide,
+  #tg-banner-wrap .tg-mabanner-slide.img-contain,
+  .tg-mabanner-slide.img-contain {
+    background: transparent !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+  #tg-banner-wrap .tg-mabanner-slide img,
+  .tg-mabanner-slide img,
+  #tg-banner-wrap .tg-mabanner-slide.img-contain img,
+  .tg-mabanner-slide.img-contain img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 25% !important;
+    background: transparent !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+</style>
+<!-- ==================== END TOEGO V20 FAST CLEAN CSS ==================== -->
 
 </body>
 </html>
