@@ -14814,10 +14814,7 @@
     if (!document.hidden) renderLiveCartNow(true);
   });
 
-  // Fast lightweight live check (only updates DOM when cart signature actually changes)
-  setInterval(function() {
-    renderLiveCartNow(false);
-  }, 350);
+  // Instant event-driven cart sync (zero polling lag)
 
   renderLiveCartNow(true);
 })();
@@ -16701,250 +16698,6 @@
 </script>
 <!-- ==================== END TOEGO V8 SMOOTH SCROLL ==================== -->
 
-<script id="toego-global-nav-inline">
-(function() {
-  if (window.__TOEGO_GLOBAL_NAV_LOADED__) return;
-  window.__TOEGO_GLOBAL_NAV_LOADED__ = true;
-
-  var NAV_ITEMS = [
-    {
-      key: 'home',
-      label: 'Home',
-      href: 'shop-home.html',
-      matches: ['shop-home.html', 'shop-homeaaaa.html', 'index.html', '/'],
-      icon: '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>'
-    },
-    {
-      key: 'orders',
-      label: 'Order Again',
-      href: 'my-orders.html',
-      matches: ['my-orders.html', 'orders.html'],
-      icon: '<svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>'
-    },
-    {
-      key: 'categories',
-      label: 'Categories',
-      href: 'categories.html',
-      matches: ['categories.html', 'category.html', 'products.html'],
-      icon: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"></rect><rect x="14" y="3" width="7" height="7" rx="1.8"></rect><rect x="3" y="14" width="7" height="7" rx="1.8"></rect><rect x="14" y="14" width="7" height="7" rx="1.8"></rect></svg>'
-    },
-    {
-      key: 'cart',
-      label: 'Cart',
-      href: 'cart.html',
-      matches: ['cart.html'],
-      hasBadge: true,
-      icon: '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 7H6"></path></svg>'
-    },
-    {
-      key: 'account',
-      label: 'Account',
-      href: 'account.html',
-      matches: ['account.html', 'profile.html', 'addresses.html', 'wishlist.html'],
-      icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"></path></svg>'
-    }
-  ];
-
-  var CSS_TEXT = [
-    '/* Auto-hide legacy / old bottom navigation bars on all pages */',
-    'nav:not(#tg-global-zepto-nav)[class*="nav"],',
-    'nav:not(#tg-global-zepto-nav)[id*="nav"],',
-    'div:not(#tg-global-zepto-nav)[class*="bottom-nav"],',
-    'div:not(#tg-global-zepto-nav)[class*="bottom_nav"],',
-    'div:not(#tg-global-zepto-nav)[id*="bottom-nav"],',
-    'div:not(#tg-global-zepto-nav)[id*="bottom_nav"],',
-    '.tg-mbnav:not(#tg-global-zepto-nav),',
-    '.o_footer_bottom_nav:not(#tg-global-zepto-nav) {',
-    '  display: none !important;',
-    '  visibility: hidden !important;',
-    '}',
-    '',
-    '/* Exact Zepto-Style Floating Pill Bottom Navigation Bar */',
-    'nav#tg-global-zepto-nav.tg-mbnav.bk-nav-bar {',
-    '  position: fixed !important;',
-    '  left: 12px !important;',
-    '  right: 12px !important;',
-    '  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;',
-    '  width: auto !important;',
-    '  height: 60px !important;',
-    '  background: rgba(255, 255, 255, 0.96) !important;',
-    '  backdrop-filter: blur(16px) !important;',
-    '  -webkit-backdrop-filter: blur(16px) !important;',
-    '  border-radius: 30px !important;',
-    '  border: 1px solid rgba(226, 232, 240, 0.95) !important;',
-    '  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06) !important;',
-    '  display: flex !important;',
-    '  visibility: visible !important;',
-    '  align-items: center !important;',
-    '  justify-content: space-between !important;',
-    '  padding: 5px 6px !important;',
-    '  gap: 4px !important;',
-    '  z-index: 99999 !important;',
-    '  box-sizing: border-box !important;',
-    '  transform: translateZ(0);',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item {',
-    '  flex: 1 1 0% !important;',
-    '  height: 100% !important;',
-    '  border-radius: 24px !important;',
-    '  padding: 4px 2px !important;',
-    '  margin: 0 !important;',
-    '  display: flex !important;',
-    '  flex-direction: column !important;',
-    '  align-items: center !important;',
-    '  justify-content: center !important;',
-    '  gap: 2px !important;',
-    '  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;',
-    '  font-size: 9.5px !important;',
-    '  font-weight: 700 !important;',
-    '  color: #475569 !important;',
-    '  text-decoration: none !important;',
-    '  position: relative !important;',
-    '  background: transparent !important;',
-    '  border: none !important;',
-    '  cursor: pointer !important;',
-    '  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item:active {',
-    '  transform: scale(0.95) !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item.active {',
-    '  background: #fff0f5 !important;',
-    '  color: #ff3269 !important;',
-    '  font-weight: 900 !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item svg {',
-    '  width: 20px !important;',
-    '  height: 20px !important;',
-    '  stroke: currentColor !important;',
-    '  fill: none !important;',
-    '  stroke-width: 2.1 !important;',
-    '  display: block !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item.active svg {',
-    '  stroke: #ff3269 !important;',
-    '  stroke-width: 2.5 !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item:last-child {',
-    '  background: linear-gradient(135deg, #451a03 0%, #92400e 100%) !important;',
-    '  color: #fef3c7 !important;',
-    '  border-radius: 22px !important;',
-    '  font-weight: 800 !important;',
-    '  box-shadow: 0 4px 10px rgba(69, 26, 3, 0.28) !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item:last-child.active {',
-    '  background: linear-gradient(135deg, #451a03 0%, #b45309 100%) !important;',
-    '  color: #ffe500 !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-item:last-child svg {',
-    '  stroke: #fde68a !important;',
-    '}',
-    'nav#tg-global-zepto-nav .tg-mbnav-badge {',
-    '  position: absolute !important;',
-    '  top: 4px !important;',
-    '  right: calc(50% - 19px) !important;',
-    '  background: #e11d48 !important;',
-    '  color: #ffffff !important;',
-    '  font-size: 8.5px !important;',
-    '  font-weight: 900 !important;',
-    '  min-width: 16px !important;',
-    '  height: 16px !important;',
-    '  border-radius: 999px !important;',
-    '  display: none;',
-    '  align-items: center !important;',
-    '  justify-content: center !important;',
-    '  padding: 0 3px !important;',
-    '  border: 1.5px solid #ffffff !important;',
-    '}',
-    'body { padding-bottom: 88px !important; }'
-  ].join('\n');
-
-  function detectActiveKey() {
-    var path = (window.location.pathname || '').toLowerCase();
-    var file = path.split('/').pop() || 'shop-home.html';
-    for (var i = 0; i < NAV_ITEMS.length; i++) {
-      var m = NAV_ITEMS[i].matches;
-      for (var j = 0; j < m.length; j++) {
-        if (file === m[j] || (m[j] === '/' && (path === '/' || path === ''))) {
-          return NAV_ITEMS[i].key;
-        }
-      }
-    }
-    return 'home';
-  }
-
-  function readCartCount() {
-    var total = 0;
-    try {
-      var raw = localStorage.getItem('toego_cart_guest');
-      if (raw) {
-        var arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          for (var i = 0; i < arr.length; i++) {
-            var q = parseInt(arr[i] && (arr[i].qty || arr[i].quantity || 1), 10);
-            total += (isNaN(q) || q < 1) ? 1 : q;
-          }
-        }
-      }
-    } catch(e) {}
-    return total;
-  }
-
-  function syncCartBadge() {
-    var b = document.getElementById('tg-global-cart-badge');
-    if (!b) return;
-    var qty = readCartCount();
-    b.textContent = String(qty);
-    b.style.display = qty > 0 ? 'flex' : 'none';
-  }
-
-  function mountZeptoNav() {
-    if (!document.head) return;
-    if (!document.getElementById('tg-global-zepto-nav-css')) {
-      var st = document.createElement('style');
-      st.id = 'tg-global-zepto-nav-css';
-      st.textContent = CSS_TEXT;
-      document.head.appendChild(st);
-    }
-
-    if (!document.body || document.getElementById('tg-global-zepto-nav')) {
-      syncCartBadge();
-      return;
-    }
-
-    var activeKey = detectActiveKey();
-    var nav = document.createElement('nav');
-    nav.id = 'tg-global-zepto-nav';
-    nav.className = 'tg-mbnav bk-nav-bar';
-    nav.setAttribute('aria-label', 'Bottom Navigation');
-
-    var html = '';
-    for (var i = 0; i < NAV_ITEMS.length; i++) {
-      var item = NAV_ITEMS[i];
-      var isAct = (item.key === activeKey) ? ' active' : '';
-      html += '<a href="' + item.href + '" class="tg-mbnav-item' + isAct + '" data-nav="' + item.key + '">' +
-                '<span class="tg-bnav-pill">' + item.icon + '</span>' +
-                '<span>' + item.label + '</span>' +
-                (item.hasBadge ? '<span class="tg-mbnav-badge" id="tg-global-cart-badge">0</span>' : '') +
-              '</a>';
-    }
-    nav.innerHTML = html;
-    document.body.appendChild(nav);
-    syncCartBadge();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountZeptoNav);
-  } else {
-    mountZeptoNav();
-  }
-  window.addEventListener('storage', syncCartBadge);
-  window.addEventListener('pageshow', function() { mountZeptoNav(); syncCartBadge(); });
-  setInterval(syncCartBadge, 500);
-})();
-
-</script>
-
 <!-- ==================== TOEGO V17: EXTRA SPACE CLEANUP + MOBILE BANNER FULL-FIT & SWIPE FIX ==================== -->
 <style id="toego-v17-space-banner-css">
   /* 1. Remove extra empty space below footer / page end & tighten section gaps cleanly */
@@ -17148,46 +16901,10 @@
 <!-- ==================== END TOEGO V17 EXTRA SPACE + MOBILE BANNER FIX ==================== -->
 
 
-<!-- ==================== TOEGO V18: REMOVE BANNER TOP/BOTTOM BLACK BARS + REMOVE EXTRA FOOTER MARGIN ==================== -->
-<style id="toego-v18-no-black-no-footer-space-css">
-  /* 1. Fill banner frame cleanly without top/bottom black letterbox bars */
-  #tg-banner-wrap .tg-mabanner,
-  #tg-mabanner {
-    width: 100% !important;
-    aspect-ratio: 16 / 8.5 !important;
-    height: auto !important;
-    min-height: 140px !important;
-    max-height: 210px !important;
-    background: transparent !important;
-    overflow: hidden !important;
-  }
-  @media (min-width: 769px) {
-    #tg-banner-wrap .tg-mabanner,
-    #tg-mabanner {
-      aspect-ratio: 32 / 7 !important;
-      height: clamp(155px, 15vw, 215px) !important;
-      max-height: 215px !important;
-    }
-  }
-  #tg-banner-wrap .tg-mabanner-slide,
-  .tg-mabanner-slide {
-    background: transparent !important;
-    width: 100% !important;
-    height: 100% !important;
-    overflow: hidden !important;
-  }
-  #tg-banner-wrap .tg-mabanner-slide img,
-  .tg-mabanner-slide img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    object-position: center 25% !important;
-    background: transparent !important;
-    max-width: none !important;
-    max-height: none !important;
-  }
-
-  /* 2. Remove extra margin/gap below footer */
+<!-- ==================== TOEGO V20: FAST INSTANT LOAD + SHOP-HOME ONLY NAV + CLEAN BANNER & FOOTER ==================== -->
+<style id="toego-v20-fast-clean-css">
+  /* Instant rendering & zero hanging */
+  #tg-splash { display: none !important; }
   html, body {
     margin: 0 !important;
     padding: 0 !important;
@@ -17196,7 +16913,7 @@
   }
   #tg-meesho {
     min-height: 0 !important;
-    padding-bottom: 64px !important;
+    padding-bottom: 72px !important;
     margin-bottom: 0 !important;
   }
   .tg-mft {
@@ -17210,12 +16927,8 @@
     padding-top: 10px !important;
     padding-bottom: 0 !important;
   }
-</style>
-<!-- ==================== END TOEGO V18 CSS ==================== -->
 
-
-<!-- ==================== TOEGO V19 FINAL: CLEAN BANNER (NO BLACK BARS) + ZERO EXTRA FOOTER MARGIN ==================== -->
-<style id="toego-v19-final-css">
+  /* Clean banner without top/bottom black bars, full image fit + smooth mobile swipe */
   #tg-banner-wrap .tg-mabanner,
   #tg-mabanner {
     width: 100% !important;
@@ -17255,31 +16968,8 @@
     max-width: none !important;
     max-height: none !important;
   }
-
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-  }
-  #tg-meesho {
-    min-height: 0 !important;
-    padding-bottom: 64px !important;
-    margin-bottom: 0 !important;
-  }
-  .tg-mft {
-    margin-top: 8px !important;
-    margin-bottom: 0 !important;
-    padding: 20px 16px 14px !important;
-  }
-  .tg-mft-bottom {
-    margin-top: 10px !important;
-    margin-bottom: 0 !important;
-    padding-top: 10px !important;
-    padding-bottom: 0 !important;
-  }
 </style>
-<!-- ==================== END TOEGO V19 FINAL CSS ==================== -->
+<!-- ==================== END TOEGO V20 FAST CLEAN CSS ==================== -->
 
 </body>
 </html>
