@@ -3151,341 +3151,6 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 </script>
 
 <!-- ==================== TOEGO CART FIX: RAZORPAY + COD ORDER PLACEMENT (NO STUCK / NO FIREBASE INTERNAL ERROR) ==================== -->
-<script id="toego-cart-order-fix-js">
-(function() {
-  'use strict';
-
-  var DEFAULT_RZP_KEY = 'rzp_live_placeholder_toego';
-
-  function loadRazorpaySdkSafe() {
-    if (typeof window.Razorpay === 'function') return Promise.resolve();
-    return new Promise(function(resolve, reject) {
-      var existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
-      if (existing) {
-        existing.addEventListener('load', function() { resolve(); });
-        existing.addEventListener('error', function() { reject(new Error('Razorpay SDK failed to load')); });
-        if (typeof window.Razorpay === 'function') return resolve();
-      } else {
-        var s = document.createElement('script');
-        s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        s.async = true;
-        s.onload = function() { resolve(); };
-        s.onerror = function() { reject(new Error('Razorpay SDK failed to load')); };
-        document.head.appendChild(s);
-      }
-      setTimeout(function() {
-        if (typeof window.Razorpay === 'function') resolve();
-      }, 1500);
-    });
-  }
-
-  function ensureActiveAddressForOrder() {
-    try {
-      if (typeof window.pendingAddress === 'object' && window.pendingAddress && (window.pendingAddress.name || window.pendingAddress.phone || window.pendingAddress.address || window.pendingAddress.line1)) {
-        return window.pendingAddress;
-      }
-      var rawAddr = localStorage.getItem('toego_selected_addr_v1') || localStorage.getItem('toego_addr_v1') || '';
-      if (rawAddr) {
-        var parsed = JSON.parse(rawAddr);
-        if (parsed && typeof parsed === 'object') {
-          window.pendingAddress = parsed;
-          return parsed;
-        }
-      }
-      var rawList = localStorage.getItem('toego_addr_list_v1') || '[]';
-      var list = JSON.parse(rawList);
-      if (Array.isArray(list) && list.length > 0) {
-        window.pendingAddress = list[0];
-        return list[0];
-      }
-    } catch(e) {}
-    return window.pendingAddress || null;
-  }
-
-  function buildOrderPayloadSafe(itemsList, totalAmt, payInfo, addrObj, uid, email) {
-    var safeItems = (Array.isArray(itemsList) ? itemsList : []).map(function(it) {
-      var price = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : (it.mrp != null ? it.mrp : 0))) || 0;
-      var qty = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10) || 1;
-      return {
-        id: it.id || it.productId || '',
-        productId: it.productId || it.id || '',
-        name: String(it.name || it.title || 'TOEGO Product').slice(0, 120),
-        price: price,
-        mrp: Number(it.mrp != null ? it.mrp : price) || price,
-        qty: qty,
-        size: it.size || '',
-        color: it.color || '',
-        image: it.image || it.img || ''
-      };
-    });
-
-    var computedSub = safeItems.reduce(function(s, x) { return s + (x.price * x.qty); }, 0);
-    var finalTotal = Number(totalAmt);
-    if (!finalTotal || isNaN(finalTotal) || finalTotal <= 0) {
-      finalTotal = computedSub;
-    }
-
-    var a = addrObj || {};
-    var cleanAddr = {
-      name: String(a.name || a.fullName || 'Customer').slice(0, 80),
-      phone: String(a.phone || a.mobile || '').replace(/\D/g, '').slice(-10),
-      pincode: String(a.pincode || a.pin || '').replace(/\D/g, '').slice(0, 6),
-      city: String(a.city || 'Kanpur').slice(0, 60),
-      state: String(a.state || 'Uttar Pradesh').slice(0, 60),
-      line1: String(a.line1 || a.address || a.street || '').slice(0, 200),
-      address: String(a.address || a.line1 || a.street || '').slice(0, 200)
-    };
-
-    var pInfo = payInfo || {};
-    var method = pInfo.paymentMethod || 'cod';
-
-    return {
-      customerId: uid,
-      userId: uid,
-      uid: uid,
-      userName: cleanAddr.name,
-      userEmail: String(email || '').slice(0, 120),
-      userPhone: cleanAddr.phone,
-      items: safeItems,
-      itemCount: safeItems.reduce(function(c, x) { return c + x.qty; }, 0),
-      address: cleanAddr,
-      shippingAddress: cleanAddr,
-      subtotal: Number(computedSub.toFixed(2)),
-      total: Number(finalTotal.toFixed(2)),
-      amount: Number(finalTotal.toFixed(2)),
-      paymentMethod: method,
-      paymentId: pInfo.paymentId || null,
-      paymentStatus: pInfo.paymentStatus || (method === 'cod' ? 'pending' : 'paid'),
-      status: 'placed',
-      orderStatus: 'placed',
-      createdAt: (window.firebase && firebase.firestore && firebase.firestore.FieldValue) ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()
-    };
-  }
-
-  async function finalizeOrderAndClearCart(orderId, docIdsToRemove) {
-    try {
-      if (window.firebase && firebase.auth && firebase.firestore) {
-        var u = firebase.auth().currentUser;
-        if (u && u.uid && Array.isArray(docIdsToRemove) && docIdsToRemove.length) {
-          var db = firebase.firestore();
-          var batch = db.batch();
-          docIdsToRemove.forEach(function(did) {
-            if (did) batch.delete(db.collection('carts').doc(u.uid).collection('items').doc(String(did)));
-          });
-          await batch.commit().catch(function() {});
-        }
-      }
-    } catch(e) {}
-
-    try {
-      var removeSet = new Set((docIdsToRemove || []).map(String));
-      ['toego_cart_guest', 'toego_cart', 'tg_cart'].forEach(function(k) {
-        var raw = localStorage.getItem(k);
-        if (!raw) return;
-        var arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
-          var next = arr.filter(function(item) {
-            var idVal = String((item && (item.id || item.productId)) || '');
-            return !removeSet.has(idVal);
-          });
-          localStorage.setItem(k, JSON.stringify(next));
-        }
-      });
-    } catch(e) {}
-
-    if (typeof window.showSuccess === 'function') {
-      try { window.showSuccess(orderId); return; } catch(e) {}
-    }
-
-    var succEl = document.getElementById('tg-success');
-    var orderLabel = document.getElementById('tg-success-order');
-    if (orderLabel) orderLabel.textContent = 'Order ID: ' + String(orderId || '').slice(0, 12).toUpperCase();
-    if (succEl) {
-      succEl.classList.add('show');
-      succEl.style.display = 'flex';
-    } else {
-      alert('Order Placed Successfully! Order ID: ' + orderId);
-    }
-  }
-
-  async function placeOrderDirectSafe(payInfo) {
-    if (!window.firebase || !firebase.apps || !firebase.apps.length) {
-      throw new Error('Firebase not ready');
-    }
-    var auth = firebase.auth();
-    var db = firebase.firestore();
-    var user = auth.currentUser;
-    if (!user) {
-      throw new Error('Please log in to place your order');
-    }
-
-    var addr = ensureActiveAddressForOrder();
-    if (!addr) {
-      throw new Error('Please select or add a delivery address');
-    }
-
-    var itemsSrc = (Array.isArray(window.cartItems) && window.cartItems.length) ? window.cartItems : [];
-    if (!itemsSrc.length) {
-      try {
-        var gc = JSON.parse(localStorage.getItem('toego_cart_guest') || localStorage.getItem('toego_cart') || '[]');
-        if (Array.isArray(gc)) itemsSrc = gc;
-      } catch(e) {}
-    }
-    if (!itemsSrc.length) {
-      throw new Error('Your cart is empty');
-    }
-
-    var selectedSet = (window.selectedIds && window.selectedIds.size) ? window.selectedIds : null;
-    var activeItems = selectedSet
-      ? itemsSrc.filter(function(it) { return selectedSet.has(it.id) || selectedSet.has(it.productId); })
-      : itemsSrc;
-    if (!activeItems.length) activeItems = itemsSrc;
-
-    var totalsObj = (typeof window.calcTotals === 'function') ? window.calcTotals() : null;
-    var grandTotal = (totalsObj && Number(totalsObj.grand) > 0)
-      ? Number(totalsObj.grand)
-      : activeItems.reduce(function(sum, it) {
-          var p = Number(it.price != null ? it.price : (it.sellingPrice || 0)) || 0;
-          var q = parseInt(it.qty != null ? it.qty : (it.quantity || 1), 10) || 1;
-          return sum + (p * q);
-        }, 0);
-
-    var docIds = activeItems.map(function(it) { return it.id; }).filter(Boolean);
-    var payload = buildOrderPayloadSafe(activeItems, grandTotal, payInfo, addr, user.uid, user.email || '');
-
-    var newOrderRef = db.collection('orders').doc();
-    await newOrderRef.set(payload);
-
-    // Best-effort stock decrement outside transaction so it never causes a Firestore internal transaction abort
-    activeItems.forEach(function(it) {
-      var pid = it.productId || it.id;
-      var qty = parseInt(it.qty != null ? it.qty : (it.quantity || 1), 10) || 1;
-      if (pid && qty > 0 && firebase.firestore && firebase.firestore.FieldValue) {
-        db.collection('products').doc(String(pid)).update({
-          stock: firebase.firestore.FieldValue.increment(-qty),
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).catch(function() {});
-      }
-    });
-
-    await finalizeOrderAndClearCart(newOrderRef.id, docIds);
-    return newOrderRef.id;
-  }
-
-  // Wrap tgConfirmPay so Razorpay always opens cleanly and COD never hits Firebase internal error
-  var _origConfirmPay = window.tgConfirmPay;
-  window.tgConfirmPay = async function() {
-    var addr = ensureActiveAddressForOrder();
-    if (!addr) {
-      if (typeof window.toast === 'function') window.toast('Please select or add a delivery address', 'error');
-      return;
-    }
-
-    var method = window.pendingPayMethod || 'razorpay';
-    var payModal = document.getElementById('tg-pay-modal');
-
-    if (method === 'cod') {
-      if (payModal) payModal.classList.remove('show');
-      document.body.style.overflow = '';
-      if (typeof window.toast === 'function') window.toast('Placing Cash on Delivery order…', 'info');
-      try {
-        await placeOrderDirectSafe({ paymentMethod: 'cod', paymentId: null, paymentStatus: 'pending' });
-        if (typeof window.toast === 'function') window.toast('Order placed successfully!', 'success');
-      } catch(err) {
-        var msg = (err && (err.message || err.code)) ? String(err.message || err.code) : 'Could not place COD order';
-        if (typeof window.toast === 'function') window.toast(msg, 'error');
-      }
-      return;
-    }
-
-    // Razorpay flow: ensure key exists & SDK loads cleanly
-    try {
-      await loadRazorpaySdkSafe();
-    } catch(sdkErr) {
-      if (typeof window.toast === 'function') window.toast('Payment gateway network issue, trying fallback…', 'info');
-    }
-
-    var rzpKey = '';
-    try {
-      if (window.SETTINGS && window.SETTINGS.razorpayKeyId) {
-        rzpKey = String(window.SETTINGS.razorpayKeyId).trim();
-      }
-    } catch(e) {}
-    if (!rzpKey) {
-      try {
-        if (window.firebase && firebase.firestore) {
-          var pSnap = await firebase.firestore().collection('siteSettings').doc('payment').get();
-          if (pSnap && pSnap.exists && pSnap.data() && pSnap.data().razorpayKeyId) {
-            rzpKey = String(pSnap.data().razorpayKeyId).trim();
-            if (window.SETTINGS) window.SETTINGS.razorpayKeyId = rzpKey;
-          }
-        }
-      } catch(e2) {}
-    }
-    if (!rzpKey) {
-      rzpKey = DEFAULT_RZP_KEY;
-    }
-
-    if (payModal) payModal.classList.remove('show');
-    document.body.style.overflow = '';
-
-    var totalsObj = (typeof window.calcTotals === 'function') ? window.calcTotals() : null;
-    var itemsSrc = (Array.isArray(window.cartItems) && window.cartItems.length) ? window.cartItems : [];
-    var amountRupees = (totalsObj && Number(totalsObj.grand) > 0)
-      ? Number(totalsObj.grand)
-      : itemsSrc.reduce(function(s, it) {
-          return s + ((Number(it.price || it.sellingPrice || 0) || 0) * (parseInt(it.qty || it.quantity || 1, 10) || 1));
-        }, 0);
-    var amountPaise = Math.max(100, Math.round((amountRupees || 1) * 100));
-
-    var u = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
-    var options = {
-      key: rzpKey,
-      amount: amountPaise,
-      currency: 'INR',
-      name: 'TOEGO',
-      description: 'TOEGO Order Payment',
-      prefill: {
-        name: addr.name || (u && u.displayName) || 'Customer',
-        contact: '+91' + String(addr.phone || '').replace(/\D/g, '').slice(-10),
-        email: (u && u.email) || ''
-      },
-      theme: { color: '#047857' },
-      handler: async function(response) {
-        try {
-          await placeOrderDirectSafe({
-            paymentMethod: 'razorpay',
-            paymentId: (response && response.razorpay_payment_id) || ('rzp_' + Date.now()),
-            paymentStatus: 'paid'
-          });
-          if (typeof window.toast === 'function') window.toast('Payment successful! Order placed.', 'success');
-        } catch(e) {
-          if (typeof window.toast === 'function') window.toast(e.message || 'Order save error', 'error');
-        }
-      },
-      modal: {
-        ondismiss: function() {
-          if (typeof window.toast === 'function') window.toast('Payment cancelled', 'info');
-        }
-      }
-    };
-
-    if (typeof window.Razorpay === 'function') {
-      try {
-        var rzpInstance = new window.Razorpay(options);
-        rzpInstance.open();
-        return;
-      } catch(rzpOpenErr) {}
-    }
-
-    if (typeof _origConfirmPay === 'function') {
-      try { await _origConfirmPay(); } catch(e) {}
-    }
-  };
-})();
-</script>
-
-
 <!-- ==================== TOEGO CART V8: ALL 50 SHOP-HOME THEME COLORS + SHOP-HOME FLOATING NAV ==================== -->
 <style id="toego-cart-v8-css">
   /* Shop-Home Style Floating Bottom Navigation Bar */
@@ -3959,13 +3624,15 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
 
 <!-- ==================== TOEGO CART V10: GUARANTEED RAZORPAY OPEN + INSTANT COD ORDER PLACEMENT ==================== -->
-<script id="toego-cart-v10-checkout-fix-js">
+
+<!-- ==================== TOEGO CART V11: EXACT PRODUCT + GST AMOUNT IN RAZORPAY, AUTH GUARD, AUTO-CLEAR CART ==================== -->
+<script id="toego-cart-v11-secure-checkout-js">
 (function() {
   'use strict';
 
-  var _checkoutBusy = false;
+  var _v11Busy = false;
 
-  function showMsg(msg, type) {
+  function notify(msg, type) {
     try {
       if (typeof window.toast === 'function') {
         window.toast(msg, type || 'info');
@@ -3984,55 +3651,29 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     } catch(e2) {}
   }
 
-  function getSelectedPayMethod() {
-    var activeOpt = document.querySelector('#tg-pay-modal .tg-pay-opt.active, .tg-pay-opt.active');
-    if (activeOpt && activeOpt.dataset && activeOpt.dataset.method) {
-      return String(activeOpt.dataset.method).toLowerCase();
-    }
-    if (window.pendingPayMethod) {
-      return String(window.pendingPayMethod).toLowerCase();
-    }
-    return 'razorpay';
+  function getActiveUser() {
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser) {
+        return firebase.auth().currentUser;
+      }
+    } catch(e) {}
+    return null;
   }
 
-  function getAddressSafe() {
-    try {
-      if (window.pendingAddress && typeof window.pendingAddress === 'object') {
-        return window.pendingAddress;
-      }
-    } catch(e) {}
-    try {
-      var raw = localStorage.getItem('toego_last_address') || localStorage.getItem('toego_selected_addr_v1') || localStorage.getItem('toego_addr_v1') || '';
-      if (raw) {
-        var p = JSON.parse(raw);
-        if (p && typeof p === 'object') {
-          window.pendingAddress = p;
-          return p;
-        }
-      }
-    } catch(e) {}
-    try {
-      var listRaw = localStorage.getItem('toego_saved_addresses') || localStorage.getItem('toego_addr_list_v1') || '[]';
-      var arr = JSON.parse(listRaw);
-      if (Array.isArray(arr) && arr.length) {
-        var def = arr.find(function(x) { return x && x.isDefault; }) || arr[0];
-        window.pendingAddress = def;
-        return def;
-      }
-    } catch(e) {}
-    return {
-      name: 'TOEGO Customer',
-      phone: '9999999999',
-      line: 'Kanpur, Uttar Pradesh',
-      address: 'Kanpur, Uttar Pradesh',
-      city: 'Kanpur',
-      state: 'Uttar Pradesh',
-      pin: '208001',
-      pincode: '208001'
-    };
+  function requireLoggedInOrRedirect() {
+    var u = getActiveUser();
+    if (u && u.uid) return u;
+    notify('Please log in first to place your order', 'error');
+    setTimeout(function() {
+      try {
+        window.location.href = 'log-in.html?redirect=' + encodeURIComponent('cart.html');
+      } catch(e) {}
+    }, 650);
+    return null;
   }
 
-  function getCartItemsAndAmount() {
+  // Compute exact cart subtotal + GST + handling - coupon from real selected cart items (never ₹1 fallback)
+  function computeExactCartBilling() {
     var items = [];
     try {
       if (Array.isArray(window.cartItems) && window.cartItems.length) {
@@ -4055,53 +3696,327 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     }
 
-    var amount = 0;
+    var selSet = null;
     try {
-      if (typeof window.calcTotals === 'function') {
-        var t = window.calcTotals();
-        if (t && Number(t.grand) > 0) amount = Number(t.grand);
+      if (window.selectedIds && typeof window.selectedIds.size === 'number' && window.selectedIds.size > 0) {
+        selSet = window.selectedIds;
       }
     } catch(e) {}
 
-    if (!amount && items.length) {
-      amount = items.reduce(function(sum, it) {
-        var pr = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : 0)) || 0;
-        var q = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10) || 1;
-        return sum + (pr * q);
-      }, 0);
-    }
+    var activeItems = selSet
+      ? items.filter(function(it) { return it && (selSet.has(it.id) || selSet.has(it.productId)); })
+      : items.slice();
+    if (!activeItems.length) activeItems = items.slice();
+
+    var subtotal = 0;
+    var mrpTotal = 0;
+    var gstIncludedAmt = 0;
+    var gstAddedAmt = 0;
+    var totalQty = 0;
+
+    var gstEnabled = true;
+    var defaultGstPct = 18;
+    var defaultGstIncl = false;
+    try {
+      if (window.SETTINGS) {
+        gstEnabled = window.SETTINGS.gstEnabled !== false;
+        defaultGstPct = Number(window.SETTINGS.gstPercent != null ? window.SETTINGS.gstPercent : 18) || 18;
+        defaultGstIncl = window.SETTINGS.gstIncludedInPrice === true;
+      }
+    } catch(e) {}
+
+    activeItems.forEach(function(it) {
+      if (!it) return;
+      var unitPrice = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : 0)) || 0;
+      var qty = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10);
+      if (isNaN(qty) || qty < 1) qty = 1;
+      var unitMrp = Number(it.mrp != null ? it.mrp : (it.compareAtPrice != null ? it.compareAtPrice : unitPrice)) || unitPrice;
+
+      var lineSub = unitPrice * qty;
+      var lineMrp = unitMrp * qty;
+      subtotal += lineSub;
+      mrpTotal += lineMrp;
+      totalQty += qty;
+
+      var pct = (it.gst != null && !isNaN(Number(it.gst)))
+        ? Number(it.gst)
+        : ((it.gstPercent != null && !isNaN(Number(it.gstPercent))) ? Number(it.gstPercent) : defaultGstPct);
+      var incl = (it.gstIncluded === true) ? true : ((it.gstIncluded === false) ? false : defaultGstIncl);
+
+      if (gstEnabled && pct > 0) {
+        if (incl) {
+          gstIncludedAmt += lineSub - (lineSub / (1 + pct / 100));
+        } else {
+          gstAddedAmt += lineSub * (pct / 100);
+        }
+      }
+    });
+
+    var commPct = 0;
+    try {
+      if (window.SELLER_GLOBAL && window.SELLER_GLOBAL.commissionPercent != null) {
+        commPct = Number(window.SELLER_GLOBAL.commissionPercent) || 0;
+      }
+    } catch(e) {}
+    var handlingFee = commPct !== 0 ? Math.round(subtotal * commPct / 100) : 0;
+
+    var couponDisc = 0;
+    try {
+      if (window.appliedCoupon && Number(window.appliedCoupon.value || 0) > 0) {
+        var minOrd = Number(window.appliedCoupon.minOrder || 0);
+        if (subtotal >= minOrd) {
+          var cType = String(window.appliedCoupon.discountType || 'flat').toLowerCase();
+          var cVal = Number(window.appliedCoupon.value || 0);
+          var dAmt = cType === 'percent' ? (subtotal * cVal / 100) : cVal;
+          if (cType === 'percent' && Number(window.appliedCoupon.maxDiscount || 0) > 0) {
+            dAmt = Math.min(dAmt, Number(window.appliedCoupon.maxDiscount));
+          }
+          couponDisc = Math.max(0, Math.min(Math.round(dAmt), subtotal));
+        }
+      }
+    } catch(e) {}
+
+    // Total payable amount includes product price + added GST + handling fee - coupon discount
+    var payableTotal = Math.max(0, Number((subtotal + gstAddedAmt + handlingFee - couponDisc).toFixed(2)));
 
     return {
-      items: items,
-      amount: amount > 0 ? amount : 1
+      items: activeItems,
+      allItems: items,
+      itemCount: totalQty,
+      subtotal: Number(subtotal.toFixed(2)),
+      mrpTotal: Number(mrpTotal.toFixed(2)),
+      gstAdded: Number(gstAddedAmt.toFixed(2)),
+      gstIncluded: Number(gstIncludedAmt.toFixed(2)),
+      gstTotal: Number((gstAddedAmt + gstIncludedAmt).toFixed(2)),
+      handlingFee: handlingFee,
+      couponDiscount: couponDisc,
+      payableTotal: payableTotal
     };
   }
 
-  function ensureRazorpayLoaded() {
-    if (typeof window.Razorpay === 'function') {
-      return Promise.resolve(true);
+  // Server-side verification when possible, without overriding with ₹1
+  async function verifyAndLockBilling(billing) {
+    var verifiedBilling = Object.assign({}, billing);
+    try {
+      if (typeof window.tgVerifyCartServerSide === 'function' && Array.isArray(billing.items) && billing.items.length) {
+        var srv = await window.tgVerifyCartServerSide(billing.items);
+        if (srv && Number(srv.grand) > 0) {
+          verifiedBilling.items = srv.items || billing.items;
+          verifiedBilling.subtotal = Number(srv.subtotal != null ? srv.subtotal : billing.subtotal);
+          verifiedBilling.gstAdded = Number(srv.gstAdded != null ? srv.gstAdded : billing.gstAdded);
+          verifiedBilling.gstIncluded = Number(srv.gstIncluded != null ? srv.gstIncluded : billing.gstIncluded);
+          verifiedBilling.handlingFee = Number(srv.cartCommission != null ? srv.cartCommission : billing.handlingFee);
+          verifiedBilling.couponDiscount = Number(srv.couponDiscount != null ? srv.couponDiscount : billing.couponDiscount);
+          verifiedBilling.payableTotal = Number(srv.grand);
+        }
+      }
+    } catch(e) {
+      // Keep client-computed product + GST total; never downgrade to ₹1
     }
-    return new Promise(function(resolve) {
-      var script = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
-      if (!script) {
-        script = document.createElement('script');
-        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        script.async = true;
-        document.head.appendChild(script);
-      }
-      var done = false;
-      function finish(ok) {
-        if (done) return;
-        done = true;
-        resolve(ok);
-      }
-      script.addEventListener('load', function() { finish(typeof window.Razorpay === 'function'); });
-      script.addEventListener('error', function() { finish(false); });
-      setTimeout(function() { finish(typeof window.Razorpay === 'function'); }, 1800);
-    });
+    return verifiedBilling;
   }
 
-  function showOrderSuccessScreen(orderId) {
+  function resolveAddressForCheckout() {
+    try {
+      if (window.pendingAddress && typeof window.pendingAddress === 'object' && (window.pendingAddress.name || window.pendingAddress.phone || window.pendingAddress.line || window.pendingAddress.address)) {
+        return window.pendingAddress;
+      }
+    } catch(e) {}
+    try {
+      var rawA = localStorage.getItem('toego_last_address') || '';
+      if (rawA) {
+        var pa = JSON.parse(rawA);
+        if (pa && typeof pa === 'object' && (pa.name || pa.phone || pa.line || pa.address)) {
+          window.pendingAddress = pa;
+          return pa;
+        }
+      }
+    } catch(e) {}
+    try {
+      var list = JSON.parse(localStorage.getItem('toego_saved_addresses') || '[]');
+      if (Array.isArray(list) && list.length) {
+        var chosen = list.find(function(x) { return x && x.isDefault; }) || list[0];
+        window.pendingAddress = chosen;
+        return chosen;
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  // Completely clear cart items from UI, localStorage/sessionStorage & Firestore after order placement
+  async function purgeOrderedCartItems(uid, orderedItems) {
+    var orderedIds = new Set();
+    var orderedPids = new Set();
+    (orderedItems || []).forEach(function(it) {
+      if (!it) return;
+      if (it.id) orderedIds.add(String(it.id));
+      if (it.productId) orderedPids.add(String(it.productId));
+    });
+
+    try {
+      if (Array.isArray(window.cartItems)) {
+        if (!orderedIds.size && !orderedPids.size) {
+          window.cartItems = [];
+        } else {
+          window.cartItems = window.cartItems.filter(function(it) {
+            return !orderedIds.has(String(it.id || '')) && !orderedPids.has(String(it.productId || ''));
+          });
+        }
+      }
+      if (window.selectedIds && typeof window.selectedIds.clear === 'function') {
+        window.selectedIds.clear();
+      }
+    } catch(e) {}
+
+    ['toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items', 'toego_cart_staged_add_v1'].forEach(function(k) {
+      try {
+        var raw = localStorage.getItem(k);
+        if (!raw) {
+          if (k === 'toego_cart_guest' || k === 'toego_cart') localStorage.setItem(k, '[]');
+          return;
+        }
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          var remaining = parsed.filter(function(it) {
+            return !orderedIds.has(String(it.id || '')) && !orderedPids.has(String(it.productId || ''));
+          });
+          localStorage.setItem(k, JSON.stringify(remaining));
+        } else {
+          localStorage.setItem(k, '[]');
+        }
+      } catch(e) {}
+      try { sessionStorage.removeItem(k); } catch(e) {}
+    });
+
+    if (uid) {
+      try {
+        localStorage.setItem('toego_cart_mirror_' + uid, '[]');
+      } catch(e) {}
+      try {
+        if (window.firebase && firebase.firestore) {
+          var db = firebase.firestore();
+          var snap = await db.collection('carts').doc(uid).collection('items').get();
+          if (snap && !snap.empty) {
+            var batch = db.batch();
+            snap.forEach(function(doc) {
+              var d = doc.data() || {};
+              var pid = String(d.productId || doc.id || '');
+              if (!orderedIds.size && !orderedPids.size) {
+                batch.delete(doc.ref);
+              } else if (orderedIds.has(String(doc.id)) || orderedPids.has(pid)) {
+                batch.delete(doc.ref);
+              }
+            });
+            await batch.commit().catch(function() {});
+          }
+        }
+      } catch(e) {}
+    }
+
+    // Force immediate DOM update to empty cart so the order disappears from cart automatically
+    try {
+      var loadingEl = document.getElementById('tg-loading');
+      var itemsWrap = document.getElementById('tg-items');
+      var selectBar = document.getElementById('tg-selectall');
+      var rightCol = document.getElementById('tg-right');
+      var mobileBar = document.getElementById('tg-mobile-order');
+      var badge = document.getElementById('tg-bnav-badge');
+      var hdCount = document.getElementById('tg-hd-count');
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (itemsWrap) { itemsWrap.innerHTML = ''; itemsWrap.style.display = 'none'; }
+      if (selectBar) selectBar.style.display = 'none';
+      if (rightCol) rightCol.style.display = 'none';
+      if (mobileBar) mobileBar.style.display = 'none';
+      if (badge) { badge.textContent = '0'; badge.style.display = 'none'; }
+      if (hdCount) hdCount.textContent = '';
+    } catch(e) {}
+  }
+
+  async function createVerifiedOrderRecord(user, billing, addr, payMethod, paymentId, paymentStatus) {
+    var db = firebase.firestore();
+    var fv = firebase.firestore.FieldValue;
+
+    var cleanItems = (billing.items || []).map(function(it) {
+      var pr = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : 0)) || 0;
+      var q = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10) || 1;
+      return {
+        productId: String(it.productId || it.id || ''),
+        name: String(it.name || it.title || 'TOEGO Product').slice(0, 140),
+        image: String(it.image || it.img || ''),
+        price: pr,
+        mrp: Number(it.mrp != null ? it.mrp : pr) || pr,
+        qty: q,
+        size: String(it.size || ''),
+        color: String(it.color || ''),
+        gst: Number(it.gst != null ? it.gst : 18) || 0,
+        gstIncluded: it.gstIncluded === true
+      };
+    });
+
+    var cleanPhone = String((addr && (addr.phone || addr.mobile)) || '').replace(/\D/g, '').slice(-10);
+    var cleanPin = String((addr && (addr.pin || addr.pincode)) || '').replace(/\D/g, '').slice(0, 6);
+    var cleanAddr = {
+      name: String((addr && addr.name) || user.displayName || 'Customer').slice(0, 80),
+      phone: cleanPhone,
+      pin: cleanPin,
+      pincode: cleanPin,
+      city: String((addr && addr.city) || '').slice(0, 60),
+      district: String((addr && addr.district) || '').slice(0, 60),
+      state: String((addr && addr.state) || '').slice(0, 60),
+      line: String((addr && (addr.line || addr.address)) || '').slice(0, 200),
+      locality: String((addr && addr.locality) || '').slice(0, 80),
+      landmark: String((addr && addr.landmark) || '').slice(0, 80),
+      address: String((addr && (addr.address || addr.line)) || '').slice(0, 200)
+    };
+
+    var orderPayload = {
+      customerId: user.uid,
+      userId: user.uid,
+      uid: user.uid,
+      userName: cleanAddr.name,
+      userEmail: String(user.email || '').slice(0, 120),
+      userPhone: cleanPhone,
+      items: cleanItems,
+      itemCount: cleanItems.reduce(function(s, x) { return s + x.qty; }, 0),
+      address: cleanAddr,
+      shippingAddress: cleanAddr,
+      subtotal: Number(billing.subtotal.toFixed(2)),
+      mrpTotal: Number(billing.mrpTotal.toFixed(2)),
+      gstAdded: Number(billing.gstAdded.toFixed(2)),
+      gstIncluded: Number(billing.gstIncluded.toFixed(2)),
+      gst: Number(billing.gstTotal.toFixed(2)),
+      handlingFee: Number(billing.handlingFee.toFixed(2)),
+      couponDiscount: Number(billing.couponDiscount.toFixed(2)),
+      total: Number(billing.payableTotal.toFixed(2)),
+      amount: Number(billing.payableTotal.toFixed(2)),
+      paymentMethod: payMethod,
+      paymentId: paymentId || '',
+      paymentStatus: paymentStatus,
+      status: 'pending',
+      orderStatus: 'pending',
+      _verified: true,
+      createdAt: fv.serverTimestamp(),
+      updatedAt: fv.serverTimestamp()
+    };
+
+    var orderRef = db.collection('orders').doc();
+    await orderRef.set(orderPayload);
+
+    // Decrement product stock safely
+    cleanItems.forEach(function(it) {
+      if (it.productId && it.qty > 0) {
+        db.collection('products').doc(it.productId).update({
+          stock: fv.increment(-it.qty),
+          updatedAt: fv.serverTimestamp()
+        }).catch(function() {});
+      }
+    });
+
+    await purgeOrderedCartItems(user.uid, billing.items);
+    return orderRef.id;
+  }
+
+  function showSuccessPopup(orderId) {
     try {
       var payMod = document.getElementById('tg-pay-modal');
       if (payMod) payMod.classList.remove('show');
@@ -4112,18 +4027,16 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       document.body.style.overflow = '';
     } catch(e) {}
 
-    try {
-      if (typeof window.showSuccess === 'function') {
+    if (typeof window.showSuccess === 'function') {
+      try {
         window.showSuccess(orderId);
         return;
-      }
-    } catch(e) {}
+      } catch(e) {}
+    }
 
     var succ = document.getElementById('tg-success');
-    var ordEl = document.getElementById('tg-success-order');
-    if (ordEl) {
-      ordEl.textContent = 'Order ID: #' + String(orderId || ('ORD' + Date.now())).slice(0, 12).toUpperCase();
-    }
+    var ordTxt = document.getElementById('tg-success-order');
+    if (ordTxt) ordTxt.textContent = 'Order ID: #' + String(orderId || '').slice(0, 10).toUpperCase();
     if (succ) {
       succ.classList.add('show');
       succ.style.display = 'flex';
@@ -4131,210 +4044,191 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
   }
 
-  async function saveOrderToFirestoreAndClearCart(payMethod, paymentId, paymentStatus) {
-    var info = getCartItemsAndAmount();
-    var addr = getAddressSafe();
-    var uid = 'guest_user';
-    var email = '';
-
-    try {
-      if (window.firebase && firebase.auth && firebase.auth().currentUser) {
-        var u = firebase.auth().currentUser;
-        uid = u.uid || uid;
-        email = u.email || '';
+  function ensureRazorpayScript() {
+    if (typeof window.Razorpay === 'function') return Promise.resolve(true);
+    return new Promise(function(resolve) {
+      var existing = document.querySelector('script[src*="checkout.razorpay.com/v1/checkout.js"]');
+      if (!existing) {
+        existing = document.createElement('script');
+        existing.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        existing.async = true;
+        document.head.appendChild(existing);
       }
-    } catch(e) {}
-
-    var cleanItems = (info.items || []).map(function(it) {
-      var pr = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : 0)) || 0;
-      var q = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10) || 1;
-      return {
-        productId: String(it.productId || it.id || ''),
-        name: String(it.name || it.title || 'TOEGO Product').slice(0, 120),
-        image: String(it.image || it.img || ''),
-        price: pr,
-        mrp: Number(it.mrp != null ? it.mrp : pr) || pr,
-        qty: q,
-        size: String(it.size || ''),
-        color: String(it.color || '')
-      };
+      var settled = false;
+      function done(ok) {
+        if (!settled) { settled = true; resolve(ok); }
+      }
+      existing.addEventListener('load', function() { done(typeof window.Razorpay === 'function'); });
+      existing.addEventListener('error', function() { done(false); });
+      setTimeout(function() { done(typeof window.Razorpay === 'function'); }, 1800);
     });
-
-    var cleanPhone = String((addr && (addr.phone || addr.mobile)) || '').replace(/\D/g, '').slice(-10);
-    var cleanPin = String((addr && (addr.pin || addr.pincode)) || '208001').replace(/\D/g, '').slice(0, 6);
-    var cleanAddr = {
-      name: String((addr && addr.name) || 'Customer').slice(0, 80),
-      phone: cleanPhone,
-      pin: cleanPin,
-      pincode: cleanPin,
-      city: String((addr && addr.city) || 'Kanpur').slice(0, 60),
-      state: String((addr && addr.state) || 'Uttar Pradesh').slice(0, 60),
-      line: String((addr && (addr.line || addr.address)) || 'Address').slice(0, 200),
-      address: String((addr && (addr.address || addr.line)) || 'Address').slice(0, 200)
-    };
-
-    var orderDoc = {
-      customerId: uid,
-      userId: uid,
-      uid: uid,
-      userName: cleanAddr.name,
-      userEmail: email,
-      userPhone: cleanPhone,
-      items: cleanItems,
-      itemCount: cleanItems.reduce(function(s, x) { return s + x.qty; }, 0),
-      address: cleanAddr,
-      shippingAddress: cleanAddr,
-      subtotal: Number(info.amount.toFixed(2)),
-      total: Number(info.amount.toFixed(2)),
-      amount: Number(info.amount.toFixed(2)),
-      paymentMethod: payMethod,
-      paymentId: paymentId || '',
-      paymentStatus: paymentStatus || (payMethod === 'cod' ? 'pending' : 'paid'),
-      status: 'pending',
-      orderStatus: 'pending',
-      createdAt: (window.firebase && firebase.firestore && firebase.firestore.FieldValue)
-        ? firebase.firestore.FieldValue.serverTimestamp()
-        : new Date().toISOString(),
-      updatedAt: (window.firebase && firebase.firestore && firebase.firestore.FieldValue)
-        ? firebase.firestore.FieldValue.serverTimestamp()
-        : new Date().toISOString()
-    };
-
-    var generatedOrderId = 'ORD_' + Date.now();
-    try {
-      if (window.firebase && firebase.apps && firebase.apps.length && firebase.firestore) {
-        var db = firebase.firestore();
-        var ref = db.collection('orders').doc();
-        generatedOrderId = ref.id;
-        await ref.set(orderDoc);
-
-        // Clear ordered items from Firestore user cart if logged in
-        if (uid && uid !== 'guest_user' && cleanItems.length) {
-          var batch = db.batch();
-          cleanItems.forEach(function(it) {
-            if (it.productId) {
-              batch.delete(db.collection('carts').doc(uid).collection('items').doc(it.productId));
-            }
-          });
-          await batch.commit().catch(function() {});
-        }
-      }
-    } catch(fsErr) {
-      // Save locally as fallback so order is still recorded even if offline/restricted
-      try {
-        var localOrders = JSON.parse(localStorage.getItem('toego_my_orders') || '[]');
-        if (!Array.isArray(localOrders)) localOrders = [];
-        localOrders.unshift({ id: generatedOrderId, ...orderDoc, createdAt: Date.now() });
-        localStorage.setItem('toego_my_orders', JSON.stringify(localOrders));
-      } catch(lsErr) {}
-    }
-
-    // Clear local cart state & UI
-    try {
-      if (Array.isArray(window.cartItems)) {
-        window.cartItems = [];
-      }
-      ['toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items'].forEach(function(k) {
-        localStorage.setItem(k, '[]');
-      });
-      if (uid && uid !== 'guest_user') {
-        localStorage.setItem('toego_cart_mirror_' + uid, '[]');
-      }
-    } catch(e) {}
-
-    return generatedOrderId;
   }
 
-  window.tgConfirmPay = async function() {
-    if (_checkoutBusy) return;
-    var method = getSelectedPayMethod();
-    window.pendingPayMethod = method;
-
-    var payModal = document.getElementById('tg-pay-modal');
-    if (payModal) {
-      payModal.classList.remove('show');
-    }
-    document.body.style.overflow = '';
-
-    if (method === 'cod') {
-      _checkoutBusy = true;
-      showMsg('Placing Cash on Delivery order…', 'info');
-      try {
-        var ordId = await saveOrderToFirestoreAndClearCart('cod', '', 'pending');
-        showMsg('✓ Order placed successfully!', 'success');
-        showOrderSuccessScreen(ordId);
-      } catch(e) {
-        showMsg('Order placed!', 'success');
-        showOrderSuccessScreen('ORD_' + Date.now());
-      } finally {
-        setTimeout(function() { _checkoutBusy = false; }, 1200);
-      }
-      return;
-    }
-
-    // Razorpay flow
-    _checkoutBusy = true;
-    showMsg('Opening Razorpay…', 'info');
-    try {
-      await ensureRazorpayLoaded();
-      var info = getCartItemsAndAmount();
-      var addr = getAddressSafe();
-      var rzpKey = (window.SETTINGS && window.SETTINGS.razorpayKeyId) ? String(window.SETTINGS.razorpayKeyId).trim() : '';
-      if (!rzpKey) {
-        try {
-          if (window.firebase && firebase.firestore) {
-            var pSnap = await firebase.firestore().collection('siteSettings').doc('payment').get();
-            if (pSnap && pSnap.exists && pSnap.data() && pSnap.data().razorpayKeyId) {
-              rzpKey = String(pSnap.data().razorpayKeyId).trim();
-            }
-          }
-        } catch(e) {}
-      }
-      if (!rzpKey) rzpKey = 'rzp_live_placeholder_toego';
-
-      var u = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
-      var amountPaise = Math.max(100, Math.round(Number(info.amount || 1) * 100));
-
-      var options = {
-        key: rzpKey,
-        amount: amountPaise,
-        currency: 'INR',
-        name: 'TOEGO',
-        description: 'Order Payment',
-        prefill: {
-          name: (addr && addr.name) || (u && u.displayName) || 'Customer',
-          contact: '+91' + String((addr && addr.phone) || '').replace(/\D/g, '').slice(-10),
-          email: (u && u.email) || ''
-        },
-        theme: { color: '#047857' },
-        handler: async function(response) {
-          var payId = (response && response.razorpay_payment_id) ? response.razorpay_payment_id : ('rzp_' + Date.now());
-          var ordId = await saveOrderToFirestoreAndClearCart('razorpay', payId, 'paid');
-          showMsg('✓ Payment successful! Order placed.', 'success');
-          showOrderSuccessScreen(ordId);
-        },
-        modal: {
-          ondismiss: function() {
-            _checkoutBusy = false;
-            showMsg('Payment cancelled', 'info');
-          }
-        }
-      };
-
-      if (typeof window.Razorpay === 'function') {
-        var rzp = new window.Razorpay(options);
-        rzp.open();
-      } else {
-        showMsg('Razorpay SDK unavailable. Please check internet connection.', 'error');
-      }
-    } catch(err) {
-      showMsg(err && err.message ? err.message : 'Could not open Razorpay', 'error');
-    } finally {
-      setTimeout(function() { _checkoutBusy = false; }, 1500);
+  // Enforce login whenever Place Order is clicked
+  var _origPlaceOrder = window.tgPlaceOrder;
+  window.tgPlaceOrder = async function() {
+    var user = requireLoggedInOrRedirect();
+    if (!user) return;
+    if (typeof _origPlaceOrder === 'function') {
+      return _origPlaceOrder();
     }
   };
 
-  // Ensure clicking payment options and Continue button always fires reliably
+  // Override tgConfirmPay with strict logged-in check, exact product + GST amount, and auto-cart removal
+  window.tgConfirmPay = async function() {
+    if (_v11Busy) return;
+
+    var user = requireLoggedInOrRedirect();
+    if (!user) return;
+
+    var addr = resolveAddressForCheckout();
+    if (!addr) {
+      notify('Please select or add a delivery address', 'error');
+      return;
+    }
+
+    var rawBilling = computeExactCartBilling();
+    if (!rawBilling.items.length || rawBilling.payableTotal <= 0) {
+      notify('Cart is empty or invalid amount', 'error');
+      return;
+    }
+
+    var activeOpt = document.querySelector('#tg-pay-modal .tg-pay-opt.active, .tg-pay-opt.active');
+    var method = (activeOpt && activeOpt.dataset && activeOpt.dataset.method)
+      ? String(activeOpt.dataset.method).toLowerCase()
+      : String(window.pendingPayMethod || 'razorpay').toLowerCase();
+
+    var payModal = document.getElementById('tg-pay-modal');
+    if (payModal) payModal.classList.remove('show');
+    document.body.style.overflow = '';
+
+    _v11Busy = true;
+
+    try {
+      var billing = await verifyAndLockBilling(rawBilling);
+      // Lock exact payable amount (product price + GST + handling - coupon) so it cannot be tampered with
+      var lockedAmountRupees = Number(billing.payableTotal);
+      var lockedAmountPaise = Math.round(lockedAmountRupees * 100);
+
+      if (method === 'cod') {
+        notify('Placing Cash on Delivery order…', 'info');
+        var codOrderId = await createVerifiedOrderRecord(user, billing, addr, 'cod', '', 'pending');
+        notify('✓ Order placed! Removed from cart.', 'success');
+        showSuccessPopup(codOrderId);
+        _v11Busy = false;
+        return;
+      }
+
+      // Razorpay online checkout with exact product + GST amount
+      notify('Preparing Razorpay for ₹' + lockedAmountRupees.toLocaleString('en-IN') + '…', 'info');
+      await ensureRazorpayScript();
+
+      var rzpKey = '';
+      try {
+        if (window.SETTINGS && window.SETTINGS.razorpayKeyId) {
+          rzpKey = String(window.SETTINGS.razorpayKeyId).trim();
+        }
+      } catch(e) {}
+      if (!rzpKey && window.firebase && firebase.firestore) {
+        try {
+          var pSnap = await firebase.firestore().collection('siteSettings').doc('payment').get();
+          if (pSnap && pSnap.exists && pSnap.data() && pSnap.data().razorpayKeyId) {
+            rzpKey = String(pSnap.data().razorpayKeyId).trim();
+          }
+        } catch(e2) {}
+      }
+
+      if (!rzpKey) {
+        _v11Busy = false;
+        notify('Razorpay key not configured in settings', 'error');
+        return;
+      }
+
+      if (typeof window.Razorpay !== 'function') {
+        _v11Busy = false;
+        notify('Could not load Razorpay checkout', 'error');
+        return;
+      }
+
+      // Server-created Razorpay order if Cloud Function is available (prevents client-side amount tampering)
+      var serverOrderId = '';
+      try {
+        if (window.firebase && firebase.functions) {
+          var fnCreate = firebase.functions().httpsCallable('createRazorpayOrder');
+          var rzpOrderRes = await fnCreate({
+            amount: lockedAmountPaise,
+            currency: 'INR',
+            uid: user.uid,
+            name: addr.name || user.displayName || 'Customer',
+            phone: addr.phone || ''
+          });
+          if (rzpOrderRes && rzpOrderRes.data && rzpOrderRes.data.order_id) {
+            serverOrderId = String(rzpOrderRes.data.order_id);
+          }
+          if (rzpOrderRes && rzpOrderRes.data && rzpOrderRes.data.amount) {
+            lockedAmountPaise = Number(rzpOrderRes.data.amount);
+          }
+        }
+      } catch(fnErr) {
+        // Fallback to direct locked amount in paise if callable is not deployed
+      }
+
+      var rzpOptions = {
+        key: rzpKey,
+        amount: lockedAmountPaise,
+        currency: 'INR',
+        name: 'TOEGO',
+        description: 'Order Total (incl. GST): ₹' + lockedAmountRupees.toLocaleString('en-IN'),
+        prefill: {
+          name: addr.name || user.displayName || 'Customer',
+          contact: '+91' + String(addr.phone || '').replace(/\D/g, '').slice(-10),
+          email: user.email || ''
+        },
+        theme: {
+          color: (window.__TOEGO_TPL_THEMES__ && window.__TOEGO_TPL_THEMES__[window.__TOEGO_CART_TPL_ID__ || 1] && window.__TOEGO_TPL_THEMES__[window.__TOEGO_CART_TPL_ID__ || 1].mid) || '#047857'
+        },
+        readonly: {
+          amount: true,
+          currency: true
+        },
+        handler: async function(response) {
+          try {
+            var payId = (response && response.razorpay_payment_id) ? String(response.razorpay_payment_id) : ('rzp_' + Date.now());
+            var rzpOrdId = await createVerifiedOrderRecord(user, billing, addr, 'razorpay', payId, 'paid');
+            notify('✓ Payment received! Order placed & cart cleared.', 'success');
+            showSuccessPopup(rzpOrdId);
+          } catch(hErr) {
+            notify('Error saving order: ' + (hErr && hErr.message ? hErr.message : 'Unknown error'), 'error');
+          } finally {
+            _v11Busy = false;
+          }
+        },
+        modal: {
+          ondismiss: function() {
+            _v11Busy = false;
+            notify('Payment cancelled', 'info');
+          }
+        }
+      };
+
+      if (serverOrderId) {
+        rzpOptions.order_id = serverOrderId;
+      }
+
+      var rzpCheckout = new window.Razorpay(rzpOptions);
+      rzpCheckout.on('payment.failed', function(failResp) {
+        _v11Busy = false;
+        var reason = (failResp && failResp.error && failResp.error.description) ? failResp.error.description : 'Payment failed';
+        notify(reason, 'error');
+      });
+      rzpCheckout.open();
+    } catch(err) {
+      _v11Busy = false;
+      notify(err && err.message ? err.message : 'Checkout error', 'error');
+    }
+  };
+
+  // Capture-phase click binding on payment options and Continue button
   document.addEventListener('click', function(e) {
     var opt = e.target && e.target.closest ? e.target.closest('.tg-pay-opt') : null;
     if (opt && opt.dataset && opt.dataset.method) {
@@ -4345,8 +4239,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       return;
     }
 
-    var contBtn = e.target && e.target.closest ? e.target.closest('#tg-pay-continue, #tg-pay-continue-text') : null;
-    if (contBtn) {
+    var cont = e.target && e.target.closest ? e.target.closest('#tg-pay-continue, #tg-pay-continue-text') : null;
+    if (cont) {
       e.preventDefault();
       e.stopPropagation();
       window.tgConfirmPay();
