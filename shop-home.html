@@ -12080,7 +12080,7 @@
       _spotRotateTimer = setInterval(cycleSpotSlowly, 5200);
     }
 
-    window.tgOpenFloatSpotlightProduct = function() {
+    window.tgOpenFloatSpotlightProduct = function() { if (window.__TG_POPUP_DRAGGED__) return;
       var item = window.__TG_ACTIVE_SPOTLIGHT__ || (_spotlightList && _spotlightList[0]);
       if (item && item.link) window.location.href = item.link;
     };
@@ -13344,14 +13344,11 @@
     }
   })();
   
-    /* Direct Instant Page Open on Navigation Bar Click (Zero Toast / Zero "Page loaded" Message) */
+    /* Smooth Instant Home & Navigation Handling (No Reload Flash on Home Click) */
     (function bindInstantDirectNav() {
-      function goDirect(href) {
-        if (!href || href === '#') return false;
-        if (/^mailto:|^tel:|^javascript:/i.test(href)) return false;
-        var resolved = (typeof window.tgResolvePageUrl === 'function') ? window.tgResolvePageUrl(href) : href;
-        window.location.assign(resolved);
-        return true;
+      function isSameHomeTarget(href) {
+        var clean = String(href || '').split('#')[0].split('?')[0].toLowerCase();
+        return clean === 'shop-home.html' || clean === 'shop.html' || clean === 'index.html' || clean === './' || clean === '/';
       }
       document.addEventListener('click', function(e) {
         var navLink = e.target && e.target.closest ? e.target.closest('.tg-mbnav a[href], .tg-bnav a[href], nav[aria-label="Bottom Navigation"] a[href]') : null;
@@ -13361,7 +13358,16 @@
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-        goDirect(href);
+
+        if (isSameHomeTarget(href)) {
+          document.querySelectorAll('.tg-mbnav-item').forEach(function(it) {
+            it.classList.toggle('active', it.getAttribute('data-nav') === 'home');
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        var resolved = (typeof window.tgResolvePageUrl === 'function') ? window.tgResolvePageUrl(href) : href;
+        window.location.assign(resolved);
       }, true);
     })();
 
@@ -13701,6 +13707,7 @@
   };
 
   renderAll();
+  if (typeof window.tgRefreshInterleavedSaleBanners === 'function') setTimeout(window.tgRefreshInterleavedSaleBanners, 250);
   setTimeout(function() {
     if (window.__TG_DB__) {
       try {
@@ -13715,6 +13722,291 @@
   }, 1600);
 })();
 </script>
+
+<!-- ==================== TOEGO V9: INTERLEAVED SALE BANNERS + DRAGGABLE SPOTLIGHT POPUP ==================== -->
+<style id="toego-v9-interleaved-banners-drag-css">
+  .tg-inline-sale-banner {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    min-height: 76px;
+    border-radius: 18px !important;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    background: linear-gradient(110deg, var(--tg-hero-top, #1d4ed8) 0%, var(--tg-hero-mid, #2563eb) 58%, #0f172a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    gap: 10px;
+    margin: 4px 0;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+  }
+  .tg-inline-sale-banner img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .tg-inline-sale-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.36) 100%);
+    z-index: 1;
+  }
+  .tg-inline-sale-body {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .tg-inline-sale-badge {
+    display: inline-block;
+    width: fit-content;
+    background: #e11d48;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .tg-inline-sale-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tg-inline-sale-sub {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fde047;
+  }
+  .tg-inline-sale-cta {
+    position: relative;
+    z-index: 2;
+    background: var(--tg-fest-accent, #ffe500);
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 7px 13px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Draggable Spotlight Popup Product Card (User Can Drag Anywhere with Finger or Mouse) */
+  #tg-float-prod-card.tg-draggable-popup {
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    animation: none !important;
+    cursor: grab !important;
+  }
+  #tg-float-prod-card.tg-draggable-popup.is-dragging {
+    cursor: grabbing !important;
+    box-shadow: 0 20px 42px rgba(15, 23, 42, 0.42), 0 0 0 2px #ffffff !important;
+    transform: scale(1.04) !important;
+  }
+</style>
+
+<script id="toego-v9-interleaved-banners-drag-js">
+(function() {
+  var RS_KEY = 'toego_rec_sale_banners_v1';
+  var POS_KEY = 'toego_float_popup_pos_v1';
+  var DEFAULTS = [
+    { id: 'rs_1', badge: 'FLASH SALE', title: 'Men & Women Comfort Footwear', sub: 'Flat 50% OFF · Express Dispatch', cta: 'Shop Now', link: 'https://toego.in/products.html?sale=50', img: '' },
+    { id: 'rs_2', badge: 'TOP PICK', title: 'Genuine Leather Flip Wallets', sub: 'Extra ₹50 OFF on UPI Payments', cta: 'Explore', link: 'https://toego.in/products.html?category=wallets', img: '' }
+  ];
+
+  function loadBanners() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(RS_KEY) || 'null');
+      if (Array.isArray(raw) && raw.length) return raw;
+    } catch(e) {}
+    return DEFAULTS.slice();
+  }
+
+  function buildBannerHtml(b) {
+    var imgTag = b.img ? '<img src="' + b.img + '" alt="">' : '';
+    var safeLink = (b.link || 'https://toego.in/products.html?sale=50').replace(/'/g, '');
+    return '<div class="tg-inline-sale-banner" onclick="location.href=\'' + safeLink + '\'">' +
+      imgTag +
+      '<div class="tg-inline-sale-scrim"></div>' +
+      '<div class="tg-inline-sale-body">' +
+        '<span class="tg-inline-sale-badge">' + (b.badge || 'SALE') + '</span>' +
+        '<div class="tg-inline-sale-title">' + (b.title || 'Special Offer') + '</div>' +
+        '<div class="tg-inline-sale-sub">' + (b.sub || '') + '</div>' +
+      '</div>' +
+      '<span class="tg-inline-sale-cta">' + (b.cta || 'Shop Now') + ' ›</span>' +
+    '</div>';
+  }
+
+  function injectBannersBetweenProducts() {
+    var topWrap = document.getElementById('tgRecSaleBanners');
+    if (topWrap) {
+      topWrap.style.display = 'none';
+      topWrap.innerHTML = '';
+    }
+
+    var grid = document.getElementById('fkProductFeedGrid');
+    if (!grid) return;
+
+    // Remove previously injected inline banners before placing fresh
+    grid.querySelectorAll('.tg-inline-sale-banner').forEach(function(el) { el.remove(); });
+
+    var cards = Array.prototype.slice.call(grid.children).filter(function(c) {
+      return !c.classList || !c.classList.contains('tg-inline-sale-banner');
+    });
+    if (!cards.length) return;
+
+    var banners = loadBanners();
+    if (!banners.length) return;
+
+    // Place banner #1 after ~4 products and banner #2 further down after ~10 products (spread cleanly between products)
+    var slots = [4, 10, 16];
+    banners.forEach(function(b, idx) {
+      var posIdx = slots[idx] !== undefined ? slots[idx] : (4 + idx * 6);
+      var html = buildBannerHtml(b);
+      var temp = document.createElement('div');
+      temp.innerHTML = html.trim();
+      var bannerNode = temp.firstChild;
+
+      if (posIdx < cards.length && cards[posIdx] && cards[posIdx].parentNode === grid) {
+        grid.insertBefore(bannerNode, cards[posIdx]);
+      } else {
+        grid.appendChild(bannerNode);
+      }
+    });
+  }
+
+  // Expose banner placement refresher
+  window.tgRefreshInterleavedSaleBanners = injectBannersBetweenProducts;
+
+  // Observe product grid updates once
+  var feedGrid = document.getElementById('fkProductFeedGrid');
+  if (feedGrid && typeof MutationObserver !== 'undefined') {
+    var _debTimer = null;
+    new MutationObserver(function() {
+      if (_debTimer) clearTimeout(_debTimer);
+      _debTimer = setTimeout(injectBannersBetweenProducts, 120);
+    }).observe(feedGrid, { childList: true });
+  }
+  setTimeout(injectBannersBetweenProducts, 300);
+
+  // ==================== DRAGGABLE POPUP PRODUCT CARD (FINGER TOUCH + MOUSE) ====================
+  (function initDraggableSpotlightPopup() {
+    var card = document.getElementById('tg-float-prod-card');
+    if (!card) return;
+    card.classList.add('tg-draggable-popup');
+
+    function clampPos(left, top) {
+      var w = card.offsetWidth || 118;
+      var h = card.offsetHeight || 150;
+      var vw = window.innerWidth || 390;
+      var vh = window.innerHeight || 844;
+      var maxLeft = Math.max(8, vw - w - 8);
+      var maxTop = Math.max(12, vh - h - 78);
+      return {
+        left: Math.min(maxLeft, Math.max(8, left)),
+        top: Math.min(maxTop, Math.max(12, top))
+      };
+    }
+
+    function applySavedPos() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          var c = clampPos(saved.left, saved.top);
+          card.style.left = c.left + 'px';
+          card.style.top = c.top + 'px';
+          card.style.right = 'auto';
+          card.style.bottom = 'auto';
+        }
+      } catch(e) {}
+    }
+    applySavedPos();
+    window.addEventListener('resize', applySavedPos, { passive: true });
+
+    var startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    var dragging = false;
+    var movedDist = 0;
+    window.__TG_POPUP_DRAGGED__ = false;
+
+    function getPt(e) {
+      if (e.touches && e.touches.length) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (e.changedTouches && e.changedTouches.length) return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function onStart(e) {
+      if (e.target && e.target.closest && e.target.closest('.tg-float-prod-close')) return;
+      var pt = getPt(e);
+      var rect = card.getBoundingClientRect();
+      startX = pt.x;
+      startY = pt.y;
+      origLeft = rect.left;
+      origTop = rect.top;
+      movedDist = 0;
+      dragging = true;
+      window.__TG_POPUP_DRAGGED__ = false;
+      card.style.left = origLeft + 'px';
+      card.style.top = origTop + 'px';
+      card.style.right = 'auto';
+      card.style.bottom = 'auto';
+      card.classList.add('is-dragging');
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      var pt = getPt(e);
+      var dx = pt.x - startX;
+      var dy = pt.y - startY;
+      movedDist = Math.hypot(dx, dy);
+      if (movedDist > 5) {
+        window.__TG_POPUP_DRAGGED__ = true;
+        if (e.cancelable) e.preventDefault();
+        var c = clampPos(origLeft + dx, origTop + dy);
+        card.style.left = c.left + 'px';
+        card.style.top = c.top + 'px';
+      }
+    }
+
+    function onEnd() {
+      if (!dragging) return;
+      dragging = false;
+      card.classList.remove('is-dragging');
+      if (window.__TG_POPUP_DRAGGED__) {
+        try {
+          var rect = card.getBoundingClientRect();
+          localStorage.setItem(POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+        } catch(e) {}
+        setTimeout(function() { window.__TG_POPUP_DRAGGED__ = false; }, 180);
+      }
+    }
+
+    card.addEventListener('touchstart', onStart, { passive: true });
+    document.addEventListener('touchmove', onMove, { passive: false });
+    document.addEventListener('touchend', onEnd, { passive: true });
+
+    card.addEventListener('mousedown', onStart);
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onEnd);
+  })();
+})();
+</script>
+<!-- ==================== END TOEGO V9 INTERLEAVED BANNERS + DRAGGABLE POPUP ==================== -->
 <!-- ==================== END RECOMMENDED SALE BANNERS JS ==================== -->
 
 
@@ -15302,7 +15594,7 @@
     var f = document.getElementById('fkFestRevealWrap') || document.getElementById('tgGsTitle');
     if (f) new MutationObserver(lockWhiteFestivalText).observe(f, { childList: true, subtree: true, characterData: true, attributes: true });
   }
-  setInterval(applyAll, 450);
+  setInterval(function() { if (!document.hidden) applyAll(); }, 3000);
 })();
 </script>
 <!-- ==================== END TOEGO V5 DIRECT FIX ==================== -->
@@ -15444,7 +15736,7 @@
   }
 
   attachBannerSwipe();
-  setInterval(attachBannerSwipe, 500);
+  setInterval(function() { if (!document.hidden) attachBannerSwipe(); }, 3000);
 })();
 </script>
 <!-- ==================== END TOEGO V6 BANNER SLIDER FIX ==================== -->
@@ -15525,6 +15817,69 @@
   }
 </style>
 <!-- ==================== END TOEGO V7 RESPONSIVE FIX ==================== -->
+
+
+<!-- ==================== TOEGO V8: ULTRA-SMOOTH SCROLL + INSTANT HOME + ZERO LAG ==================== -->
+<style id="toego-v8-smooth-scroll-css">
+  html, body {
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-y: none !important;
+  }
+  #tg-meesho,
+  .fk-hero-zone,
+  .tg-mmain,
+  .fk-strip-card,
+  .fk-five-bento-card,
+  .fk-upcoming-wrap,
+  .fk-feed-sec,
+  .fk-pcard,
+  .fk-up-card,
+  .fk-checker-tile,
+  .tg-rounded-banner-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    will-change: auto;
+  }
+  .fk-pcard,
+  .fk-up-card,
+  .fk-checker-tile {
+    transform: translateZ(0);
+    transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+  }
+  .tg-mbnav.bk-nav-bar {
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    will-change: transform !important;
+    backface-visibility: hidden !important;
+  }
+  @media (min-width: 1200px) {
+    .tg-mbnav.bk-nav-bar {
+      transform: translate3d(-50%, 0, 0) !important;
+      -webkit-transform: translate3d(-50%, 0, 0) !important;
+    }
+  }
+</style>
+
+<script id="toego-v8-smooth-scroll-js">
+(function() {
+  var _isScrolling = false;
+  var _scrollReleaseTimer = null;
+
+  window.addEventListener('scroll', function() {
+    if (!_isScrolling) {
+      _isScrolling = true;
+      document.documentElement.classList.add('tg-user-scrolling');
+    }
+    if (_scrollReleaseTimer) clearTimeout(_scrollReleaseTimer);
+    _scrollReleaseTimer = setTimeout(function() {
+      _isScrolling = false;
+      document.documentElement.classList.remove('tg-user-scrolling');
+    }, 140);
+  }, { passive: true });
+})();
+</script>
+<!-- ==================== END TOEGO V8 SMOOTH SCROLL ==================== -->
 
 </body>
 </html>
