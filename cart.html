@@ -1561,6 +1561,19 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
 
     if (loading) loading.style.display = 'none';
+    try {
+      window.cartItems = cartItems;
+      window.selectedIds = selectedIds;
+      window.SETTINGS = SETTINGS;
+      window.SELLER_GLOBAL = SELLER_GLOBAL;
+      window.appliedCoupon = appliedCoupon;
+      window.pendingAddress = pendingAddress;
+      window.pendingPayMethod = pendingPayMethod;
+      window.calcTotals = calcTotals;
+      window.tgVerifyCartServerSide = tgVerifyCartServerSide;
+      window.showSuccess = showSuccess;
+      window.toast = toast;
+    } catch(e) {}
 
     if (!cartItems.length) {
       if (itemsWrap) { itemsWrap.style.display = 'none'; itemsWrap.innerHTML = ''; }
@@ -2694,7 +2707,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         : 'Cash on Delivery locked above ₹500';
     }
 
-    pendingPayMethod = (!SETTINGS.razorpayEnabled && codAvailable) ? 'cod' : 'razorpay';
+    pendingPayMethod = (!SETTINGS.razorpayEnabled && codAvailable) ? 'cod' : 'razorpay'; window.pendingPayMethod = pendingPayMethod; window.pendingAddress = pendingAddress;
     document.querySelectorAll('.tg-pay-opt').forEach(el => el.classList.toggle('active', el.dataset.method === pendingPayMethod));
     document.getElementById('tg-pay-modal').classList.add('show');
     document.body.style.overflow = 'hidden';
@@ -2705,7 +2718,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       toast('Cash on Delivery is available only for orders up to ₹500', 'error');
       return;
     }
-    pendingPayMethod = method;
+    pendingPayMethod = method; window.pendingPayMethod = method;
     document.querySelectorAll('.tg-pay-opt').forEach(o => o.classList.remove('active'));
     if (el) el.classList.add('active');
   };
@@ -3682,7 +3695,14 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     } catch(e) {}
 
     if (!items.length) {
-      var keys = ['toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items'];
+      var keys = ['toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items', 'toego_cart_staged_add_v1'];
+      try {
+        var activeUid = (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid)
+          || localStorage.getItem('toego_last_uid')
+          || localStorage.getItem('toego_acc_last_uid')
+          || '';
+        if (activeUid) keys.unshift('toego_cart_mirror_' + activeUid);
+      } catch(e) {}
       for (var i = 0; i < keys.length; i++) {
         try {
           var raw = localStorage.getItem(keys[i]);
@@ -4088,6 +4108,22 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
 
     var rawBilling = computeExactCartBilling();
+    if ((!rawBilling.items.length || rawBilling.payableTotal <= 0) && user && user.uid && window.firebase && firebase.firestore) {
+      try {
+        var liveSnap = await firebase.firestore().collection('carts').doc(user.uid).collection('items').get();
+        if (liveSnap && !liveSnap.empty) {
+          var liveList = [];
+          liveSnap.forEach(function(doc) {
+            var d = doc.data() || {};
+            liveList.push(Object.assign({ id: doc.id, productId: d.productId || doc.id }, d));
+          });
+          if (liveList.length) {
+            window.cartItems = liveList;
+            rawBilling = computeExactCartBilling();
+          }
+        }
+      } catch(e) {}
+    }
     if (!rawBilling.items.length || rawBilling.payableTotal <= 0) {
       notify('Cart is empty or invalid amount', 'error');
       return;
