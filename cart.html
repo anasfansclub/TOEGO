@@ -4240,8 +4240,19 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
           }
         },
         modal: {
+          escape: true,
+          backdropclose: true,
+          confirm_close: false,
+          animation: false,
           ondismiss: function() {
             _v11Busy = false;
+            try {
+              document.querySelectorAll('.razorpay-container, .razorpay-backdrop').forEach(function(el) {
+                if (el && el.parentNode) el.parentNode.removeChild(el);
+              });
+              document.body.style.overflow = '';
+              document.documentElement.style.overflow = '';
+            } catch(e) {}
             notify('Payment cancelled', 'info');
           }
         }
@@ -4282,6 +4293,143 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       window.tgConfirmPay();
     }
   }, true);
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V14: INSTANT RAZORPAY CANCEL + ORDER SUCCESS VOICE ==================== -->
+<script id="toego-cart-v14-cancel-voice-js">
+(function() {
+  'use strict';
+
+  function speakOrderSuccessVoice(orderId) {
+    try {
+      if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+      try { window.speechSynthesis.cancel(); } catch(e) {}
+
+      var msg = 'Aapka order successfully place ho gaya hai. TOEGO se shopping karne ke liye dhanyawad.';
+      var utter = new SpeechSynthesisUtterance(msg);
+      utter.rate = 0.96;
+      utter.pitch = 1.04;
+      utter.volume = 1;
+
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      var preferred = voices.find(function(v) { return /hi[-_]?IN/i.test(v.lang); })
+        || voices.find(function(v) { return /en[-_]?IN/i.test(v.lang); })
+        || voices.find(function(v) { return /hi|india/i.test(v.name || ''); });
+      if (preferred) {
+        utter.voice = preferred;
+        utter.lang = preferred.lang;
+      } else {
+        utter.lang = 'hi-IN';
+      }
+
+      setTimeout(function() {
+        try { window.speechSynthesis.speak(utter); } catch(e) {}
+      }, 180);
+    } catch(e) {}
+  }
+
+  function playSuccessChime() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach(function(freq, i) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.3);
+      });
+    } catch(e) {}
+  }
+
+  function instantCancelCleanup(message) {
+    try {
+      var payMod = document.getElementById('tg-pay-modal');
+      if (payMod) payMod.classList.remove('show');
+      document.body.style.overflow = '';
+      document.body.style.pointerEvents = '';
+      document.documentElement.style.overflow = '';
+    } catch(e) {}
+    try {
+      // Remove any stuck Razorpay backdrop/container immediately
+      document.querySelectorAll('.razorpay-container, .razorpay-backdrop').forEach(function(el) {
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      });
+    } catch(e) {}
+    try {
+      if (typeof window.toast === 'function') {
+        window.toast(message || 'Payment cancelled', 'info');
+      }
+    } catch(e) {}
+  }
+
+  // Wrap Razorpay constructor so closing/cancelling the popup cleans up immediately with zero lag
+  if (typeof window.Razorpay === 'function' && !window.Razorpay.__tgInstantCancelWrapped) {
+    var _OrigRzp = window.Razorpay;
+    function WrappedRzp(options) {
+      options = options || {};
+      options.modal = options.modal || {};
+      var origDismiss = options.modal.ondismiss;
+      options.modal.escape = true;
+      options.modal.backdropclose = true;
+      options.modal.confirm_close = false;
+      options.modal.animation = false;
+      options.modal.ondismiss = function() {
+        instantCancelCleanup('Payment cancelled');
+        if (typeof origDismiss === 'function') {
+          try { origDismiss(); } catch(e) {}
+        }
+      };
+      return new _OrigRzp(options);
+    }
+    WrappedRzp.prototype = _OrigRzp.prototype;
+    WrappedRzp.__tgInstantCancelWrapped = true;
+    window.Razorpay = WrappedRzp;
+  }
+
+  // Hook showSuccess so every successful order (Razorpay or COD) plays chime + voice
+  var _prevShowSuccess = window.showSuccess;
+  window.showSuccess = function(orderId) {
+    if (typeof _prevShowSuccess === 'function') {
+      _prevShowSuccess(orderId);
+    } else {
+      var succ = document.getElementById('tg-success');
+      var ordTxt = document.getElementById('tg-success-order');
+      if (ordTxt) ordTxt.textContent = 'Order ID: #' + String(orderId || '').slice(0, 10).toUpperCase();
+      if (succ) {
+        succ.classList.add('show');
+        succ.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+      }
+    }
+    playSuccessChime();
+    speakOrderSuccessVoice(orderId);
+  };
+
+  // Fallback observer in case #tg-success is opened directly via class toggle
+  var succEl = document.getElementById('tg-success');
+  if (succEl && typeof MutationObserver === 'function') {
+    var lastState = succEl.classList.contains('show');
+    var obs = new MutationObserver(function() {
+      var nowState = succEl.classList.contains('show');
+      if (nowState && !lastState) {
+        playSuccessChime();
+        speakOrderSuccessVoice('');
+      }
+      lastState = nowState;
+    });
+    obs.observe(succEl, { attributes: true, attributeFilter: ['class'] });
+  }
 })();
 </script>
 
