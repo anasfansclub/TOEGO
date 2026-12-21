@@ -2681,5 +2681,330 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 })();
 </script>
 
+
+<!-- ==================== TOEGO ACCOUNT V6: GUARANTEED RED CART BADGE ON NAV + ORDERS / WISHLIST / CART STATS FIX ==================== -->
+<style id="toego-acc-v6-css">
+  /* Force Red Badge on Cart Nav Item Top-Right Edge */
+  nav.tg-mbnav a.tg-mbnav-item[data-nav="cart"],
+  nav.tg-mbnav .tg-mbnav-item[data-nav="cart"],
+  nav.tg-bnav a.tg-bnav-item[href*="cart"],
+  nav.tg-bnav .tg-bnav-item[href*="cart"] {
+    position: relative !important;
+    overflow: visible !important;
+  }
+
+  nav.tg-mbnav .tg-mbnav-item[data-nav="cart"] .tg-mbnav-badge,
+  nav.tg-mbnav .tg-mbnav-item[data-nav="cart"] .tg-bnav-badge,
+  nav.tg-mbnav #tg-cart-badge-m,
+  nav.tg-bnav #tg-cart-badge-m,
+  nav.tg-bnav .tg-bnav-badge {
+    position: absolute !important;
+    top: 2px !important;
+    right: 16% !important;
+    left: auto !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 4px !important;
+    border-radius: 999px !important;
+    background-color: #e11d48 !important;
+    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+    color: #ffffff !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    line-height: 18px !important;
+    text-align: center !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1.5px solid #ffffff !important;
+    box-shadow: 0 2px 8px rgba(225, 29, 72, 0.45) !important;
+    z-index: 999 !important;
+    pointer-events: none !important;
+  }
+
+  nav.tg-mbnav .tg-mbnav-item[data-nav="cart"] .tg-mbnav-badge.tg-badge-zero,
+  nav.tg-mbnav #tg-cart-badge-m.tg-badge-zero,
+  nav.tg-bnav .tg-bnav-badge.tg-badge-zero {
+    display: none !important;
+  }
+
+  /* Ensure top stats card is crisp and legible */
+  .tg-stats {
+    background: #ffffff !important;
+    border-radius: 14px !important;
+    padding: 12px !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
+    border: 1px solid #e5e7eb !important;
+  }
+  .tg-stat-num {
+    font-size: 20px !important;
+    font-weight: 900 !important;
+    color: var(--tg-hero-mid, #047857) !important;
+  }
+</style>
+
+<script id="toego-acc-v6-stats-and-red-cart-js">
+(function() {
+  'use strict';
+
+  var _latestFsCartCount = 0;
+  var _latestFsWishCount = 0;
+  var _latestFsOrdersCount = 0;
+
+  function countCollectionLike(raw) {
+    if (!raw) return 0;
+    try {
+      var parsed = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+      if (typeof parsed === 'number') return isNaN(parsed) || parsed < 0 ? 0 : parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.reduce(function(sum, item) {
+          if (!item) return sum;
+          var q = parseInt(item.qty != null ? item.qty : (item.quantity != null ? item.quantity : 1), 10);
+          return sum + (isNaN(q) || q < 1 ? 1 : q);
+        }, 0);
+      }
+      if (parsed && typeof parsed === 'object') {
+        if (Array.isArray(parsed.items)) return countCollectionLike(parsed.items);
+        if (Array.isArray(parsed.data)) return countCollectionLike(parsed.data);
+        if (Array.isArray(parsed.orders)) return countCollectionLike(parsed.orders);
+        if (Array.isArray(parsed.wishlist)) return countCollectionLike(parsed.wishlist);
+        if (Array.isArray(parsed.ids)) return parsed.ids.length;
+        var keys = Object.keys(parsed).filter(function(k) { return k !== 'time' && k !== 'updatedAt'; });
+        if (keys.length > 0 && typeof parsed[keys[0]] === 'object') return keys.length;
+      }
+    } catch(e) {}
+    return 0;
+  }
+
+  function getLocalCartCount() {
+    var keys = [
+      'toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items',
+      'toego_cart_v1', 'toego_cart_v2', 'toego_cart_v3', 'cart', 'shop_cart'
+    ];
+    var maxCount = 0;
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = localStorage.getItem(keys[i]);
+        if (!v) continue;
+        var c = countCollectionLike(v);
+        if (c > maxCount) maxCount = c;
+      } catch(e) {}
+    }
+    return maxCount;
+  }
+
+  function getLocalWishCount() {
+    var keys = [
+      'toego_wishlist', 'toego_wish_guest', 'tg_wishlist', 'wishlist',
+      'toego_wishlist_items', 'toego_saved_items', 'saved_items'
+    ];
+    var maxCount = 0;
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = localStorage.getItem(keys[i]);
+        if (!v) continue;
+        var c = countCollectionLike(v);
+        if (c > maxCount) maxCount = c;
+      } catch(e) {}
+    }
+    return maxCount;
+  }
+
+  function getLocalOrdersCount() {
+    var ids = new Set();
+    var keys = [
+      'toego_orders_cache', 'toego_my_orders', 'toego_user_orders',
+      'toego_orders', 'my_orders', 'orders'
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var v = localStorage.getItem(keys[i]);
+        if (!v) continue;
+        var p = JSON.parse(v);
+        var arr = Array.isArray(p) ? p : (p && Array.isArray(p.data) ? p.data : (p && Array.isArray(p.orders) ? p.orders : []));
+        arr.forEach(function(item) {
+          if (!item) return;
+          var oid = item.id || item.orderId || item.orderNumber || JSON.stringify(item);
+          ids.add(String(oid));
+        });
+      } catch(e) {}
+    }
+    return ids.size;
+  }
+
+  function ensureCartBadgeElement() {
+    var cartNav = document.querySelector('nav.tg-mbnav .tg-mbnav-item[data-nav="cart"]')
+      || document.querySelector('nav.tg-mbnav a[href*="cart"]')
+      || document.querySelector('nav.tg-bnav a[href*="cart"]');
+    if (!cartNav) return null;
+    var badge = cartNav.querySelector('.tg-mbnav-badge, .tg-bnav-badge, #tg-cart-badge-m');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'tg-cart-badge-m';
+      badge.className = 'tg-mbnav-badge';
+      cartNav.appendChild(badge);
+    }
+    return badge;
+  }
+
+  function syncAllStatsAndRedCartBadge() {
+    var cartCount = Math.max(_latestFsCartCount, getLocalCartCount());
+    var wishCount = Math.max(_latestFsWishCount, getLocalWishCount());
+    var ordersCount = Math.max(_latestFsOrdersCount, getLocalOrdersCount());
+
+    var oEl = document.getElementById('tg-stat-orders');
+    var wEl = document.getElementById('tg-stat-wish');
+    var cEl = document.getElementById('tg-stat-cart');
+    if (oEl) oEl.textContent = String(ordersCount);
+    if (wEl) wEl.textContent = String(wishCount);
+    if (cEl) cEl.textContent = String(cartCount);
+
+    var badgeM = ensureCartBadgeElement();
+    var allBadges = document.querySelectorAll('nav.tg-mbnav #tg-cart-badge-m, nav.tg-mbnav .tg-mbnav-badge, nav.tg-bnav .tg-bnav-badge, #tg-cart-badge');
+    if (badgeM && Array.prototype.indexOf.call(allBadges, badgeM) === -1) {
+      allBadges = Array.prototype.slice.call(allBadges).concat([badgeM]);
+    }
+
+    Array.prototype.forEach.call(allBadges, function(b) {
+      if (!b) return;
+      if (cartCount > 0) {
+        b.textContent = String(cartCount);
+        b.classList.remove('tg-badge-zero', 'is-hidden', 'is-empty');
+        b.style.setProperty('display', 'inline-flex', 'important');
+        b.style.setProperty('background-color', '#e11d48', 'important');
+        b.style.setProperty('color', '#ffffff', 'important');
+      } else {
+        b.textContent = '0';
+        b.classList.add('tg-badge-zero');
+        b.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  var _unsubCartSub = null;
+  var _unsubCartDoc = null;
+  var _unsubWishDoc = null;
+  var _unsubWishSub = null;
+
+  function bindFirestoreRealtimeCounters() {
+    try {
+      if (!window.firebase || !firebase.apps || !firebase.apps.length || !firebase.auth || !firebase.firestore) {
+        return setTimeout(bindFirestoreRealtimeCounters, 180);
+      }
+
+      firebase.auth().onAuthStateChanged(function(user) {
+        [_unsubCartSub, _unsubCartDoc, _unsubWishDoc, _unsubWishSub].forEach(function(fn) {
+          if (typeof fn === 'function') { try { fn(); } catch(e) {} }
+        });
+        _unsubCartSub = _unsubCartDoc = _unsubWishDoc = _unsubWishSub = null;
+
+        if (!user || !user.uid) {
+          _latestFsCartCount = 0;
+          _latestFsWishCount = 0;
+          _latestFsOrdersCount = 0;
+          syncAllStatsAndRedCartBadge();
+          return;
+        }
+
+        var uid = user.uid;
+        var email = (user.email || '').trim();
+        var db = firebase.firestore();
+
+        // 1. Live Cart Items Subcollection (carts/{uid}/items)
+        _unsubCartSub = db.collection('carts').doc(uid).collection('items').onSnapshot(function(snap) {
+          var total = 0;
+          if (snap && snap.forEach) {
+            snap.forEach(function(doc) {
+              var d = doc.data() || {};
+              var q = parseInt(d.qty != null ? d.qty : (d.quantity != null ? d.quantity : 1), 10);
+              total += (isNaN(q) || q < 1 ? 1 : q);
+            });
+          }
+          _latestFsCartCount = total;
+          syncAllStatsAndRedCartBadge();
+        }, function() {});
+
+        // 2. Live Cart Document fallback (carts/{uid})
+        _unsubCartDoc = db.collection('carts').doc(uid).onSnapshot(function(doc) {
+          if (!doc || !doc.exists) return;
+          var d = doc.data() || {};
+          var c = countCollectionLike(d.items || d.cart || d.products || 0);
+          if (c > _latestFsCartCount) {
+            _latestFsCartCount = c;
+            syncAllStatsAndRedCartBadge();
+          }
+        }, function() {});
+
+        // 3. Live Wishlist Document & Subcollection (wishlists/{uid} & wishlists/{uid}/items)
+        _unsubWishDoc = db.collection('wishlists').doc(uid).onSnapshot(function(doc) {
+          if (!doc || !doc.exists) {
+            _latestFsWishCount = 0;
+            syncAllStatsAndRedCartBadge();
+            return;
+          }
+          var d = doc.data() || {};
+          var w = countCollectionLike(d.items || d.products || d.ids || d.list || []);
+          _latestFsWishCount = w;
+          syncAllStatsAndRedCartBadge();
+        }, function() {});
+
+        _unsubWishSub = db.collection('wishlists').doc(uid).collection('items').onSnapshot(function(snap) {
+          if (!snap) return;
+          var sz = snap.size || 0;
+          if (sz > _latestFsWishCount) {
+            _latestFsWishCount = sz;
+            syncAllStatsAndRedCartBadge();
+          }
+        }, function() {});
+
+        // 4. Orders Count across all fields & subcollection
+        var orderIds = new Set();
+        var orderPromises = [];
+        ['customerId', 'userId', 'uid', 'customer_id', 'user_id'].forEach(function(field) {
+          orderPromises.push(db.collection('orders').where(field, '==', uid).get().catch(function() { return null; }));
+        });
+        if (email) {
+          ['customerEmail', 'userEmail', 'email'].forEach(function(ef) {
+            orderPromises.push(db.collection('orders').where(ef, '==', email).get().catch(function() { return null; }));
+          });
+        }
+        orderPromises.push(db.collection('users').doc(uid).collection('orders').get().catch(function() { return null; }));
+
+        Promise.all(orderPromises).then(function(snaps) {
+          snaps.forEach(function(snap) {
+            if (!snap || !snap.forEach) return;
+            snap.forEach(function(doc) {
+              if (doc && doc.id) orderIds.add(doc.id);
+            });
+          });
+          _latestFsOrdersCount = orderIds.size;
+          syncAllStatsAndRedCartBadge();
+        }).catch(function() {});
+      });
+    } catch(e) {}
+  }
+
+  window.addEventListener('storage', function(e) {
+    if (!e || !e.key) return;
+    if (/cart|wish|order/i.test(e.key)) {
+      syncAllStatsAndRedCartBadge();
+    }
+  });
+
+  window.addEventListener('focus', syncAllStatsAndRedCartBadge);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) syncAllStatsAndRedCartBadge();
+  });
+
+  syncAllStatsAndRedCartBadge();
+  bindFirestoreRealtimeCounters();
+  setInterval(syncAllStatsAndRedCartBadge, 650);
+})();
+</script>
+
 </body>
 </html>
