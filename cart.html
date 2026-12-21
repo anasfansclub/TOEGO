@@ -2292,10 +2292,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }).filter(it => {
         if (!it || !it.id) return false;
         if (_pendingCartDeletes.has(it.id)) return false;
-        if (clearedAt > 0) {
-          const addedMs = it.addedAt?.toDate?.()?.getTime?.() || (typeof it.addedAt === 'number' ? it.addedAt : 0);
-          if (addedMs && addedMs <= clearedAt) return false;
-        }
+        /* clearedAt filter disabled so newly added / buy-now items always appear immediately */
         return !_isItemDeleted(it.id);
       });
 
@@ -3770,6 +3767,193 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   syncCartThemeFromStorage();
   attachFirestoreCartThemeWatch();
   setInterval(syncCartThemeFromStorage, 900);
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V9: INSTANT ADD TO CART + BUY NOW (ZERO LOADING / ZERO FILTER BLOCK) ==================== -->
+<script id="toego-cart-v9-instant-add-js">
+(function() {
+  'use strict';
+
+  function parseJsonSafe(raw, fallback) {
+    try {
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch(e) { return fallback; }
+  }
+
+  // Clear stale cleared_ts & deleted-items markers whenever URL has a buynow/add param or staged item
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    var hasBuyNow = !!(qs.get('buynow') || qs.get('buy_now') || qs.get('buyNow') || qs.get('add') || qs.get('productId') || qs.get('id'));
+    if (hasBuyNow) {
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      sessionStorage.removeItem('toego_deleted_cart_items');
+    }
+  } catch(e) {}
+
+  function collectImmediateLocalItems() {
+    var out = [];
+    var seen = new Set();
+
+    function pushItem(it, idx) {
+      if (!it || typeof it !== 'object') return;
+      var pid = String(it.productId || it.id || '').trim();
+      if (!pid) return;
+      var size = String(it.size || '').trim();
+      var color = String(it.color || '').trim();
+      var key = pid + (size ? ('__' + size) : '') + (color ? ('__' + color) : '');
+      if (seen.has(key)) return;
+      seen.add(key);
+      var price = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : (it.mrp != null ? it.mrp : 0))) || 0;
+      var mrp = Number(it.mrp != null ? it.mrp : (it.compareAtPrice != null ? it.compareAtPrice : Math.round(price * 1.4))) || price;
+      var qty = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10);
+      if (isNaN(qty) || qty < 1) qty = 1;
+      out.push({
+        id: key,
+        productId: pid,
+        name: String(it.name || it.title || 'TOEGO Product'),
+        image: it.image || it.img || (Array.isArray(it.images) ? it.images[0] : '') || 'https://via.placeholder.com/200x200/f1f3f6/878787?text=TOEGO',
+        price: price,
+        mrp: mrp,
+        qty: Math.min(10, qty),
+        size: size,
+        color: color,
+        sellerId: it.sellerId || '',
+        sellerName: it.sellerName || '',
+        gst: it.gst != null ? Number(it.gst) : 18,
+        gstIncluded: it.gstIncluded === true
+      });
+    }
+
+    var localKeys = [
+      'toego_cart_staged_add_v1',
+      'toego_cart_guest',
+      'toego_cart',
+      'tg_cart',
+      'toego_cart_items',
+      'toego_buy_now_item'
+    ];
+    localKeys.forEach(function(k) {
+      [sessionStorage, localStorage].forEach(function(store) {
+        try {
+          var raw = store.getItem(k);
+          if (!raw) return;
+          var parsed = parseJsonSafe(raw, null);
+          if (Array.isArray(parsed)) {
+            parsed.forEach(pushItem);
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.items)) parsed.items.forEach(pushItem);
+            else pushItem(parsed, 0);
+          }
+        } catch(e) {}
+      });
+    });
+
+    // Also include mirror for last logged-in user
+    try {
+      var lastUid = localStorage.getItem('toego_last_uid') || '';
+      if (lastUid) {
+        var mirror = parseJsonSafe(localStorage.getItem('toego_cart_mirror_' + lastUid) || '[]', []);
+        if (Array.isArray(mirror)) mirror.forEach(pushItem);
+      }
+    } catch(e) {}
+
+    return out;
+  }
+
+  // Expose instant add helper for shop-home / product.html / buy-now
+  window.tgInstantAddToCartAndOpen = function(itemObj) {
+    if (!itemObj) return;
+    try {
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      sessionStorage.removeItem('toego_deleted_cart_items');
+    } catch(e) {}
+    if (typeof window.tgCartAdd === 'function') {
+      window.tgCartAdd(itemObj);
+    } else {
+      try {
+        var cur = parseJsonSafe(localStorage.getItem('toego_cart_guest') || '[]', []);
+        if (!Array.isArray(cur)) cur = [];
+        cur.push(itemObj);
+        localStorage.setItem('toego_cart_guest', JSON.stringify(cur));
+      } catch(e) {}
+    }
+  };
+
+  // Immediately paint any local/staged cart items without waiting for spinner
+  function flushInstantCartOnLoad() {
+    var loadingEl = document.getElementById('tg-loading');
+    var items = collectImmediateLocalItems();
+    if (!items.length) return;
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (typeof window.tgCartAdd === 'function') {
+      var existingLen = (Array.isArray(window.cartItems) ? window.cartItems.length : 0);
+      if (existingLen === 0) {
+        items.forEach(function(it) {
+          try { window.tgCartAdd(it); } catch(e) {}
+        });
+      }
+    }
+  }
+
+  // Handle ?buynow=ID or ?add=ID immediately even before slow auth/profile loads
+  async function handleUrlBuyNowInstant() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var targetId = params.get('buynow') || params.get('buy_now') || params.get('buyNow') || params.get('add') || '';
+      if (!targetId) return;
+      var pid = String(targetId).split('|')[0].split('__')[0].trim();
+      var qty = Math.max(1, Math.min(10, parseInt(params.get('qty') || sessionStorage.getItem('toego_buy_now_qty') || '1', 10) || 1));
+      var size = params.get('size') || '';
+      var color = params.get('color') || '';
+
+      if (!window.firebase || !firebase.firestore) return;
+      var db = firebase.firestore();
+      var snap = await db.collection('products').doc(pid).get();
+      if (!snap || !snap.exists) return;
+      var p = snap.data() || {};
+      var newItem = {
+        id: pid + (size ? '__' + size : '') + (color ? '__' + color : ''),
+        productId: pid,
+        name: p.name || p.title || 'TOEGO Product',
+        image: p.image || (Array.isArray(p.images) ? p.images[0] : '') || '',
+        price: Number(p.price || p.sellingPrice || 0),
+        mrp: Number(p.compareAtPrice || p.mrp || p.price || 0),
+        qty: qty,
+        size: size,
+        color: color,
+        sellerId: p.sellerId || '',
+        sellerName: p.sellerName || '',
+        gst: p.gst != null ? Number(p.gst) : 18,
+        gstIncluded: p.gstIncluded === true
+      };
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      sessionStorage.removeItem('toego_deleted_cart_items');
+      if (typeof window.tgCartAdd === 'function') {
+        await window.tgCartAdd(newItem);
+      }
+      var loadingEl = document.getElementById('tg-loading');
+      if (loadingEl) loadingEl.style.display = 'none';
+    } catch(e) {}
+  }
+
+  // Always hide loading skeleton quickly so user never sees stuck loader
+  setTimeout(function() {
+    var l = document.getElementById('tg-loading');
+    if (l && l.style.display !== 'none') l.style.display = 'none';
+  }, 600);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      flushInstantCartOnLoad();
+      handleUrlBuyNowInstant();
+    });
+  } else {
+    flushInstantCartOnLoad();
+    handleUrlBuyNowInstant();
+  }
 })();
 </script>
 
