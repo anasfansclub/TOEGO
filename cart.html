@@ -396,6 +396,26 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 }
 @keyframes spin { 100% { transform: rotate(360deg); } }
 </style>
+<script id="toego-early-url-capture">
+(function(){
+  try {
+    window.__TOEGO_INIT_SEARCH__ = window.location.search || '';
+    var p = new URLSearchParams(window.__TOEGO_INIT_SEARCH__);
+    var bId = p.get('buynow') || p.get('buy_now') || p.get('buyNow') || p.get('add') || p.get('productId') || p.get('id') || '';
+    if (bId) {
+      window.__TOEGO_INIT_BUYNOW__ = {
+        id: bId,
+        qty: parseInt(p.get('qty') || '1', 10) || 1,
+        size: p.get('size') || '',
+        color: p.get('color') || '',
+        ref: p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || p.get('reelRef') || ''
+      };
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      sessionStorage.removeItem('toego_deleted_cart_items');
+    }
+  } catch(e) {}
+})();
+</script>
 </head>
 <body>
 
@@ -2207,7 +2227,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     return null;
   }
   function clearBuyNowKeys() {
-    try { window.history.replaceState({}, '', window.location.pathname); } catch(e) {}
+    /* keep URL params until v16 processes buy-now & referral */
     for (const k of BUY_NOW_KEYS) {
       try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch(e) {}
     }
@@ -4531,6 +4551,185 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   }
 
   syncReferralFromUrlOrStorage();
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V16: BULLETPROOF ADD TO CART + BUY NOW (INSTANT, ZERO LOST ITEMS) ==================== -->
+<script id="toego-cart-v16-add-buynow-fix-js">
+(function() {
+  'use strict';
+
+  function safeJson(raw, fb) {
+    try { var v = JSON.parse(raw); return v == null ? fb : v; } catch(e) { return fb; }
+  }
+
+  function normalizeItem(raw, fallbackId) {
+    if (!raw || typeof raw !== 'object') return null;
+    var pid = String(raw.productId || raw.id || fallbackId || '').split('|')[0].split('__')[0].trim();
+    if (!pid) return null;
+    var size = String(raw.size || '').trim();
+    var color = String(raw.color || '').trim();
+    var lineId = pid + (size ? ('__' + size) : '') + (color ? ('__' + color) : '');
+    var price = Number(raw.price != null ? raw.price : (raw.sellingPrice != null ? raw.sellingPrice : (raw.mrp != null ? raw.mrp : 0))) || 0;
+    var mrp = Number(raw.mrp != null ? raw.mrp : (raw.compareAtPrice != null ? raw.compareAtPrice : Math.round(price * 1.4))) || price;
+    var qty = parseInt(raw.qty != null ? raw.qty : (raw.quantity != null ? raw.quantity : 1), 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (qty > 10) qty = 10;
+    return {
+      id: lineId,
+      productId: pid,
+      name: String(raw.name || raw.title || 'TOEGO Product').slice(0, 140),
+      image: raw.image || raw.img || (Array.isArray(raw.images) ? raw.images[0] : '') || 'https://via.placeholder.com/200x200/f1f3f6/878787?text=TOEGO',
+      price: price,
+      mrp: mrp,
+      qty: qty,
+      size: size,
+      color: color,
+      sellerId: String(raw.sellerId || raw.seller_id || ''),
+      sellerName: String(raw.sellerName || raw.shopName || ''),
+      gst: (raw.gst != null && !isNaN(Number(raw.gst))) ? Number(raw.gst) : 18,
+      gstIncluded: raw.gstIncluded === true
+    };
+  }
+
+  // Unified instant add helper that updates BOTH UI/window AND Firestore cart immediately
+  async function forceAddItemEverywhere(itemObj) {
+    var norm = normalizeItem(itemObj);
+    if (!norm) return;
+
+    try {
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      sessionStorage.removeItem('toego_deleted_cart_items');
+    } catch(e) {}
+
+    // 1. Add via main app's tgCartAdd if available
+    if (typeof window.tgCartAdd === 'function') {
+      try { await window.tgCartAdd(norm); } catch(e) {}
+    }
+
+    // 2. Ensure window.cartItems contains it and re-render
+    try {
+      if (!Array.isArray(window.cartItems)) window.cartItems = [];
+      var idx = window.cartItems.findIndex(function(x) { return x && x.id === norm.id; });
+      if (idx >= 0) {
+        window.cartItems[idx] = Object.assign({}, window.cartItems[idx], norm);
+      } else {
+        window.cartItems.push(norm);
+      }
+      if (window.selectedIds && typeof window.selectedIds.add === 'function') {
+        window.selectedIds.add(norm.id);
+      }
+    } catch(e) {}
+
+    // 3. Persist in guest storage + user mirror so refresh never loses it
+    try {
+      var curGuest = safeJson(localStorage.getItem('toego_cart_guest') || '[]', []);
+      if (!Array.isArray(curGuest)) curGuest = [];
+      var gIdx = curGuest.findIndex(function(x) { return x && (x.id === norm.id || x.productId === norm.productId); });
+      if (gIdx >= 0) curGuest[gIdx] = norm; else curGuest.push(norm);
+      localStorage.setItem('toego_cart_guest', JSON.stringify(curGuest));
+    } catch(e) {}
+
+    try {
+      var uid = (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid)
+        || localStorage.getItem('toego_last_uid') || '';
+      if (uid) {
+        var mKey = 'toego_cart_mirror_' + uid;
+        var mArr = safeJson(localStorage.getItem(mKey) || '[]', []);
+        if (!Array.isArray(mArr)) mArr = [];
+        var mIdx = mArr.findIndex(function(x) { return x && (x.id === norm.id || x.productId === norm.productId); });
+        if (mIdx >= 0) mArr[mIdx] = norm; else mArr.push(norm);
+        localStorage.setItem(mKey, JSON.stringify(mArr));
+      }
+    } catch(e) {}
+
+    // 4. Write directly to Firestore carts/{uid}/items/{lineId} when logged in
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.firestore) {
+        var u = firebase.auth().currentUser;
+        var db = firebase.firestore();
+        var fv = firebase.firestore.FieldValue;
+        var docData = Object.assign({}, norm, { addedAt: fv.serverTimestamp(), updatedAt: fv.serverTimestamp() });
+        delete docData.id;
+        await db.collection('carts').doc(u.uid).collection('items').doc(norm.id).set(docData, { merge: true }).catch(function() {});
+      }
+    } catch(e) {}
+
+    // 5. Hide loading spinner immediately
+    var l = document.getElementById('tg-loading');
+    if (l) l.style.display = 'none';
+  }
+
+  // Process Buy Now / Add from early-captured URL params BEFORE anything can erase them
+  async function processEarlyBuyNow() {
+    var info = window.__TOEGO_INIT_BUYNOW__ || null;
+    if (!info || !info.id) {
+      try {
+        var qs = new URLSearchParams(window.__TOEGO_INIT_SEARCH__ || window.location.search || '');
+        var bid = qs.get('buynow') || qs.get('buy_now') || qs.get('buyNow') || qs.get('add') || qs.get('productId') || qs.get('id') || '';
+        if (bid) {
+          info = {
+            id: bid,
+            qty: parseInt(qs.get('qty') || sessionStorage.getItem('toego_buy_now_qty') || '1', 10) || 1,
+            size: qs.get('size') || '',
+            color: qs.get('color') || '',
+            ref: qs.get('ref') || qs.get('referrer') || qs.get('refer') || qs.get('r') || qs.get('reelRef') || ''
+          };
+        }
+      } catch(e) {}
+    }
+
+    if (!info || !info.id) return;
+
+    if (info.ref && info.ref.length >= 6) {
+      try {
+        localStorage.setItem('toego_referrer', JSON.stringify({ uid: info.ref, ts: Date.now() }));
+        localStorage.setItem('toego_ref_uid', info.ref);
+        localStorage.setItem('toego_referrer_id', info.ref);
+        localStorage.setItem('tg_ref_uid', info.ref);
+      } catch(e) {}
+    }
+
+    var pid = String(info.id).split('|')[0].split('__')[0].trim();
+    if (!pid) return;
+
+    // Fetch fresh product from Firestore and immediately add to cart
+    try {
+      if (window.firebase && firebase.firestore) {
+        var snap = await firebase.firestore().collection('products').doc(pid).get();
+        if (snap && snap.exists) {
+          var p = snap.data() || {};
+          await forceAddItemEverywhere({
+            productId: pid,
+            name: p.name || p.title || 'TOEGO Product',
+            image: p.image || (Array.isArray(p.images) ? p.images[0] : '') || '',
+            price: Number(p.price || p.sellingPrice || 0),
+            mrp: Number(p.compareAtPrice || p.mrp || p.price || 0),
+            qty: info.qty || 1,
+            size: info.size || '',
+            color: info.color || '',
+            sellerId: p.sellerId || p.seller_id || '',
+            sellerName: p.sellerName || p.shopName || '',
+            gst: p.gst != null ? Number(p.gst) : 18,
+            gstIncluded: p.gstIncluded === true
+          });
+        }
+      }
+    } catch(e) {}
+
+    // Clear early buy-now marker so reload doesn't duplicate quantity
+    window.__TOEGO_INIT_BUYNOW__ = null;
+  }
+
+  // Expose globally for other pages/iframes
+  window.tgForceAddToCart = forceAddItemEverywhere;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', processEarlyBuyNow);
+  } else {
+    processEarlyBuyNow();
+  }
 })();
 </script>
 
