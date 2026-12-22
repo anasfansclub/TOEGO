@@ -416,6 +416,61 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   } catch(e) {}
 })();
 </script>
+
+<!-- ==================== TOEGO CART V18: FULL SCROLLABLE PRICE DETAILS (GST + HANDLING FEE + ALL CHARGES, ZERO CLIPPING) ==================== -->
+<style id="toego-cart-v18-scroll-charges-css">
+  /* Hide the overlapping fixed tags bar that used to get cut behind Place Order */
+  .tg-mobile-tags,
+  .tg-mobile-tags.has-tags {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+
+  @media (max-width: 768px) {
+    /* Show full Price Details card (Price, Discount, Coupon, GST, Handling Fee, Total) in normal scroll flow */
+    .tg-right,
+    .tg-price-card,
+    .tg-trust {
+      display: block !important;
+      position: static !important;
+    }
+    .tg-price-card {
+      margin-top: 12px !important;
+      margin-bottom: 10px !important;
+    }
+    /* Keep Price Details button hidden inside card on mobile since sticky bottom Place Order bar is already there */
+    .tg-price-card .tg-place-order {
+      display: none !important;
+    }
+    /* Ensure full scroll clearance above sticky Place Order bar (78px) + floating nav (60px) */
+    .tg-wrap {
+      padding-bottom: 220px !important;
+    }
+    .tg-container {
+      padding-bottom: 24px !important;
+    }
+    .tg-mobile-order {
+      bottom: 78px !important;
+      left: 0 !important;
+      right: 0 !important;
+      border-radius: 16px 16px 0 0 !important;
+      padding: 10px 14px !important;
+      z-index: 99990 !important;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.14) !important;
+    }
+    .tg-price-tags {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      gap: 6px !important;
+      overflow: visible !important;
+      max-height: none !important;
+    }
+  }
+</style>
+
 </head>
 <body>
 
@@ -3887,6 +3942,15 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
   // Completely clear cart items from UI, localStorage/sessionStorage & Firestore after order placement
   async function purgeOrderedCartItems(uid, orderedItems) {
+    try {
+      if (typeof window.__tgMarkOrderedV17 === 'function') {
+        window.__tgMarkOrderedV17(orderedItems);
+      }
+      ['toego_cart_selected', 'toego_buy_now_doc', 'toego_buynow', 'buy_now', 'toego_buy_now', 'toego_buy_now_item', 'toego_buy_now_qty'].forEach(function(bk) {
+        try { localStorage.removeItem(bk); } catch(e) {}
+        try { sessionStorage.removeItem(bk); } catch(e) {}
+      });
+    } catch(e) {}
     var orderedIds = new Set();
     var orderedPids = new Set();
     (orderedItems || []).forEach(function(it) {
@@ -3966,6 +4030,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       var hdCount = document.getElementById('tg-hd-count');
       if (loadingEl) loadingEl.style.display = 'none';
       if (itemsWrap) { itemsWrap.innerHTML = ''; itemsWrap.style.display = 'none'; }
+      var emptyWrapEl = document.getElementById('tg-empty');
+      if (emptyWrapEl) emptyWrapEl.style.display = 'block';
       if (selectBar) selectBar.style.display = 'none';
       if (rightCol) rightCol.style.display = 'none';
       if (mobileBar) mobileBar.style.display = 'none';
@@ -4730,6 +4796,163 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   } else {
     processEarlyBuyNow();
   }
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V17: PERMANENT ORDERED-ITEM REMOVAL (BACK TO CART NEVER SHOWS ORDERED ITEMS) ==================== -->
+<script id="toego-cart-v17-no-reappear-js">
+(function() {
+  'use strict';
+
+  var ORDERED_KEY = 'toego_last_ordered_ids_v1';
+  var ORDERED_TTL = 24 * 60 * 60 * 1000; // 24h guard against stale re-appearance
+
+  function readOrderedMap() {
+    try {
+      var raw = localStorage.getItem(ORDERED_KEY);
+      if (!raw) return {};
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object') return {};
+      var now = Date.now();
+      Object.keys(obj).forEach(function(k) {
+        if (!obj[k] || (now - Number(obj[k])) > ORDERED_TTL) delete obj[k];
+      });
+      return obj;
+    } catch(e) { return {}; }
+  }
+
+  function saveOrderedMap(obj) {
+    try { localStorage.setItem(ORDERED_KEY, JSON.stringify(obj || {})); } catch(e) {}
+  }
+
+  function markItemsAsOrdered(items) {
+    var map = readOrderedMap();
+    var now = Date.now();
+    (items || []).forEach(function(it) {
+      if (!it) return;
+      if (it.id) map[String(it.id)] = now;
+      if (it.productId) map[String(it.productId)] = now;
+    });
+    saveOrderedMap(map);
+  }
+
+  function unmarkItemAsOrdered(idOrPid) {
+    if (!idOrPid) return;
+    var map = readOrderedMap();
+    var key = String(idOrPid);
+    var changed = false;
+    if (map[key]) { delete map[key]; changed = true; }
+    var basePid = key.split('|')[0].split('__')[0].trim();
+    if (basePid && map[basePid]) { delete map[basePid]; changed = true; }
+    if (changed) saveOrderedMap(map);
+  }
+
+  function purgeStaleOrderedFromArrayAndDom() {
+    var map = readOrderedMap();
+    var keys = Object.keys(map);
+    if (!keys.length) return;
+
+    function isOrdered(it) {
+      if (!it) return false;
+      var idStr = String(it.id || '');
+      var pidStr = String(it.productId || '');
+      return !!(map[idStr] || map[pidStr]);
+    }
+
+    // 1. Mutate live cartItems array in place so both IIFE and window stay empty
+    try {
+      if (Array.isArray(window.cartItems) && window.cartItems.length) {
+        for (var i = window.cartItems.length - 1; i >= 0; i--) {
+          if (isOrdered(window.cartItems[i])) {
+            var remId = window.cartItems[i].id;
+            window.cartItems.splice(i, 1);
+            if (window.selectedIds && typeof window.selectedIds.delete === 'function') {
+              window.selectedIds.delete(remId);
+            }
+          }
+        }
+      }
+    } catch(e) {}
+
+    // 2. Clean localStorage / sessionStorage cart arrays
+    var storeKeys = ['toego_cart_guest', 'toego_cart', 'tg_cart', 'toego_cart_items', 'toego_cart_staged_add_v1'];
+    try {
+      var uid = (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid)
+        || localStorage.getItem('toego_last_uid') || '';
+      if (uid) storeKeys.push('toego_cart_mirror_' + uid);
+    } catch(e) {}
+
+    storeKeys.forEach(function(k) {
+      [localStorage, sessionStorage].forEach(function(st) {
+        try {
+          var raw = st.getItem(k);
+          if (!raw) return;
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return;
+          var next = arr.filter(function(it) { return !isOrdered(it); });
+          if (next.length !== arr.length) {
+            st.setItem(k, JSON.stringify(next));
+          }
+        } catch(e) {}
+      });
+    });
+
+    // 3. Remove matching DOM cards immediately
+    try {
+      document.querySelectorAll('#tg-items .tg-item').forEach(function(card) {
+        var cid = card.getAttribute('data-id') || '';
+        var base = cid.split('|')[0].split('__')[0].trim();
+        if (map[cid] || (base && map[base])) {
+          card.remove();
+        }
+      });
+      var remainingCards = document.querySelectorAll('#tg-items .tg-item').length;
+      if (remainingCards === 0) {
+        var itemsWrap = document.getElementById('tg-items');
+        var emptyWrap = document.getElementById('tg-empty');
+        var selectBar = document.getElementById('tg-selectall');
+        var rightCol = document.getElementById('tg-right');
+        var mobileBar = document.getElementById('tg-mobile-order');
+        var badge = document.getElementById('tg-bnav-badge');
+        var hdCount = document.getElementById('tg-hd-count');
+        if (itemsWrap) { itemsWrap.style.display = 'none'; itemsWrap.innerHTML = ''; }
+        if (emptyWrap) emptyWrap.style.display = 'block';
+        if (selectBar) selectBar.style.display = 'none';
+        if (rightCol) rightCol.style.display = 'none';
+        if (mobileBar) mobileBar.style.display = 'none';
+        if (badge) { badge.textContent = '0'; badge.style.display = 'none'; }
+        if (hdCount) hdCount.textContent = '';
+      }
+    } catch(e) {}
+  }
+
+  // Wrap tgCartAdd and tgForceAddToCart so re-adding a previously ordered product works normally
+  ['tgCartAdd', 'tgForceAddToCart'].forEach(function(fnName) {
+    var orig = window[fnName];
+    if (typeof orig === 'function' && !orig.__v17Wrapped) {
+      var wrapped = function(itemObj) {
+        if (itemObj) {
+          unmarkItemAsOrdered(itemObj.id);
+          unmarkItemAsOrdered(itemObj.productId);
+        }
+        return orig.apply(this, arguments);
+      };
+      wrapped.__v17Wrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  // Expose helper for v11 purgeOrderedCartItems to call
+  window.__tgMarkOrderedV17 = markItemsAsOrdered;
+  window.__tgPurgeStaleOrderedV17 = purgeStaleOrderedFromArrayAndDom;
+
+  // Run immediately on load, pageshow (Back/bfcache), and focus
+  purgeStaleOrderedFromArrayAndDom();
+  window.addEventListener('pageshow', purgeStaleOrderedFromArrayAndDom);
+  window.addEventListener('focus', purgeStaleOrderedFromArrayAndDom);
+  setTimeout(purgeStaleOrderedFromArrayAndDom, 350);
+  setTimeout(purgeStaleOrderedFromArrayAndDom, 900);
 })();
 </script>
 
