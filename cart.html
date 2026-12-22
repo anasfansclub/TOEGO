@@ -1573,6 +1573,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       window.tgVerifyCartServerSide = tgVerifyCartServerSide;
       window.showSuccess = showSuccess;
       window.toast = toast;
+      window.tgGetReferrer = tgGetReferrer;
+      window.recordPendingOrDeliveredShareCommission = recordPendingOrDeliveredShareCommission;
     } catch(e) {}
 
     if (!cartItems.length) {
@@ -3107,13 +3109,13 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     }
   });
 
-  window.addEventListener('pageshow', function() {
+  window.addEventListener('pageshow', function(ev) {
     try {
       var tpl = localStorage.getItem('toego_anim_template_30') || localStorage.getItem('toego_active_tpl');
       if (tpl) applyCartTemplate(tpl);
     } catch(e) {}
+    if (ev && ev.persisted) return;
     _quickBootRender();
-    loadCart();
   });
 
   (function tgShowReferralBar() {
@@ -4032,6 +4034,30 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     });
 
+    // Save referral commission if order was placed via a referral / reel link
+    try {
+      var refUidFinal = (typeof window.tgGetReferrer === 'function') ? window.tgGetReferrer() : '';
+      if (!refUidFinal) {
+        try {
+          var rObj = JSON.parse(localStorage.getItem('toego_referrer') || 'null');
+          if (rObj && rObj.uid) refUidFinal = String(rObj.uid);
+        } catch(e) {}
+      }
+      if (!refUidFinal) {
+        refUidFinal = localStorage.getItem('toego_ref_uid') || localStorage.getItem('toego_referrer_id') || localStorage.getItem('tg_ref_uid') || '';
+      }
+      if (refUidFinal && refUidFinal !== user.uid) {
+        await orderRef.set({
+          referrerId: refUidFinal,
+          refUid: refUidFinal,
+          reelCreatorUid: refUidFinal
+        }, { merge: true }).catch(function() {});
+        if (typeof window.recordPendingOrDeliveredShareCommission === 'function') {
+          await window.recordPendingOrDeliveredShareCommission(orderRef.id, cleanItems, 'pending');
+        }
+      }
+    } catch(refErr) {}
+
     await purgeOrderedCartItems(user.uid, billing.items);
     return orderRef.id;
   }
@@ -4430,6 +4456,81 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     });
     obs.observe(succEl, { attributes: true, attributeFilter: ['class'] });
   }
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V15: BACK TO HOME (NO PRODUCT RELOAD) + REFERRAL COMMISSION SYNC ==================== -->
+<script id="toego-cart-v15-back-ref-js">
+(function() {
+  'use strict';
+
+  function goHomeNoReload(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    try {
+      sessionStorage.setItem('toego_from_cart_back', '1');
+      sessionStorage.setItem('toego_skip_product_reload', '1');
+    } catch(err) {}
+    try {
+      window.location.replace('shop-home.html');
+    } catch(err) {
+      window.location.href = 'shop-home.html';
+    }
+  }
+
+  // Override header back button so it goes directly to shop-home.html without triggering product reload
+  document.addEventListener('click', function(e) {
+    var backBtn = e.target && e.target.closest ? e.target.closest('.tg-hd-back') : null;
+    if (backBtn) {
+      goHomeNoReload(e);
+    }
+  }, true);
+
+  // Intercept mobile/browser back button on cart.html to go directly to shop-home.html
+  try {
+    if (!window.location.hash || window.location.hash === '#') {
+      window.history.pushState({ tgCartGuard: 1 }, '', window.location.href);
+    }
+    window.addEventListener('popstate', function() {
+      goHomeNoReload();
+    });
+  } catch(e) {}
+
+  // Ensure any referral code in URL or staged cart item is immediately persisted for commission
+  function syncReferralFromUrlOrStorage() {
+    try {
+      var p = new URLSearchParams(window.location.search);
+      var ref = (p.get('ref') || p.get('referrer') || p.get('refer') || p.get('r') || p.get('reelRef') || '').trim();
+      var reelId = (p.get('reelId') || '').trim();
+      if (ref && ref.length >= 6) {
+        localStorage.setItem('toego_referrer', JSON.stringify({ uid: ref, reelId: reelId, ts: Date.now() }));
+        localStorage.setItem('toego_ref_uid', ref);
+        localStorage.setItem('toego_referrer_id', ref);
+        localStorage.setItem('tg_ref_uid', ref);
+        localStorage.setItem('toego_reel_commission_ref', JSON.stringify({ referrerId: ref, reelId: reelId, ts: Date.now() }));
+      }
+      var stagedRaw = sessionStorage.getItem('toego_cart_staged_add_v1') || localStorage.getItem('toego_cart_staged_add_v1') || '';
+      if (stagedRaw) {
+        var stagedArr = JSON.parse(stagedRaw);
+        if (Array.isArray(stagedArr)) {
+          stagedArr.forEach(function(it) {
+            var itRef = it && (it.ref || it.referrerId || it.refUid || '');
+            if (itRef && String(itRef).length >= 6) {
+              localStorage.setItem('toego_referrer', JSON.stringify({ uid: String(itRef), reelId: it.reelId || '', ts: Date.now() }));
+              localStorage.setItem('toego_ref_uid', String(itRef));
+              localStorage.setItem('toego_referrer_id', String(itRef));
+              localStorage.setItem('tg_ref_uid', String(itRef));
+            }
+          });
+        }
+      }
+    } catch(e) {}
+  }
+
+  syncReferralFromUrlOrStorage();
 })();
 </script>
 
