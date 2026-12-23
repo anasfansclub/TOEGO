@@ -9221,6 +9221,49 @@
   }
 </style>
 
+
+<!-- ==================== TOEGO SUPER-ADMIN BANNER GLOW-SHINE PLACEHOLDERS ==================== -->
+<style id="toego-banner-glow-box-css">
+  .tg-banner-glow-box {
+    position: relative !important;
+    width: 100% !important;
+    min-height: 78px !important;
+    height: 78px !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    background: linear-gradient(145deg, rgba(255,255,255,0.78) 0%, rgba(226,232,240,0.68) 100%) !important;
+    border-top: 1px solid rgba(255,255,255,0.9) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.9) !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+  }
+  .tg-banner-glow-box * {
+    display: none !important;
+  }
+  .tg-banner-glow-box::after {
+    content: '' !important;
+    position: absolute !important;
+    top: -35% !important;
+    bottom: -35% !important;
+    left: -95% !important;
+    width: 65% !important;
+    transform: skewX(-22deg) !important;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(255,255,255,0.45) 35%,
+      rgba(255,255,255,0.96) 50%,
+      rgba(255,255,255,0.45) 65%,
+      rgba(255,255,255,0) 100%) !important;
+    animation: tgBannerGlowShine 1.15s cubic-bezier(.4, 0, .2, 1) infinite !important;
+    pointer-events: none !important;
+    z-index: 5 !important;
+  }
+  @keyframes tgBannerGlowShine {
+    0% { left: -95%; opacity: 0.45; }
+    50% { opacity: 1; }
+    100% { left: 130%; opacity: 0.45; }
+  }
+</style>
+
 </head>
 
 <body>
@@ -9539,7 +9582,7 @@
     <!-- Main Content Feed -->
     <div class="tg-mmain" id="tg-mmain">
       <div id="tg-banner-wrap"></div>
-      <div class="tg-rec-sale-wrap" id="tgRecSaleBanners"></div>
+      <div class="tg-rec-sale-wrap" id="tgRecSaleBanners"><div class="tg-banner-glow-box"></div><div class="tg-banner-glow-box"></div><div class="tg-banner-glow-box"></div></div>
 
 
       <!-- "Still looking for these?" 3-Card Checkerboard Strip (Red % OFF + White Text Fixed Across All Templates) -->
@@ -17914,6 +17957,73 @@
         break;
       }
     }
+  } catch(e) {}
+})();
+</script>
+
+
+<script id="toego-fast-rec-banners-js">
+(function() {
+  'use strict';
+  var CACHE_KEY = 'toego_home_banners_v46';
+  var REC_KEY = 'toego_rec_sale_banners_html_v1';
+  var wrap = document.getElementById('tgRecSaleBanners');
+  if (!wrap) return;
+
+  function renderCachedRecBanners() {
+    try {
+      var savedHtml = localStorage.getItem(REC_KEY);
+      if (savedHtml && savedHtml.indexOf('tg-rec-sale-card') !== -1) {
+        wrap.innerHTML = savedHtml;
+        return;
+      }
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      var list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.data) ? parsed.data : []);
+      if (!list.length) return;
+      var recList = list.filter(function(b) {
+        return b && b.img && (b.slot === 'rec' || b.placement === 'rec' || b.type === 'rec');
+      }).slice(0, 3);
+      if (!recList.length) recList = list.filter(function(b) { return b && b.img; }).slice(0, 3);
+      if (!recList.length) return;
+      var out = recList.map(function(b) {
+        var title = String(b.title || b.name || 'Special Offer').replace(/</g, '&lt;');
+        var sub = String(b.sub || b.subtitle || 'Limited Time Deal').replace(/</g, '&lt;');
+        var badge = String(b.badge || b.tag || 'SALE').replace(/</g, '&lt;');
+        var cta = String(b.btn || b.cta || 'Shop Now ›').replace(/</g, '&lt;');
+        var link = String(b.link || b.url || 'https://toego.in/products.html').replace(/"/g, '&quot;');
+        var img = String(b.img || b.image || '').replace(/"/g, '&quot;');
+        return '<div class="tg-rec-sale-card" onclick="location.href=\'' + link + '\'">'
+          + (img ? '<img src="' + img + '" alt="' + title + '" loading="eager" decoding="async">' : '')
+          + '<div class="tg-rec-sale-scrim"></div>'
+          + '<div class="tg-rec-sale-body">'
+          + '<span class="tg-rec-sale-badge">' + badge + '</span>'
+          + '<span class="tg-rec-sale-title">' + title + '</span>'
+          + '<span class="tg-rec-sale-sub">' + sub + '</span>'
+          + '</div>'
+          + '<span class="tg-rec-sale-cta">' + cta + '</span>'
+          + '</div>';
+      }).join('');
+      if (out) {
+        wrap.innerHTML = out;
+        try { localStorage.setItem(REC_KEY, out); } catch(e) {}
+      }
+    } catch(e) {}
+  }
+
+  // Hydrate immediately before Firestore responds
+  renderCachedRecBanners();
+
+  // Keep cached HTML synced whenever Firebase updates #tgRecSaleBanners
+  try {
+    var obs = new MutationObserver(function() {
+      var cur = wrap.innerHTML || '';
+      if (cur.indexOf('tg-rec-sale-card') !== -1) {
+        try { localStorage.setItem(REC_KEY, cur); } catch(e) {}
+      }
+    });
+    obs.observe(wrap, { childList: true, subtree: true });
   } catch(e) {}
 })();
 </script>
