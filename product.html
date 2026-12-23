@@ -700,6 +700,47 @@ a{color:inherit;text-decoration:none;}
   })();
   </script>
 
+
+<style id="toego-product-banners-css">
+  .tg-prod-banner-slot {
+    margin: 12px 12px !important;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    background: #fff;
+    display: none;
+    cursor: pointer;
+    position: relative;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .tg-prod-banner-slot.show { display: block; }
+  .tg-prod-banner-slot:active { transform: scale(0.985); }
+  .tg-prod-banner-slot img {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+    display: block;
+  }
+  .tg-prod-banner-caption {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+  }
+  @media (min-width: 901px) {
+    .tg-prod-banner-slot { margin: 14px 0 !important; }
+    .tg-prod-banner-slot img { max-height: 280px; }
+  }
+</style>
+
 </head>
 <body id="tg-body" class="tg-hide-actions">
 
@@ -1743,9 +1784,12 @@ a{color:inherit;text-decoration:none;}
     '<div class="tg-card" style="padding:18px;" id="tg-reviews-sec"><div class="tg-reviews-header"><div class="tg-reviews-header-left"><div class="tg-reviews-title">Customer Reviews</div><div class="tg-review-status" id="tg-review-status" style="display:none;"></div></div><button class="tg-write-review-btn hidden" id="tg-write-review-btn" onclick="tgOpenReview()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="tg-write-review-text">Write Review</span></button></div><div id="tg-rating-breakdown"></div><div id="tg-reviews-list"></div></div>' +
     '<div class="tg-card" id="tg-cust-photos-sec" style="display:none;"></div>' +
     '<div class="tg-card"><div class="tg-qa-section" id="tg-qa-section"><div class="tg-qa-head"><div class="tg-qa-title">❓ Questions & Answers</div><button class="tg-qa-ask-btn" onclick="tgOpenQA()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ask</button></div><div id="tg-qa-list"><div class="tg-qa-loading">Loading…</div></div></div></div>' +
+    '<div class="tg-prod-banner-slot" id="tg-shophome-banner-1"></div>' +
     '<div class="tg-card"><div style="padding:18px 18px 0;"><div class="tg-reviews-title">You May Also Like</div></div><div class="tg-related-grid" id="tg-related"><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div></div></div>' +
     '<div class="tg-card" id="tg-recent-viewed-card" style="display:none;"><div style="padding:18px 18px 0;"><div class="tg-reviews-title">Recently Viewed</div></div><div class="tg-recent-scroll" id="tg-recent-viewed"></div></div>' +
-    '<div class="tg-card" style="margin-bottom: 100px;"><div style="padding:18px 18px 0;"><div class="tg-reviews-title">All Products</div><div style="font-size:12.5px;color:#64748b;margin-top:2px;">Explore full collection</div></div><div class="tg-all-grid" id="tg-all-products"><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div></div></div>';
+    '<div class="tg-prod-banner-slot" id="tg-shophome-banner-2"></div>' +
+    '<div class="tg-card" style="margin-bottom: 18px;"><div style="padding:18px 18px 0;"><div class="tg-reviews-title">All Products</div><div style="font-size:12.5px;color:#64748b;margin-top:2px;">Explore full collection</div></div><div class="tg-all-grid" id="tg-all-products"><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div><div class="tg-skel" style="aspect-ratio:1/1;border-radius:12px;"></div></div></div>' +
+    '<div class="tg-prod-banner-slot" id="tg-product-bottom-banner" style="margin-bottom:110px !important;"></div>';
 
     document.getElementById('tg-content').innerHTML = html;
     document.getElementById('tg-body').classList.remove('tg-hide-actions');
@@ -3061,56 +3105,79 @@ a{color:inherit;text-decoration:none;}
     if (!validateSelection()) return;
     const item = buildCartItem();
     const docId = PRODUCT.id + '|' + (SELECTED_SIZE || '') + '|' + (SELECTED_COLOR || '');
+    const lineId = String(PRODUCT.id || '').trim() + (SELECTED_SIZE ? ('__' + SELECTED_SIZE) : '') + (SELECTED_COLOR ? ('__' + SELECTED_COLOR) : '');
 
+    // Clear stale delete/ordered markers so cart.html renders this item immediately
     try {
+      sessionStorage.removeItem('toego_cart_cleared_ts_v1');
+      let deletedItems = JSON.parse(sessionStorage.getItem('toego_deleted_cart_items') || '[]');
+      deletedItems = deletedItems.filter(x => x && x.id !== docId && x.id !== lineId);
+      sessionStorage.setItem('toego_deleted_cart_items', JSON.stringify(deletedItems));
+      let ordMap = JSON.parse(localStorage.getItem('toego_last_ordered_ids_v1') || '{}');
+      if (ordMap && typeof ordMap === 'object') {
+        delete ordMap[docId]; delete ordMap[lineId]; delete ordMap[PRODUCT.id];
+        localStorage.setItem('toego_last_ordered_ids_v1', JSON.stringify(ordMap));
+      }
+    } catch(e) {}
+
+    // Stage item instantly for 1-click zero-lag cart.html handoff
+    try {
+      const stagedItem = { ...item, id: lineId, qty: QTY, addedAt: Date.now() };
+      let staged = JSON.parse(sessionStorage.getItem('toego_cart_staged_add_v1') || localStorage.getItem('toego_cart_staged_add_v1') || '[]');
+      if (!Array.isArray(staged)) staged = [];
+      const sIdx = staged.findIndex(x => x && (x.id === lineId || x.productId === PRODUCT.id));
+      if (sIdx >= 0) staged[sIdx] = { ...staged[sIdx], qty: Math.min(10, Number(staged[sIdx].qty || 1) + QTY) };
+      else staged.push(stagedItem);
+      sessionStorage.setItem('toego_cart_staged_add_v1', JSON.stringify(staged));
+      localStorage.setItem('toego_cart_staged_add_v1', JSON.stringify(staged));
+
       let pending = JSON.parse(sessionStorage.getItem('toego_pending_items') || '[]');
       pending = pending.filter(p => p.docId !== docId);
       pending.push({ docId, item: { ...item, qty: QTY }, ts: Date.now() });
       sessionStorage.setItem('toego_pending_items', JSON.stringify(pending));
-      let deletedItems = JSON.parse(sessionStorage.getItem('toego_deleted_cart_items') || '[]');
-      deletedItems = deletedItems.filter(x => x && x.id !== docId);
-      sessionStorage.setItem('toego_deleted_cart_items', JSON.stringify(deletedItems));
     } catch(e) {}
 
+    // Instant UI feedback (0ms)
     toast(TOAST_MSGS.addCart, 'success');
     bumpCartBadge(QTY);
 
-    if (!currentUser) {
-      try {
-        let cart = JSON.parse(localStorage.getItem(GUEST_CART) || '[]');
-        const existing = cart.find(x => ((x.productId || x.id) + '|' + (x.size||'') + '|' + (x.color||'')) === docId);
-        if (existing) existing.qty = Math.min(10, Number(existing.qty||1) + QTY);
-        else cart.push({ ...item, addedAt: Date.now() });
-        localStorage.setItem(GUEST_CART, JSON.stringify(cart));
-      } catch(e) {}
-      return;
-    }
+    // Always update guest cart & user mirror synchronously
+    try {
+      let cart = JSON.parse(localStorage.getItem(GUEST_CART) || '[]');
+      if (!Array.isArray(cart)) cart = [];
+      const existing = cart.find(x => ((x.productId || x.id) + '|' + (x.size||'') + '|' + (x.color||'')) === docId);
+      if (existing) existing.qty = Math.min(10, Number(existing.qty||1) + QTY);
+      else cart.push({ ...item, id: lineId, addedAt: Date.now() });
+      localStorage.setItem(GUEST_CART, JSON.stringify(cart));
+    } catch(e) {}
 
-    const ref = db.collection('carts').doc(currentUser.uid).collection('items').doc(docId);
-    ref.get().then(snap => {
-      const existingQty = snap.exists ? Number(snap.data().qty || 0) : 0;
-      const newQty = Math.min(10, existingQty + QTY);
-      return ref.set({
-        ...item,
-        qty: newQty,
-        addedAt: snap.exists ? (snap.data().addedAt || FV.serverTimestamp()) : FV.serverTimestamp(),
-        updatedAt: FV.serverTimestamp()
-      }, { merge: true });
-    }).catch(err => {
-      console.warn('Cart write failed:', err && err.message);
-      bumpCartBadge(-QTY);
-      _addedDocIds.delete(docId);
+    if (currentUser && currentUser.uid) {
       try {
-        let pending = JSON.parse(sessionStorage.getItem('toego_pending_items') || '[]');
-        pending = pending.filter(p => p.docId !== docId);
-        sessionStorage.setItem('toego_pending_items', JSON.stringify(pending));
+        const mKey = 'toego_cart_mirror_' + currentUser.uid;
+        let mirror = JSON.parse(localStorage.getItem(mKey) || '[]');
+        if (!Array.isArray(mirror)) mirror = [];
+        const exM = mirror.find(x => x && (x.id === lineId || x.productId === PRODUCT.id));
+        if (exM) exM.qty = Math.min(10, Number(exM.qty || 1) + QTY);
+        else mirror.push({ ...item, id: lineId, addedAt: Date.now() });
+        localStorage.setItem(mKey, JSON.stringify(mirror));
       } catch(e) {}
-      const btn = document.getElementById('tg-add-btn');
-      if (btn) {
-        btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> ADD TO BAG';
-      }
-      toast('Cart update failed. Please retry.', 'error');
-    });
+
+      // Non-blocking direct Firestore write (no slow .get() roundtrip)
+      const ref = db.collection('carts').doc(currentUser.uid).collection('items').doc(lineId);
+      ref.set({
+        ...item,
+        qty: FV.increment(QTY),
+        addedAt: FV.serverTimestamp(),
+        updatedAt: FV.serverTimestamp()
+      }, { merge: true }).catch(() => {
+        ref.set({
+          ...item,
+          qty: QTY,
+          addedAt: FV.serverTimestamp(),
+          updatedAt: FV.serverTimestamp()
+        }, { merge: true }).catch(() => {});
+      });
+    }
   }
 
   window.tgAddToCart = function() {
@@ -3128,9 +3195,7 @@ a{color:inherit;text-decoration:none;}
     _addedDocIds.add(docId);
     const btn = document.getElementById('tg-add-btn');
     if (btn) {
-      setTimeout(() => {
-        btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg> GO TO BAG';
-      }, 500);
+      btn.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 7H6"/></svg> GO TO BAG';
     }
     addToCartInternal();
   };
@@ -3173,9 +3238,7 @@ a{color:inherit;text-decoration:none;}
         updatedAt: FV.serverTimestamp()
       }, { merge: true }).catch(() => {});
     } catch(e) {}
-    setTimeout(() => {
-      location.href = 'cart.html?buynow=' + encodeURIComponent(docId) + refParam;
-    }, 80);
+    location.href = 'cart.html?buynow=' + encodeURIComponent(docId) + refParam;
   };
 
   function bumpCartBadge(delta) {
@@ -3395,5 +3458,81 @@ a{color:inherit;text-decoration:none;}
   loadProduct();
 })();
 </script>
+
+<script id="toego-product-banners-js">
+(function() {
+  'use strict';
+
+  function renderBannerSlot(slotId, banner) {
+    var el = document.getElementById(slotId);
+    if (!el) return;
+    if (!banner || (!banner.image && !banner.img && !banner.url && !banner.imageUrl)) {
+      el.classList.remove('show');
+      el.innerHTML = '';
+      return;
+    }
+    var src = banner.image || banner.img || banner.imageUrl || banner.url || '';
+    var link = banner.link || banner.href || banner.target || '';
+    var title = banner.title || banner.label || banner.text || '';
+    el.innerHTML = '<img src="' + String(src).replace(/"/g, '&quot;') + '" alt="' + String(title || 'Offer Banner').replace(/"/g, '&quot;') + '" loading="lazy" />'
+      + (title ? '<div class="tg-prod-banner-caption">' + String(title).replace(/</g, '&lt;') + '</div>' : '');
+    el.classList.add('show');
+    el.onclick = function() {
+      if (link) window.location.href = link;
+    };
+  }
+
+  function applyBannersFromData(shopData, prodData) {
+    try {
+      var list = [];
+      if (shopData) {
+        if (Array.isArray(shopData.banners)) list = shopData.banners;
+        else if (Array.isArray(shopData.midBanners)) list = shopData.midBanners;
+        else if (shopData.banner1 || shopData.banner2) {
+          if (shopData.banner1) list.push(shopData.banner1);
+          if (shopData.banner2) list.push(shopData.banner2);
+        }
+      }
+      renderBannerSlot('tg-shophome-banner-1', list[0] || null);
+      renderBannerSlot('tg-shophome-banner-2', list[1] || null);
+
+      var bottomBanner = (prodData && (prodData.bottomBanner || prodData.banner || (Array.isArray(prodData.banners) ? prodData.banners[0] : null)))
+        || (shopData && (shopData.productBottomBanner || shopData.bottomBanner))
+        || null;
+      renderBannerSlot('tg-product-bottom-banner', bottomBanner);
+    } catch(e) {}
+  }
+
+  function watchBanners() {
+    if (typeof firebase === 'undefined' || !firebase.firestore) {
+      return setTimeout(watchBanners, 250);
+    }
+    var db = firebase.firestore();
+    var lastShop = null;
+    var lastProd = null;
+    try {
+      db.collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
+        lastShop = snap && snap.exists ? snap.data() : null;
+        applyBannersFromData(lastShop, lastProd);
+      }, function() {});
+      db.collection('siteSettings').doc('productPage').onSnapshot(function(snap) {
+        lastProd = snap && snap.exists ? snap.data() : null;
+        applyBannersFromData(lastShop, lastProd);
+      }, function() {});
+    } catch(e) {}
+  }
+
+  watchBanners();
+  // Re-apply when product DOM renders
+  var obs = new MutationObserver(function() {
+    if (document.getElementById('tg-shophome-banner-1') && !document.getElementById('tg-shophome-banner-1').dataset.bound) {
+      document.getElementById('tg-shophome-banner-1').dataset.bound = '1';
+      watchBanners();
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
