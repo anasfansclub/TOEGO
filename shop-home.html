@@ -18036,24 +18036,27 @@
   var SUPER_ADMIN_EMAILS = ['anasfansclub@toego.in', 'anasfansclub@gmail.com'];
   var POPUP_LS_KEY = 'toego_float_popup_enabled';
 
-  function tgIsStrictSuperAdmin(user, userDocData) {
-    if (!user || !user.uid) return false;
-    var uidMatch = String(user.uid) === SUPER_ADMIN_UID;
-    var email = String(user.email || '').trim().toLowerCase();
-    var emailMatch = SUPER_ADMIN_EMAILS.indexOf(email) !== -1;
-    var role = String((userDocData && userDocData.role) || '').trim().toLowerCase();
-    var blocked = !!(userDocData && userDocData.blocked === true);
-    if (blocked) return false;
-    return uidMatch && (emailMatch || role === 'admin' || role === 'superadmin');
+  function tgIsSuperAdminIdentity(uid, email, docData) {
+    var uStr = String(uid || '').trim();
+    var emStr = String(email || '').trim().toLowerCase();
+    var d = docData || {};
+    if (d.blocked === true) return false;
+
+    var roleStr = String(d.role || '').trim().toLowerCase();
+    var hasRoleAdmin = (roleStr === 'admin' || roleStr === 'superadmin' || d.isAdmin === true);
+    var isKnownAdminUid = (uStr === SUPER_ADMIN_UID);
+    var isKnownAdminEmail = (emStr && SUPER_ADMIN_EMAILS.indexOf(emStr) !== -1);
+
+    return !!(uStr && (isKnownAdminUid || isKnownAdminEmail || hasRoleAdmin));
   }
 
-  function tgApplyStrictAdminBtn(flag) {
-    var allowed = !!flag;
+  function tgSetAdminButtonState(isAllowed) {
+    var allowed = !!isAllowed;
     window._isAdminUser = allowed;
     var btn = document.getElementById('tgAdminTplBtn');
     if (btn) {
       btn.classList.toggle('show', allowed);
-      btn.style.display = allowed ? 'inline-flex' : 'none';
+      btn.style.setProperty('display', allowed ? 'inline-flex' : 'none', 'important');
     }
     try {
       if (allowed) {
@@ -18063,9 +18066,23 @@
         localStorage.removeItem('toego_admin_session_v1');
       }
     } catch (e) {}
+
     if (typeof window.tgRenderSpotlightHistory === 'function') {
       try { window.tgRenderSpotlightHistory(); } catch (e) {}
     }
+  }
+
+  function tgReadCachedSession() {
+    var keys = ['toego_session_v2', 'toego_auth_cache', 'toego_admin_session_v1'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
+        if (!raw) continue;
+        var obj = JSON.parse(raw);
+        if (obj && (obj.uid || obj.email)) return obj;
+      } catch (e) {}
+    }
+    return null;
   }
 
   function tgApplyGlobalPopupCardState(enabled) {
@@ -18121,13 +18138,19 @@
     } catch (e) {}
   };
 
-  tgApplyStrictAdminBtn(false);
+  // Immediate check from stored session so Super Admin button shows right away if logged in
+  var bootSess = tgReadCachedSession();
+  if (bootSess && tgIsSuperAdminIdentity(bootSess.uid, bootSess.email, bootSess)) {
+    tgSetAdminButtonState(true);
+  } else {
+    tgSetAdminButtonState(false);
+  }
 
   var _tgStrictBound = false;
   function tgBindStrictFirebaseSync() {
     if (_tgStrictBound) return;
     if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || typeof firebase.auth !== 'function' || typeof firebase.firestore !== 'function') {
-      return setTimeout(tgBindStrictFirebaseSync, 250);
+      return setTimeout(tgBindStrictFirebaseSync, 200);
     }
     _tgStrictBound = true;
 
@@ -18145,14 +18168,32 @@
 
       authClient.onAuthStateChanged(function(user) {
         if (!user) {
-          tgApplyStrictAdminBtn(false);
+          var s = tgReadCachedSession();
+          if (s && tgIsSuperAdminIdentity(s.uid, s.email, s)) {
+            tgSetAdminButtonState(true);
+          } else {
+            tgSetAdminButtonState(false);
+          }
           return;
         }
-        fsClient.collection('users').doc(user.uid).get().then(function(uSnap) {
+
+        // Immediately show if UID or Super Admin email matches while checking Firestore
+        if (tgIsSuperAdminIdentity(user.uid, user.email, null)) {
+          tgSetAdminButtonState(true);
+        }
+
+        Promise.all([
+          fsClient.collection('users').doc(user.uid).get().catch(function() { return null; }),
+          fsClient.collection('adminDevices').doc(user.uid).get().catch(function() { return null; })
+        ]).then(function(results) {
+          var uSnap = results[0];
+          var aSnap = results[1];
           var uData = (uSnap && uSnap.exists) ? (uSnap.data() || {}) : {};
-          tgApplyStrictAdminBtn(tgIsStrictSuperAdmin(user, uData));
+          var aData = (aSnap && aSnap.exists) ? (aSnap.data() || {}) : {};
+          var merged = Object.assign({}, aData, uData);
+          tgSetAdminButtonState(tgIsSuperAdminIdentity(user.uid, user.email, merged));
         }).catch(function() {
-          tgApplyStrictAdminBtn(false);
+          tgSetAdminButtonState(tgIsSuperAdminIdentity(user.uid, user.email, null));
         });
       });
     } catch (e) {}
