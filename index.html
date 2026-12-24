@@ -18028,5 +18028,138 @@
 })();
 </script>
 
+<script id="toego-strict-admin-and-popup-lock-js">
+(function() {
+  'use strict';
+
+  var SUPER_ADMIN_UID = 'zqWFWqM8QFglP7To8tyTc3qnFpF3';
+  var SUPER_ADMIN_EMAILS = ['anasfansclub@toego.in', 'anasfansclub@gmail.com'];
+  var POPUP_LS_KEY = 'toego_float_popup_enabled';
+
+  function tgIsStrictSuperAdmin(user, userDocData) {
+    if (!user || !user.uid) return false;
+    var uidMatch = String(user.uid) === SUPER_ADMIN_UID;
+    var email = String(user.email || '').trim().toLowerCase();
+    var emailMatch = SUPER_ADMIN_EMAILS.indexOf(email) !== -1;
+    var role = String((userDocData && userDocData.role) || '').trim().toLowerCase();
+    var blocked = !!(userDocData && userDocData.blocked === true);
+    if (blocked) return false;
+    return uidMatch && (emailMatch || role === 'admin' || role === 'superadmin');
+  }
+
+  function tgApplyStrictAdminBtn(flag) {
+    var allowed = !!flag;
+    window._isAdminUser = allowed;
+    var btn = document.getElementById('tgAdminTplBtn');
+    if (btn) {
+      btn.classList.toggle('show', allowed);
+      btn.style.display = allowed ? 'inline-flex' : 'none';
+    }
+    try {
+      if (allowed) {
+        localStorage.setItem('toego_is_admin', '1');
+      } else {
+        localStorage.removeItem('toego_is_admin');
+        localStorage.removeItem('toego_admin_session_v1');
+      }
+    } catch (e) {}
+    if (typeof window.tgRenderSpotlightHistory === 'function') {
+      try { window.tgRenderSpotlightHistory(); } catch (e) {}
+    }
+  }
+
+  function tgApplyGlobalPopupCardState(enabled) {
+    var isOn = !!enabled;
+    try { localStorage.setItem(POPUP_LS_KEY, isOn ? '1' : '0'); } catch (e) {}
+
+    var card = document.getElementById('tg-float-prod-card');
+    var btn = document.getElementById('tgPopupCardToggleBtn');
+    var txt = document.getElementById('tgPopupCardStatusTxt');
+
+    if (isOn) {
+      document.body.classList.remove('tg-hide-float-popup');
+      if (card) {
+        card.classList.remove('tg-admin-hidden');
+        card.style.display = '';
+        card.classList.add('show');
+      }
+      if (btn) {
+        btn.textContent = 'ON';
+        btn.classList.add('is-on');
+        btn.classList.remove('is-off');
+      }
+      if (txt) txt.textContent = 'Status: ON (Sabhi users aur sellers ko dikh raha hai)';
+    } else {
+      document.body.classList.add('tg-hide-float-popup');
+      if (card) {
+        card.classList.add('tg-admin-hidden');
+        card.classList.remove('show');
+        card.style.setProperty('display', 'none', 'important');
+      }
+      if (btn) {
+        btn.textContent = 'OFF';
+        btn.classList.remove('is-on');
+        btn.classList.add('is-off');
+      }
+      if (txt) txt.textContent = 'Status: OFF (Sabhi users aur sellers se chhupa hai)';
+    }
+  }
+
+  window.tgToggleFloatPopupCardAdmin = function() {
+    var curRaw = '1';
+    try { curRaw = localStorage.getItem(POPUP_LS_KEY) || '1'; } catch (e) {}
+    var nextState = !(curRaw !== '0' && curRaw !== 'false');
+    tgApplyGlobalPopupCardState(nextState);
+
+    try {
+      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.firestore === 'function') {
+        firebase.firestore().collection('siteSettings').doc('shopHome').set({
+          showFloatPopupCard: nextState,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true }).catch(function() {});
+      }
+    } catch (e) {}
+  };
+
+  tgApplyStrictAdminBtn(false);
+
+  var _tgStrictBound = false;
+  function tgBindStrictFirebaseSync() {
+    if (_tgStrictBound) return;
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || typeof firebase.auth !== 'function' || typeof firebase.firestore !== 'function') {
+      return setTimeout(tgBindStrictFirebaseSync, 250);
+    }
+    _tgStrictBound = true;
+
+    try {
+      var authClient = firebase.auth();
+      var fsClient = firebase.firestore();
+
+      fsClient.collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
+        if (!snap || !snap.exists) return;
+        var d = snap.data() || {};
+        if (typeof d.showFloatPopupCard === 'boolean') {
+          tgApplyGlobalPopupCardState(d.showFloatPopupCard);
+        }
+      }, function() {});
+
+      authClient.onAuthStateChanged(function(user) {
+        if (!user) {
+          tgApplyStrictAdminBtn(false);
+          return;
+        }
+        fsClient.collection('users').doc(user.uid).get().then(function(uSnap) {
+          var uData = (uSnap && uSnap.exists) ? (uSnap.data() || {}) : {};
+          tgApplyStrictAdminBtn(tgIsStrictSuperAdmin(user, uData));
+        }).catch(function() {
+          tgApplyStrictAdminBtn(false);
+        });
+      });
+    } catch (e) {}
+  }
+
+  tgBindStrictFirebaseSync();
+})();
+</script>
 </body>
 </html>
