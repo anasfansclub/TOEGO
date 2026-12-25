@@ -29476,5 +29476,96 @@ try {
 })();
 </script>
 
+
+<script id="toego-v25-cart-and-home-nav-instant-js">
+(function() {
+  var CACHE_KEY = 'toego_shop_home_products_cache_v1';
+  var INSTANT_FLAG = 'toego_skip_loading_once_v1';
+
+  function getBestProductsList() {
+    try {
+      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length) {
+        return window.PRODUCTS;
+      }
+    } catch (e) {}
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length) {
+          return parsed.items;
+        }
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function persistSnapshot() {
+    var items = getBestProductsList();
+    if (!items || !items.length) return;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: items.slice(0, 60) }));
+      sessionStorage.setItem(INSTANT_FLAG, '1');
+    } catch (e) {}
+  }
+
+  function hydrateHomeGridNow() {
+    var items = getBestProductsList();
+    if (items.length && (typeof window.PRODUCTS === 'undefined' || !Array.isArray(window.PRODUCTS) || !window.PRODUCTS.length)) {
+      window.PRODUCTS = items.slice();
+    }
+    var feed = document.getElementById('fkAllProductsGrid');
+    if (!feed) return;
+
+    feed.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box').forEach(function(el) {
+      el.remove();
+    });
+
+    if (feed.querySelectorAll('.fk-pcard').length === 0 && items.length > 0) {
+      if (typeof window.renderHomeSections === 'function') {
+        try { window.renderHomeSections(); } catch (e) {}
+      }
+    }
+
+    feed.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box').forEach(function(el) {
+      el.remove();
+    });
+  }
+
+  // Intercept Home navigation bar clicks / links pointing to shop-home.html so cache is freshly synced and grid is hydrated immediately
+  document.addEventListener('click', function(ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest('a, button, .tg-mbnav-item, [data-href], [onclick]') : null;
+    if (!target) return;
+    var href = String(target.getAttribute('href') || target.getAttribute('data-href') || target.getAttribute('onclick') || '');
+    var label = String(target.textContent || '').trim().toLowerCase();
+    var isHomeNav = target.classList.contains('tg-mbnav-item') && (href.indexOf('shop-home.html') !== -1 || label.indexOf('home') !== -1);
+    if (isHomeNav || href.indexOf('shop-home.html') !== -1) {
+      persistSnapshot();
+      hydrateHomeGridNow();
+    }
+  }, true);
+
+  // Specifically handle returning from cart.html or any subpage
+  window.addEventListener('pageshow', function(ev) {
+    hydrateHomeGridNow();
+    setTimeout(hydrateHomeGridNow, 40);
+    setTimeout(hydrateHomeGridNow, 180);
+  });
+
+  window.addEventListener('popstate', function() {
+    hydrateHomeGridNow();
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      hydrateHomeGridNow();
+    }
+  });
+
+  persistSnapshot();
+  hydrateHomeGridNow();
+})();
+</script>
+
 </body>
 </html>
