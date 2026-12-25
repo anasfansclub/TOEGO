@@ -15559,6 +15559,120 @@
     
 </style>
 
+
+<style id="toego-anti-blink-timer-css">
+  #fkCountdownWrap,
+  #fkCountdownCard,
+  #fkCountdownCard .fk-cd-box,
+  #fkCountdownCard .fk-cd-num,
+  #fkCountdownCard .fk-cd-unit {
+    opacity: 1 !important;
+    visibility: visible !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+  }
+</style>
+
+
+<style id="toego-mobile-center-no-scale-timer-css">
+  /* Stop scale/grow-shrink/bobbing motion on timer card and boxes so it stays clean & steady */
+  #fkCountdownWrap,
+  #fkCountdownCard,
+  .fk-countdown-card,
+  #fkCountdownCard .fk-cd-box,
+  .fk-countdown-card .fk-cd-box,
+  #fkCountdownCard .fk-cd-badge,
+  .fk-countdown-card .fk-cd-sub-pill {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  /* Keep character cutout on the right without overlapping the centered timer boxes */
+  #fkCountdownCard,
+  .fk-countdown-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    width: 100% !important;
+    padding: 8px 88px 8px 68px !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+  }
+
+  #fkFestLeftBadge,
+  .fk-cd-badge {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    margin-right: 4px !important;
+    z-index: 5 !important;
+  }
+
+  #fkCountdownCard .fk-cd-center,
+  .fk-countdown-card .fk-cd-center {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin: 0 auto !important;
+    z-index: 6 !important;
+  }
+
+  #fkCountdownCard .fk-cd-boxes,
+  .fk-countdown-card .fk-cd-boxes {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    margin: 0 auto !important;
+  }
+
+  #fkCountdownCard .fk-cd-box,
+  .fk-countdown-card .fk-cd-box {
+    min-width: 40px !important;
+    padding: 4px 5px !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Constrain right character stage cleanly to right edge so timer never sits over picture */
+  #fkCharStage,
+  .fk-char-stage {
+    position: absolute !important;
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 66px !important;
+    max-width: 66px !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+  }
+
+  @media (max-width: 420px) {
+    #fkCountdownCard,
+    .fk-countdown-card {
+      padding: 8px 64px 8px 54px !important;
+    }
+    #fkCountdownCard .fk-cd-box,
+    .fk-countdown-card .fk-cd-box {
+      min-width: 36px !important;
+      padding: 4px 3px !important;
+    }
+    .fk-cd-num {
+      font-size: 13px !important;
+    }
+    #fkCharStage,
+    .fk-char-stage {
+      width: 58px !important;
+      max-width: 58px !important;
+    }
+  }
+</style>
+
 </head>
 
 <body>
@@ -15856,6 +15970,7 @@
               <div class="fk-cd-title" id="fkFestCountdownTitle">Sale starts in</div>
               <div class="fk-cd-sub-pill" id="fkFestCountdownSub">Mega Bumper Offer</div>
               <div class="fk-cd-boxes">
+                <div class="fk-cd-box"><span class="fk-cd-num" id="fkCdDay">00</span><span class="fk-cd-unit">Day</span></div>
                 <div class="fk-cd-box"><span class="fk-cd-num" id="fkCdHr">01</span><span class="fk-cd-unit">Hr</span></div>
                 <div class="fk-cd-box"><span class="fk-cd-num" id="fkCdMin">22</span><span class="fk-cd-unit">Min</span></div>
                 <div class="fk-cd-box"><span class="fk-cd-num" id="fkCdSec">27</span><span class="fk-cd-unit">Sec</span></div>
@@ -24712,6 +24827,161 @@
       syncTimerStateAndTemplate();
     }
   });
+})();
+</script>
+
+
+<script id="toego-master-live-countdown-fix">
+(function() {
+  'use strict';
+
+  var MASTER_END_KEY = 'toego_master_sale_end_ts_v2';
+  // Default: 1 day + 1 hour + 22 min + 27 sec so Day, Hr, Min, Sec are all visible and actively ticking
+  var DEFAULT_DURATION_MS = ((1 * 86400) + (1 * 3600) + (22 * 60) + 27) * 1000;
+  var _lastRendered = { d: '', h: '', m: '', s: '' };
+
+  function readSavedEndTs() {
+    var candidates = [MASTER_END_KEY, 'toego_sale_end_ts_v1'];
+    for (var i = 0; i < candidates.length; i++) {
+      try {
+        var raw = localStorage.getItem(candidates[i]);
+        var num = raw ? parseInt(raw, 10) : 0;
+        if (num && !isNaN(num) && num > Date.now() + 1000) {
+          return num;
+        }
+      } catch (e) {}
+    }
+    var fresh = Date.now() + DEFAULT_DURATION_MS;
+    writeSavedEndTs(fresh);
+    return fresh;
+  }
+
+  function writeSavedEndTs(ts) {
+    var val = String(Math.floor(ts));
+    try { localStorage.setItem(MASTER_END_KEY, val); } catch (e) {}
+    try { localStorage.setItem('toego_sale_end_ts_v1', val); } catch (e) {}
+  }
+
+  var _masterEndTs = readSavedEndTs();
+
+  window.tgUpdateSaleCountdown = function(customTargetMs) {
+    var target = Number(customTargetMs);
+    if (target && !isNaN(target) && target > Date.now() + 1000) {
+      _masterEndTs = target;
+      writeSavedEndTs(_masterEndTs);
+      _lastRendered = { d: '', h: '', m: '', s: '' };
+      renderMasterCountdown(true);
+    }
+  };
+
+  function pad2(v) {
+    v = Math.max(0, Math.floor(v));
+    return v < 10 ? '0' + v : String(v);
+  }
+
+  function setIfChanged(elId, nextVal, prevKey) {
+    if (_lastRendered[prevKey] === nextVal) return;
+    _lastRendered[prevKey] = nextVal;
+    var el = document.getElementById(elId);
+    if (el && el.textContent !== nextVal) {
+      el.textContent = nextVal;
+    }
+  }
+
+  function renderMasterCountdown(force) {
+    if (document.body.classList.contains('tg-timer-none')) return;
+
+    var now = Date.now();
+    var remMs = _masterEndTs - now;
+    if (remMs <= 0) {
+      _masterEndTs = now + DEFAULT_DURATION_MS;
+      writeSavedEndTs(_masterEndTs);
+      remMs = _masterEndTs - now;
+    }
+
+    var totalSec = Math.floor(remMs / 1000);
+    var days = Math.floor(totalSec / 86400);
+    var hours = Math.floor((totalSec % 86400) / 3600);
+    var mins = Math.floor((totalSec % 3600) / 60);
+    var secs = totalSec % 60;
+
+    setIfChanged('fkCdDay', pad2(days), 'd');
+    setIfChanged('fkCdHr', pad2(hours), 'h');
+    setIfChanged('fkCdMin', pad2(mins), 'm');
+    setIfChanged('fkCdSec', pad2(secs), 's');
+
+    if (force) {
+      var card = document.getElementById('fkCountdownCard');
+      if (card && card.style.display === 'none') {
+        card.style.display = 'flex';
+      }
+    }
+  }
+
+  // Override older competing tick functions safely so they don't overwrite with end-of-day or stale timestamps
+  window.tickSaleCountdown = function() { renderMasterCountdown(false); };
+  window.tickLiveClockCountdown = function() { renderMasterCountdown(false); };
+
+  // Also listen to Firestore siteSettings/shopHome for admin saleEndTimestamp updates
+  function bindFirestoreCountdownSync() {
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || typeof firebase.firestore !== 'function') {
+      return;
+    }
+    try {
+      firebase.firestore().collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
+        if (!snap || !snap.exists) return;
+        var data = snap.data() || {};
+        if (data.saleEndTimestamp && Number(data.saleEndTimestamp) > Date.now() + 1000) {
+          var remoteTs = Number(data.saleEndTimestamp);
+          if (Math.abs(remoteTs - _masterEndTs) > 1500) {
+            _masterEndTs = remoteTs;
+            writeSavedEndTs(_masterEndTs);
+            _lastRendered = { d: '', h: '', m: '', s: '' };
+            renderMasterCountdown(true);
+          }
+        }
+      }, function() {});
+    } catch (e) {}
+  }
+
+  renderMasterCountdown(true);
+  if (window.__masterCountdownInterval) {
+    clearInterval(window.__masterCountdownInterval);
+  }
+  window.__masterCountdownInterval = setInterval(function() {
+    renderMasterCountdown(false);
+  }, 1000);
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      renderMasterCountdown(true);
+      bindFirestoreCountdownSync();
+    });
+  } else {
+    renderMasterCountdown(true);
+    bindFirestoreCountdownSync();
+  }
+})();
+</script>
+
+
+<script id="toego-timer-center-lock-js">
+(function() {
+  'use strict';
+  function lockTimerCenterAndNoScale() {
+    var card = document.getElementById('fkCountdownCard');
+    if (card) {
+      card.style.transform = 'none';
+      card.style.animation = 'none';
+    }
+    var boxes = document.querySelectorAll('#fkCountdownCard .fk-cd-box');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].style.transform = 'none';
+      boxes[i].style.animation = 'none';
+    }
+  }
+  lockTimerCenterAndNoScale();
+  setInterval(lockTimerCenterAndNoScale, 1000);
 })();
 </script>
 
