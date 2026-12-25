@@ -43,6 +43,8 @@
 
   <!-- Instant Pre-Render Template & Browser Header Color Sync -->
   <script>
+try {
+
   (function() {
     window.tgOn = function(el, evt, fn, opts) {
       if (!el || typeof el.addEventListener !== 'function' || !evt || typeof fn !== 'function') return;
@@ -145,7 +147,9 @@
       }
     }
   })();
-  </script>
+  
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
+</script>
 
   <style>
     :root {
@@ -17660,9 +17664,1852 @@
   }
 </style>
 
+
+<style id="toego-v12-noclip-and-global-timer-css">
+  /* 1. GLOBAL FESTIVAL TITLE NO-CLIP FIX ACROSS ALL 50 TEMPLATES & ALL SCREEN SIZES */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 10px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho[class*="anim-t"] #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: normal !important;
+    word-break: keep-all !important;
+    overflow-wrap: break-word !important;
+    padding: 6px 12px !important;
+    column-gap: clamp(6px, 1.8vw, 14px) !important;
+    row-gap: 2px !important;
+    line-height: 1.12 !important;
+    /* Auto-fit font size so long names like "SHAB-E-BARAT MIDNIGHT SALE" NEVER clip */
+    font-size: clamp(16px, 4.4vw, 38px) !important;
+    letter-spacing: clamp(0.4px, 0.25vw, 2.2px) !important;
+    margin: 2px auto !important;
+  }
+  @media (min-width: 600px) {
+    #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+    #tg-meesho[class*="anim-t"] #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+      font-size: clamp(24px, 3.8vw, 44px) !important;
+      letter-spacing: 1.8px !important;
+    }
+  }
+  @media (min-width: 1024px) {
+    #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+    #tg-meesho[class*="anim-t"] #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+      font-size: clamp(32px, 3.4vw, 50px) !important;
+      letter-spacing: 2.4px !important;
+    }
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    display: inline-block !important;
+    max-width: 100% !important;
+    padding: 0 2px !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. GLOBAL TIMER HIDE WHEN ADMIN SETS TIMER = NONE */
+  body.tg-timer-globally-off .fk-countdown-wrap,
+  body.tg-timer-globally-off #fkCountdownWrap,
+  body.tg-timer-globally-off #fkCountdownCard,
+  body.tg-timer-globally-off .fk-countdown-card,
+  body.tg-timer-globally-off .fk-no-timer-png-card {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+</style>
+
+
+<script id="toego-v12-global-timer-sync">
+try {
+
+(function() {
+  function isTimerNone(val) {
+    if (val === false || val === 0 || val === '0') return true;
+    var s = String(val == null ? '' : val).trim().toLowerCase();
+    return s === 'none' || s === 'off' || s === 'hidden' || s === 'disabled' || s === 'false';
+  }
+
+  function applyGlobalTimerState(forceOff) {
+    var shouldHide = false;
+    if (typeof forceOff === 'boolean') {
+      shouldHide = forceOff;
+    } else {
+      try {
+        var cfg = window.__tgCountdownConfig || window.__TOEGO_TIMER_CFG__ || null;
+        if (cfg && (cfg.enabled === false || isTimerNone(cfg.mode) || isTimerNone(cfg.style) || isTimerNone(cfg.timerTemplate) || isTimerNone(cfg.countdownTemplate))) {
+          shouldHide = true;
+        }
+        var lsTpl = localStorage.getItem('toego_timer_template') || localStorage.getItem('toego_countdown_mode') || localStorage.getItem('toego_timer_enabled');
+        if (lsTpl && isTimerNone(lsTpl)) {
+          shouldHide = true;
+        }
+      } catch (e) {}
+    }
+    if (document.body) {
+      document.body.classList.toggle('tg-timer-globally-off', !!shouldHide);
+    }
+  }
+
+  window.__TOEGO_SET_TIMER_VISIBLE__ = function(visible) {
+    applyGlobalTimerState(!visible);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { applyGlobalTimerState(); });
+  } else {
+    applyGlobalTimerState();
+  }
+  window.addEventListener('storage', function() { applyGlobalTimerState(); });
+})();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bungee+Shade&family=Monoton&family=Pacifico&family=Creepster&family=Cinzel+Decorative:wght@900&family=Rubik+Glitch&family=Rye&family=Lobster&family=Alfa+Slab+One&family=Fredoka:wght@700&display=swap" rel="stylesheet">
+
+
+
+<script id="tg-instant-unblock-guard">
+(function() {
+  function hideSplashNow() {
+    try {
+      var sp = document.getElementById('tg-splash');
+      if (sp) {
+        sp.classList.add('gone');
+        sp.style.display = 'none';
+        sp.style.opacity = '0';
+        sp.style.visibility = 'hidden';
+        sp.style.pointerEvents = 'none';
+      }
+      document.documentElement.style.overflowY = 'auto';
+      document.body.style.overflowY = 'auto';
+    } catch(e) {}
+  }
+  hideSplashNow();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hideSplashNow, { once: true });
+  }
+  window.addEventListener('load', hideSplashNow, { once: true });
+  setTimeout(hideSplashNow, 150);
+  setTimeout(hideSplashNow, 600);
+})();
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;800&family=Fredoka:wght@600;700&family=Lobster&family=Montserrat:wght@700;800&family=Oswald:wght@600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:ital,wght@0,700;0,800;1,700&family=Righteous&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+
+
+
+<style id="toego-v15-full-line-fest-css">
+  /* Full-width edge-to-edge festival stage covering the entire line without clipping or shrinking */
+  #fkFestRevealWrap:not(.has-video-ui) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 124px !important;
+    padding: 0 !important;
+    margin: 4px 0 6px !important;
+    overflow: hidden !important;
+    display: block !important;
+    background: transparent !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 120px !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 6px 10px 8px !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+  #fkFestRevealWrap.has-video-ui .tg-gs-default-banner {
+    display: none !important;
+  }
+
+  /* Full-line title spanning across width cleanly without top/bottom or left/right cut */
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 4px 12px !important;
+    margin: 0 !important;
+    font-size: clamp(24px, 7.6vw, 42px) !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-align: center !important;
+    -webkit-font-smoothing: antialiased !important;
+    text-rendering: optimizeLegibility !important;
+  }
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    display: inline-block !important;
+    padding: 2px 4px !important;
+    line-height: 1.2 !important;
+    overflow: visible !important;
+    will-change: transform, opacity !important;
+  }
+
+  @keyframes tgFullLineLeftIn {
+    0%   { transform: translateX(-115%); opacity: 0; }
+    20%  { transform: translateX(4px); opacity: 1; }
+    26%, 78% { transform: translateX(0px); opacity: 1; }
+    95%, 100% { transform: translateX(-115%); opacity: 0; }
+  }
+  @keyframes tgFullLineRightIn {
+    0%   { transform: translateX(115%); opacity: 0; }
+    20%  { transform: translateX(-4px); opacity: 1; }
+    26%, 78% { transform: translateX(0px); opacity: 1; }
+    95%, 100% { transform: translateX(115%); opacity: 0; }
+  }
+  @keyframes tgFullJhalarSwing {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(3px); }
+  }
+
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 18px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t1 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(29,90%,56%) 0 14px, hsl(89,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: normal !important;
+    letter-spacing: 1.8px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(253,224,71,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t2 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(58,90%,55%), #fde047, hsl(118,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Oswald', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.52), 0 0 14px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t3 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(87,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    letter-spacing: 1.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,255,255,0.4) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t4 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(176,88%,52%), #ffe500, hsl(116,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Bebas Neue', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(56,189,248,0.5) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t5 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(145,88%,55%) 0 14px, #ffffff 14px 18px, hsl(205,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Cinzel', 'Playfair Display', serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(253,224,71,0.48) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t6 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(234,90%,55%) 0 13px, hsl(174,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Righteous', 'Poppins', sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.5px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(251,191,36,0.5) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t7 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(203,90%,56%) 0 14px, hsl(263,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Fredoka', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 14px rgba(255,255,255,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t8 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(232,90%,55%), #fde047, hsl(292,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Teko', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(244,63,94,0.48) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t9 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(261,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Lobster', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.4px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t10 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(350,88%,52%), #ffe500, hsl(290,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Pacifico', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(165,180,252,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t11 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(319,88%,55%) 0 14px, #ffffff 14px 18px, hsl(19,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Inter', 'Poppins', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t12 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(48,90%,55%) 0 13px, hsl(348,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 18px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t13 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(17,90%,56%) 0 14px, hsl(77,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: normal !important;
+    letter-spacing: 1.8px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(253,224,71,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t14 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(46,90%,55%), #fde047, hsl(106,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Oswald', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.52), 0 0 14px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t15 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(75,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    letter-spacing: 1.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,255,255,0.4) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t16 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(164,88%,52%), #ffe500, hsl(104,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Bebas Neue', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(56,189,248,0.5) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t17 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(133,88%,55%) 0 14px, #ffffff 14px 18px, hsl(193,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Cinzel', 'Playfair Display', serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(253,224,71,0.48) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t18 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(222,90%,55%) 0 13px, hsl(162,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Righteous', 'Poppins', sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.5px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(251,191,36,0.5) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t19 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(191,90%,56%) 0 14px, hsl(251,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Fredoka', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 14px rgba(255,255,255,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t20 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(220,90%,55%), #fde047, hsl(280,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Teko', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(244,63,94,0.48) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t21 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(249,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Lobster', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.4px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t22 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(338,88%,52%), #ffe500, hsl(278,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Pacifico', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(165,180,252,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t23 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(307,88%,55%) 0 14px, #ffffff 14px 18px, hsl(7,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Inter', 'Poppins', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t24 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(36,90%,55%) 0 13px, hsl(336,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 18px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t25 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(5,90%,56%) 0 14px, hsl(65,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: normal !important;
+    letter-spacing: 1.8px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(253,224,71,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t26 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(34,90%,55%), #fde047, hsl(94,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Oswald', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.52), 0 0 14px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t27 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(63,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    letter-spacing: 1.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,255,255,0.4) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t28 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(152,88%,52%), #ffe500, hsl(92,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Bebas Neue', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(56,189,248,0.5) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t29 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(121,88%,55%) 0 14px, #ffffff 14px 18px, hsl(181,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Cinzel', 'Playfair Display', serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(253,224,71,0.48) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t30 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(210,90%,55%) 0 13px, hsl(150,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Righteous', 'Poppins', sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.5px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(251,191,36,0.5) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t31 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(179,90%,56%) 0 14px, hsl(239,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Fredoka', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 14px rgba(255,255,255,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t32 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(208,90%,55%), #fde047, hsl(268,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Teko', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(244,63,94,0.48) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t33 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(237,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Lobster', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.4px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t34 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(326,88%,52%), #ffe500, hsl(266,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Pacifico', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(165,180,252,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t35 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(295,88%,55%) 0 14px, #ffffff 14px 18px, hsl(355,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Inter', 'Poppins', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t36 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(24,90%,55%) 0 13px, hsl(324,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 18px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t37 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(353,90%,56%) 0 14px, hsl(53,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: normal !important;
+    letter-spacing: 1.8px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(253,224,71,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t38 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(22,90%,55%), #fde047, hsl(82,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Oswald', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.52), 0 0 14px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t39 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(51,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Playfair Display', Georgia, serif !important;
+    font-weight: 700 !important;
+    font-style: italic !important;
+    letter-spacing: 1.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,255,255,0.4) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t40 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(140,88%,52%), #ffe500, hsl(80,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Bebas Neue', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(56,189,248,0.5) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t41 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(109,88%,55%) 0 14px, #ffffff 14px 18px, hsl(169,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Cinzel', 'Playfair Display', serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(253,224,71,0.48) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t42 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(198,90%,55%) 0 13px, hsl(138,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Righteous', 'Poppins', sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.5px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(251,191,36,0.5) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t43 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(167,90%,56%) 0 14px, hsl(227,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Fredoka', 'Inter', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 14px rgba(255,255,255,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t44 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(196,90%,55%), #fde047, hsl(256,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Teko', 'Oswald', sans-serif !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    letter-spacing: 2.0px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.5), 0 0 16px rgba(244,63,94,0.48) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.15s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t45 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, #ffe500 0 12px, hsl(225,88%,54%) 12px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 68%, 80% 100%, 60% 64%, 40% 100%, 20% 64%, 0 100%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Lobster', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.4px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(167,243,208,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 4.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t46 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(314,88%,52%), #ffe500, hsl(254,88%,54%)) !important;
+    clip-path: polygon(0 0, 100% 0, 93% 66%, 78% 100%, 63% 64%, 50% 100%, 37% 64%, 22% 100%, 7% 64%, 0 66%) !important;
+    animation: tgFullJhalarSwing 2.40s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Pacifico', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 16px rgba(165,180,252,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 4.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t47 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(283,88%,55%) 0 14px, #ffffff 14px 18px, hsl(343,90%,54%) 18px 32px) !important;
+    clip-path: polygon(0 0, 100% 0, 90% 100%, 72% 56%, 50% 100%, 28% 56%, 10% 100%, 0 56%) !important;
+    animation: tgFullJhalarSwing 2.60s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Inter', 'Poppins', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.6px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0px transparent !important;
+  }
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #fef08a !important;
+    -webkit-text-fill-color: #fef08a !important;
+    animation: tgFullLineLeftIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineRightIn 4.90s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t48 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(12,90%,55%) 0 13px, hsl(312,88%,56%) 13px 26px) !important;
+    clip-path: polygon(0 0, 100% 0, 100% 62%, 84% 100%, 68% 58%, 50% 100%, 32% 58%, 16% 100%, 0 62%) !important;
+    animation: tgFullJhalarSwing 2.80s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Poppins', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: italic !important;
+    letter-spacing: 1.2px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.45), 0 0 18px rgba(255,229,0,0.45) !important;
+    -webkit-text-stroke: 0.6px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #ffe500 !important;
+    -webkit-text-fill-color: #ffe500 !important;
+    animation: tgFullLineRightIn 3.40s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t49 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: repeating-linear-gradient(90deg, hsl(341,90%,56%) 0 14px, hsl(41,90%,55%) 14px 28px) !important;
+    clip-path: polygon(0 0, 100% 0, 92% 72%, 75% 100%, 58% 68%, 42% 100%, 25% 68%, 8% 100%, 0 72%) !important;
+    animation: tgFullJhalarSwing 3.00s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+    font-weight: 800 !important;
+    font-style: normal !important;
+    letter-spacing: 1.8px !important;
+    text-transform: none !important;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.48), 0 0 16px rgba(253,224,71,0.45) !important;
+    -webkit-text-stroke: 0.4px rgba(15,23,42,0.35) !important;
+  }
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    animation: tgFullLineLeftIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right {
+    color: #fde047 !important;
+    -webkit-text-fill-color: #fde047 !important;
+    animation: tgFullLineRightIn 3.65s cubic-bezier(.22,1,.36,1) infinite !important;
+  }
+  #tg-meesho.anim-t50 #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner::after {
+    content: '' !important;
+    display: block !important;
+    width: 100% !important;
+    height: 15px !important;
+    margin-top: 8px !important;
+    background: linear-gradient(90deg, hsl(10,90%,55%), #fde047, hsl(70,90%,55%)) !important;
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 75% 54%, 62% 100%, 50% 54%, 38% 100%, 25% 54%, 12% 100%, 0 54%) !important;
+    animation: tgFullJhalarSwing 2.20s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+</style>
 </head>
 
 <body>
+<script>(function(){var s=document.getElementById('tg-splash');if(s){s.classList.add('gone');s.style.display='none';}})();</script>
   <h1 class="tg-seo-h1">TOEGO - Buy Footwear, Slippers, Leather Wallets & Watches Online in India</h1>
 
   <div id="tg-splash">
@@ -17672,6 +19519,8 @@
 
   <!-- Instant Non-Blocking Splash Auto-Hide Guard -->
   <script>
+try {
+
   (function() {
     var el = document.getElementById('tg-splash');
     if (!el) return;
@@ -17689,11 +19538,15 @@
     } catch(e) {}
     setTimeout(hideSplashNow, 550);
   })();
-  </script>
+  
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
+</script>
 
   
 <!-- ==================== TOEGO V21: LOCKED ZEPTO NAV SIZE + INSTANT HOME PRODUCTS HYDRATION ==================== -->
 <script id="toego-v21-instant-home-cache">
+try {
+
 (function() {
   try {
     var keys = ['toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'];
@@ -17717,6 +19570,8 @@
     }
   } catch(e) {}
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 <style id="toego-v21-locked-nav-and-instant-css">
@@ -18505,6 +20360,8 @@
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
 
   <script>
+try {
+
   (function() {
     'use strict';
 
@@ -22154,10 +24011,14 @@
       }, true);
     })();
 
-  </script>
+  
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
+</script>
 
 <!-- ==================== TOEGO GREEN SCREEN CHROMA KEY + 50 THEMES JS ==================== -->
 <script id="toego-gs-50-js">
+try {
+
 (function() {
   var CFG_KEY = 'toego_gs_50_cfg_v1';
 
@@ -22396,12 +24257,16 @@
     }
   }, 1500);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO GREEN SCREEN + 50 THEMES JS ==================== -->
 
 
 <!-- ==================== TOEGO RECOMMENDED SALE BANNERS JS ==================== -->
 <script id="toego-rec-sale-js">
+try {
+
 (function() {
   var RS_KEY = 'toego_rec_sale_banners_v1';
   var DEFAULTS = [
@@ -22504,6 +24369,8 @@
     }
   }, 1600);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 <!-- ==================== TOEGO V9: INTERLEAVED SALE BANNERS + DRAGGABLE SPOTLIGHT POPUP ==================== -->
@@ -22605,6 +24472,8 @@
 </style>
 
 <script id="toego-v9-interleaved-banners-drag-js">
+try {
+
 (function() {
   var RS_KEY = 'toego_rec_sale_banners_v1';
   var POS_KEY = 'toego_float_popup_pos_v1';
@@ -22788,6 +24657,8 @@
     document.addEventListener('mouseup', onEnd);
   })();
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V9 INTERLEAVED BANNERS + DRAGGABLE POPUP ==================== -->
 
@@ -22814,6 +24685,8 @@
 </style>
 
 <script id="toego-v12-hold-drag-zero-load-js">
+try {
+
 (function() {
   var POS_KEY = 'toego_float_popup_pos_v1';
 
@@ -23012,6 +24885,8 @@
   });
   setTimeout(hydrateInstantProductsWithoutLoading, 150);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V12 HOLD-TO-MOVE + ZERO-LOADING HOME ==================== -->
 
@@ -23114,6 +24989,8 @@
 </style>
 
 <script id="toego-v14-instant-cart-js">
+try {
+
 (function() {
   var GUEST_CART_KEY = 'toego_cart_guest';
   var _lastCartSig = '';
@@ -23229,6 +25106,8 @@
 
   renderInstantCartUI(true);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V14 FIXED-SIZE BLINKIT-STYLE CART POPUP ==================== -->
 
@@ -23252,6 +25131,8 @@
 </style>
 
 <script id="toego-v15-zero-load-js">
+try {
+
 (function() {
   var SNAP_KEYS = {
     still: 'toego_v15_snap_still',
@@ -23366,6 +25247,8 @@
   setTimeout(saveSnapshots, 800);
   setTimeout(saveSnapshots, 2200);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V15 ZERO-LOADING HOME PRODUCTS ==================== -->
 
@@ -23463,6 +25346,8 @@
 </style>
 
 <script id="toego-v16-live-cart-js">
+try {
+
 (function() {
   var GUEST_CART_KEY = 'toego_cart_guest';
   var _lastLiveSig = '';
@@ -23601,6 +25486,8 @@
 
   renderLiveCartNow(true);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V16 LIVE CART POPUP ==================== -->
 
@@ -23612,6 +25499,8 @@
 
 <!-- ==================== TOEGO ZEPTO LAG-FREE SCROLL SEARCH CONTROLLER ==================== -->
 <script id="toego-zepto-search-smooth-js">
+try {
+
 (function() {
   var heroSearch = document.getElementById('fkSearchWrap');
   if (!heroSearch || !heroSearch.parentNode) return;
@@ -23665,12 +25554,16 @@
     }
   }, { passive: true });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END ZEPTO LAG-FREE SCROLL SEARCH CONTROLLER ==================== -->
 
 
 <!-- ==================== TOEGO VIDEO UI <=1MB AUTO-CONVERTER & FESTIVAL TOGGLE JS ==================== -->
 <script id="toego-video-ui-1mb-js">
+try {
+
 (function() {
   var VID_KEY = 'toego_video_ui_state_v1';
   var MAX_BYTES = 1024 * 1024; // 1 MB strict cap
@@ -23925,11 +25818,15 @@
     updateFestivalVisibility(false);
   }
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END VIDEO UI <=1MB AUTO-CONVERTER & FESTIVAL TOGGLE JS ==================== -->
 
 
 <script id="toego-transparent-ad-js">
+try {
+
 (function() {
   var VID_KEY = 'toego_video_ui_state_v1';
 
@@ -24068,11 +25965,15 @@
     requestAnimationFrame(drawAdFrame);
   };
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <!-- ==================== TOEGO V6 JS: GLOBAL VIDEO SYNC + OVER-VIDEO SNOW/STAR/GOLDEN FX ==================== -->
 <script id="toego-v6-fixes-js">
+try {
+
 (function() {
   var VID_KEY = 'toego_video_ui_state_v1';
 
@@ -24196,12 +26097,16 @@
   setInterval(ensureHeroOverVideoParticles, 2500);
   setTimeout(syncGlobalVideoFromFirestore, 1500);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V6 FIXES JS ==================== -->
 
 
 <!-- ==================== TOEGO V7 JS: AUTO BG REMOVE + ADMIN VIDEO PREVIEW & DELETE ==================== -->
 <script id="toego-v7-admin-vid-js">
+try {
+
 (function() {
   var VID_KEY = 'toego_video_ui_state_v1';
   var _bgRafMain = null;
@@ -24417,12 +26322,16 @@
   applyMainHeroVideoWithAutoBg();
   setTimeout(window.tgRefreshAdminVideoPreview, 500);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V7 JS ==================== -->
 
 
 <!-- ==================== TOEGO V8 JS: LIFETIME PERMANENT VIDEO DELETE + NO AUTO BG REMOVE ==================== -->
 <script id="toego-v8-lifetime-del-js">
+try {
+
 (function() {
   var VID_KEY = 'toego_video_ui_state_v1';
   var DEL_KEY = 'toego_video_ui_deleted_v1';
@@ -24600,12 +26509,16 @@
 
   forceOriginalBgDropdown();
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V8 JS ==================== -->
 
 
 <!-- ==================== TOEGO V9 JS: SYNC FESTIVAL NAME WITH EVERY THEME TEMPLATE (1..50) ==================== -->
 <script id="toego-v9-fest-sync-js">
+try {
+
 (function() {
   var FEST_NAMES_50 = {
     1 : ['ROYAL BLUE', 'MEGA FEST', 'UP TO 60% OFF'],
@@ -24742,12 +26655,16 @@
   window.tgSyncFestivalBannerWithTemplate();
   setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 400);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V9 JS ==================== -->
 
 
 <!-- ==================== TOEGO V10 JS: WRAP FESTIVAL LEFT/RIGHT TEXT FOR FULL ANIMATION ==================== -->
 <script id="toego-v10-fest-anim-js">
+try {
+
 (function() {
   var _prevSyncV9 = window.tgSyncFestivalBannerWithTemplate;
   window.tgSyncFestivalBannerWithTemplate = function(forceTplId) {
@@ -24768,12 +26685,16 @@
   window.tgSyncFestivalBannerWithTemplate();
   setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 350);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V10 JS ==================== -->
 
 
 <!-- ==================== TOEGO V11 JS: HANGING GARLAND SVG + TOEGO KICKER + NO CLIPPING ==================== -->
 <script id="toego-v11-fest-garland-js">
+try {
+
 (function() {
   var TOEGO_TAGLINES = [
     'TOEGO EXCLUSIVE',
@@ -24966,12 +26887,16 @@
   window.tgSyncFestivalBannerWithTemplate();
   setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 350);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V11 JS ==================== -->
 
 
 <!-- ==================== TOEGO V12 JS: AUTO-CHANGING ATTRACTIVE FESTIVAL TEXT + FIRE EMBERS + UNIQUE UI PER TEMPLATE ==================== -->
 <script id="toego-v12-fire-fest-js">
+try {
+
 (function() {
   var DYNAMIC_FEST_PHRASES = [
     ['MEGA', 'FESTIVAL'],
@@ -25084,6 +27009,8 @@
   startFestivalTextAutoCycle();
   setTimeout(function() { window.tgSyncFestivalBannerWithTemplate(); }, 400);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V12 JS ==================== -->
 
@@ -25152,6 +27079,8 @@
 </style>
 
 <script id="toego-v5-direct-fix-js">
+try {
+
 (function() {
   function lockWhiteFestivalText() {
     var titleEl = document.getElementById('tgGsTitle');
@@ -25196,6 +27125,8 @@
   }
   setInterval(function() { if (!document.hidden) applyAll(); }, 3000);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V5 DIRECT FIX ==================== -->
 
@@ -25254,6 +27185,8 @@
 </style>
 
 <script id="toego-v6-banner-swipe-js">
+try {
+
 (function() {
   function attachBannerSwipe() {
     var slider = document.getElementById('tg-mabanner');
@@ -25374,6 +27307,8 @@
   attachBannerSwipe();
   setInterval(function() { if (!document.hidden) attachBannerSwipe(); }, 3000);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V6 BANNER SLIDER FIX ==================== -->
 
@@ -25498,6 +27433,8 @@
 </style>
 
 <script id="toego-v8-smooth-scroll-js">
+try {
+
 (function() {
   var _isScrolling = false;
   var _scrollReleaseTimer = null;
@@ -25514,6 +27451,8 @@
     }, 140);
   }, { passive: true });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V8 SMOOTH SCROLL ==================== -->
 
@@ -25593,6 +27532,8 @@
 </style>
 
 <script id="toego-v17-banner-mobile-swipe-js">
+try {
+
 (function() {
   var _v17TouchStartX = 0;
   var _v17TouchStartY = 0;
@@ -25716,6 +27657,8 @@
     goToSlide(curIdx);
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 <!-- ==================== END TOEGO V17 EXTRA SPACE + MOBILE BANNER FIX ==================== -->
 
@@ -25792,6 +27735,8 @@
 
 
 <script id="toego-v21-instant-home-render">
+try {
+
 (function() {
   function renderCachedHomeImmediately() {
     if (typeof window.fkRenderHomeSections === 'function') {
@@ -25806,6 +27751,8 @@
   window.addEventListener('pageshow', renderCachedHomeImmediately);
   window.addEventListener('focus', renderCachedHomeImmediately);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
@@ -25844,6 +27791,8 @@
   }
 </style>
 <script id="toego-v22-instant-home-products">
+try {
+
 (function() {
   function hydrateHomeFromAllCaches() {
     try {
@@ -25880,6 +27829,8 @@
     if (!document.hidden) hydrateHomeFromAllCaches();
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
@@ -26028,6 +27979,8 @@
   }
 </style>
 <script id="toego-v23-remove-wishlist-dom">
+try {
+
 (function() {
   function stripWishlistEl() {
     document.querySelectorAll('#tg-meesho a[href="wishlist.html"]').forEach(function(el) {
@@ -26039,6 +27992,8 @@
     document.addEventListener('DOMContentLoaded', stripWishlistEl);
   }
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
@@ -26077,6 +28032,8 @@
   }
 </style>
 <script id="toego-v25-clean-ice-scope">
+try {
+
 (function() {
   function keepIceOnlyInFestBanner() {
     try {
@@ -26124,6 +28081,8 @@
   window.addEventListener('pageshow', keepIceOnlyInFestBanner);
   setInterval(keepIceOnlyInFestBanner, 1000);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
@@ -26170,6 +28129,8 @@
 </style>
 
 <script id="toego-v26-scroll-banner-js">
+try {
+
 (function() {
   'use strict';
 
@@ -26346,10 +28307,14 @@
   enhanceBannerSwipeAndScrollLock();
   setInterval(enhanceBannerSwipeAndScrollLock, 1000);
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-popup-card-toggle-js">
+try {
+
 (function() {
   'use strict';
   var LS_KEY = 'toego_float_popup_enabled_v1';
@@ -26438,10 +28403,14 @@
     }
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-fast-product-load-js">
+try {
+
 (function() {
   'use strict';
   try {
@@ -26458,10 +28427,14 @@
     }
   } catch(e) {}
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-fast-rec-banners-js">
+try {
+
 (function() {
   'use strict';
   var CACHE_KEY = 'toego_home_banners_v46';
@@ -26525,9 +28498,13 @@
     obs.observe(wrap, { childList: true, subtree: true });
   } catch(e) {}
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 <script id="toego-strict-admin-and-popup-lock-js">
+try {
+
 (function() {
   'use strict';
 
@@ -26700,9 +28677,13 @@
 
   tgBindStrictFirebaseSync();
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 <script id="toego-50-png-timer-sync-js">
+try {
+
 (function() {
   'use strict';
   function applyPngTimerTemplate(tplNum) {
@@ -26755,10 +28736,14 @@
     }
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-v13-live-timer-and-none-js">
+try {
+
 (function() {
   'use strict';
 
@@ -26906,10 +28891,14 @@
     }
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-admin-png-live-upload-patch">
+try {
+
 (function() {
   function readFileAsDataUrl(file) {
     return new Promise(function(resolve, reject) {
@@ -26968,10 +28957,14 @@
     }
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-timer-history-js">
+try {
+
 (function() {
   var HIST_KEY = 'toego_timer_history_v1';
 
@@ -27103,10 +29096,14 @@
     window.tgRenderTimerHistory();
   });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 
 <script id="toego-ultra-smooth-scroll-js">
+try {
+
 (function() {
   var scrollTimer = null;
   var isScrolling = false;
@@ -27124,6 +29121,8 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('touchmove', onScroll, { passive: true });
 })();
+
+} catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
 </script>
 
 </body>
