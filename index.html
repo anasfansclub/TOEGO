@@ -15574,8 +15574,7 @@
 </style>
 
 
-<style id="toego-mobile-center-no-scale-timer-css">
-  /* Stop scale/grow-shrink/bobbing motion on timer card and boxes so it stays clean & steady */
+<style id="toego-left-badge-middle-timer-right-img-css">
   #fkCountdownWrap,
   #fkCountdownCard,
   .fk-countdown-card,
@@ -15585,42 +15584,55 @@
   .fk-countdown-card .fk-cd-sub-pill {
     animation: none !important;
     transition: none !important;
-    transform: none !important;
   }
 
-  /* Keep character cutout on the right without overlapping the centered timer boxes */
   #fkCountdownCard,
   .fk-countdown-card {
+    position: relative !important;
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
-    position: relative !important;
+    justify-content: space-between !important;
     width: 100% !important;
-    padding: 8px 88px 8px 68px !important;
-    gap: 6px !important;
+    min-height: 88px !important;
+    padding: 8px 86px 8px 74px !important;
     overflow: hidden !important;
+    transform: none !important;
   }
 
+  /* Left-hand tag ("JUMMA #06") fixed on the LEFT side */
   #fkFestLeftBadge,
-  .fk-cd-badge {
-    position: relative !important;
+  #fkCountdownCard .fk-cd-badge,
+  .fk-countdown-card .fk-cd-badge {
+    position: absolute !important;
+    left: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 8 !important;
+    margin: 0 !important;
     flex: 0 0 auto !important;
-    margin-right: 4px !important;
-    z-index: 5 !important;
+    max-width: 60px !important;
+    text-align: center !important;
   }
 
+  /* Middle countdown block centered between left tag and right image without overlapping either */
   #fkCountdownCard .fk-cd-center,
   .fk-countdown-card .fk-cd-center {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
     flex: 1 1 auto !important;
     min-width: 0 !important;
+    width: 100% !important;
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    margin: 0 auto !important;
     z-index: 6 !important;
+    margin: 0 !important;
+    padding: 0 2px !important;
   }
 
   #fkCountdownCard .fk-cd-boxes,
@@ -15628,47 +15640,57 @@
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
-    margin: 0 auto !important;
+    gap: 4px !important;
   }
 
   #fkCountdownCard .fk-cd-box,
   .fk-countdown-card .fk-cd-box {
-    min-width: 40px !important;
-    padding: 4px 5px !important;
+    min-width: 35px !important;
+    padding: 4px 3px !important;
     flex: 0 0 auto !important;
+    transform: none !important;
   }
 
-  /* Constrain right character stage cleanly to right edge so timer never sits over picture */
+  /* Right-hand image stage kept at original size on the RIGHT */
   #fkCharStage,
+  #fkCountdownCard .fk-char-stage,
   .fk-char-stage {
     position: absolute !important;
     right: 0 !important;
     top: 0 !important;
     bottom: 0 !important;
-    width: 66px !important;
-    max-width: 66px !important;
-    z-index: 2 !important;
+    width: 82px !important;
+    height: 100% !important;
+    z-index: 5 !important;
     pointer-events: none !important;
   }
 
-  @media (max-width: 420px) {
+  @media (min-width: 420px) {
     #fkCountdownCard,
     .fk-countdown-card {
-      padding: 8px 64px 8px 54px !important;
+      padding: 8px 98px 8px 78px !important;
     }
     #fkCountdownCard .fk-cd-box,
     .fk-countdown-card .fk-cd-box {
-      min-width: 36px !important;
-      padding: 4px 3px !important;
-    }
-    .fk-cd-num {
-      font-size: 13px !important;
+      min-width: 40px !important;
+      padding: 4px 5px !important;
     }
     #fkCharStage,
+    #fkCountdownCard .fk-char-stage,
     .fk-char-stage {
-      width: 58px !important;
-      max-width: 58px !important;
+      width: 94px !important;
+    }
+  }
+
+  @media (min-width: 769px) {
+    #fkCountdownCard,
+    .fk-countdown-card {
+      padding: 10px 120px 10px 88px !important;
+    }
+    #fkCharStage,
+    #fkCountdownCard .fk-char-stage,
+    .fk-char-stage {
+      width: 116px !important;
     }
   }
 </style>
@@ -24965,23 +24987,29 @@
 </script>
 
 
-<script id="toego-timer-center-lock-js">
+<script id="toego-left-tag-middle-timer-js">
 (function() {
   'use strict';
-  function lockTimerCenterAndNoScale() {
-    var card = document.getElementById('fkCountdownCard');
-    if (card) {
-      card.style.transform = 'none';
-      card.style.animation = 'none';
+  function lockThreePartLayout() {
+    var badge = document.getElementById('fkFestLeftBadge');
+    if (badge) {
+      badge.style.position = 'absolute';
+      badge.style.left = '8px';
+      badge.style.top = '50%';
+      badge.style.transform = 'translateY(-50%)';
+      badge.style.animation = 'none';
     }
-    var boxes = document.querySelectorAll('#fkCountdownCard .fk-cd-box');
-    for (var i = 0; i < boxes.length; i++) {
-      boxes[i].style.transform = 'none';
-      boxes[i].style.animation = 'none';
+    var center = document.querySelector('#fkCountdownCard .fk-cd-center');
+    if (center) {
+      center.style.position = 'relative';
+      center.style.left = 'auto';
+      center.style.top = 'auto';
+      center.style.transform = 'none';
+      center.style.animation = 'none';
     }
   }
-  lockTimerCenterAndNoScale();
-  setInterval(lockTimerCenterAndNoScale, 1000);
+  lockThreePartLayout();
+  setInterval(lockThreePartLayout, 1000);
 })();
 </script>
 
