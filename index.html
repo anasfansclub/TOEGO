@@ -19519,7 +19519,10 @@ try {
 
 
 
-<style id="toego-v21-desktop-fest-ray-fix-css">
+
+
+
+<style id="toego-v22-instant-cache-theme-css">
   /* 1. Push "TOEGO MEGA DEALS" kicker cleanly below the hanging garland/jhalar */
   #tgV11GarlandWrap {
     height: 36px !important;
@@ -19537,12 +19540,9 @@ try {
     z-index: 8 !important;
   }
 
-  /* 2. Desktop/Laptop Fix: Keep Festival Name ("FIRE DEALS") & "COZY COMFORT" cleanly above the diagonal light/rainbow rays */
+  /* 2. Desktop/Laptop Fix: Keep Festival Name & Ribbon cleanly above diagonal rays */
   @media (min-width: 769px) {
-    #fkFestRevealWrap:not(.has-video-ui) {
-      position: relative !important;
-      z-index: 12 !important;
-    }
+    #fkFestRevealWrap:not(.has-video-ui),
     #fkFestRevealWrap:not(.has-video-ui) .tg-gs-stage,
     #fkFestRevealWrap:not(.has-video-ui) .tg-gs-default-banner {
       position: relative !important;
@@ -19562,7 +19562,6 @@ try {
       z-index: 14 !important;
       margin-top: 8px !important;
     }
-    /* Keep weather/ray canvas behind the festival headline & ribbon on desktop */
     #fkHeroZone #bkWeatherCanvas {
       z-index: 1 !important;
     }
@@ -19581,7 +19580,7 @@ try {
     padding: 0 !important;
   }
 
-  /* 4. Full-width edge-to-edge "Still looking for these?" & "Top Deals" */
+  /* 4. Full-width edge-to-edge strips & 6-tile mobile swipe grid */
   #fkStillLookingSec.fk-strip-card,
   #fkSpotlightBrandsSec.fk-strip-card,
   #fkUpcomingDealsSec.fk-upcoming-wrap,
@@ -19679,6 +19678,28 @@ try {
   #fkSpotlightBrandsSec .fk-checker-foot {
     background: transparent !important;
     padding: 5px 2px 2px !important;
+  }
+</style>
+
+
+<style id="toego-v24-fest-size-and-pages-css">
+  #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+  #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right,
+  #tg-meesho .fk-fest-wing-left,
+  #tg-meesho .fk-fest-wing-right {
+    font-size: clamp(23px, 6.8vw, 37px) !important;
+    line-height: 1.12 !important;
+  }
+  @media (min-width: 769px) {
+    #fkFestRevealWrap:not(.has-video-ui) .tg-gs-title,
+    #fkFestRevealWrap:not(.has-video-ui) .tg-v10-left,
+    #fkFestRevealWrap:not(.has-video-ui) .tg-v10-right,
+    #tg-meesho .fk-fest-wing-left,
+    #tg-meesho .fk-fest-wing-right {
+      font-size: clamp(26px, 2.9vw, 37px) !important;
+      line-height: 1.16 !important;
+    }
   }
 </style>
 
@@ -29299,6 +29320,160 @@ try {
 })();
 
 } catch (tgErr) { console.error('TOEGO script caught:', tgErr); }
+</script>
+
+
+
+
+
+<script id="toego-v23-zero-loading-hydrator">
+(function() {
+  var CACHE_KEY = 'toego_shop_home_products_cache_v1';
+  var TPL_KEY = 'toego_anim_template_30';
+  var FALLBACK_PRODS = [];
+
+  function readStoredProducts() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && Array.isArray(p.items) && p.items.length) return p.items;
+      }
+    } catch (e) {}
+    return Array.isArray(FALLBACK_PRODS) ? FALLBACK_PRODS : [];
+  }
+
+  function saveStoredProducts(list) {
+    try {
+      if (!Array.isArray(list) || !list.length) return;
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: list.slice(0, 60) }));
+    } catch (e) {}
+  }
+
+  function syncThemeFirstPaint() {
+    try {
+      var rawTpl = localStorage.getItem(TPL_KEY) || localStorage.getItem('toego_active_tpl') || sessionStorage.getItem(TPL_KEY) || '1';
+      var m = String(rawTpl).match(/(\d+)/);
+      var num = m ? Math.min(50, Math.max(1, parseInt(m[1], 10))) : 1;
+      var presets = window.__TOEGO_TPL_PRESETS__ || {};
+      var pr = presets[num];
+      if (pr) {
+        var r = document.documentElement;
+        r.style.setProperty('--tg-hero-top', pr.top);
+        r.style.setProperty('--tg-hero-mid', pr.mid);
+        r.style.setProperty('--tg-page-tint', pr.tint);
+        r.style.setProperty('--tg-fest-accent', pr.accent);
+        r.style.setProperty('--tg-check-cell', pr.check);
+        r.style.setProperty('--tg-banner-bg', pr.bannerBg);
+      }
+      var splash = document.getElementById('tg-splash');
+      if (splash) splash.classList.add('gone');
+      var shell = document.getElementById('tg-meesho');
+      if (shell && !/\banim-t\d+\b/.test(shell.className)) {
+        shell.className = (shell.className + ' anim-t' + num).trim();
+      }
+    } catch (e) {}
+  }
+
+  function renderDirectIfEmpty() {
+    var list = readStoredProducts();
+    if (!list || !list.length) return;
+
+    if (typeof window.PRODUCTS !== 'undefined' && (!Array.isArray(window.PRODUCTS) || !window.PRODUCTS.length)) {
+      window.PRODUCTS = list.slice();
+    }
+
+    var feed = document.getElementById('fkAllProductsGrid');
+    if (!feed) return;
+
+    // Remove skeleton boxes whenever real cards exist or when we are about to paint cards
+    var existingCards = feed.querySelectorAll('.fk-pcard');
+    if (existingCards.length === 0) {
+      if (typeof window.renderHomeSections === 'function') {
+        try { window.renderHomeSections(); } catch (e) {}
+      }
+    }
+
+    existingCards = feed.querySelectorAll('.fk-pcard');
+    if (existingCards.length === 0 && list.length > 0) {
+      var html = '';
+      for (var i = 0; i < Math.min(list.length, 24); i++) {
+        var item = list[i] || {};
+        var title = String(item.title || item.name || 'TOEGO Special Product').replace(/</g, '&lt;');
+        var price = Number(item.price || item.salePrice || item.mrp || 299) || 299;
+        var mrp = Number(item.mrp || item.originalPrice || Math.round(price * 1.45)) || Math.round(price * 1.45);
+        var img = item.img || item.image || (Array.isArray(item.images) && item.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png';
+        var pid = String(item.id || item.sku || ('prod_' + i)).replace(/"/g, '&quot;');
+        html += '<div class="fk-pcard" data-pid="' + pid + '" onclick="if(typeof openProductDetail===\'function\')openProductDetail(\'' + pid + '\')">' +
+          '<div class="fk-3d-mega-tag">MEGA SALE</div>' +
+          '<div class="fk-pcard-img"><img src="' + String(img).replace(/"/g, '&quot;') + '" alt="' + title + '" loading="eager"></div>' +
+          '<div class="fk-pcard-body">' +
+          '<div class="fk-pcard-title">' + title + '</div>' +
+          '<div class="fk-pcard-price-row"><span class="fk-pcard-price">₹' + price + '</span><span class="fk-pcard-mrp">₹' + mrp + '</span></div>' +
+          '<div class="fk-pcard-actions"><button type="button" class="fk-btn-add" onclick="event.stopPropagation();if(typeof addToCart===\'function\')addToCart(\'' + pid + '\')">Add to Cart</button></div>' +
+          '</div></div>';
+      }
+      feed.innerHTML = html;
+    }
+
+    feed.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box').forEach(function(el) {
+      el.remove();
+    });
+  }
+
+  // Run right away during parse, on DOMContentLoaded, on pageshow (Back/Forward), and on load/refresh
+  syncThemeFirstPaint();
+  renderDirectIfEmpty();
+
+  window.addEventListener('DOMContentLoaded', function() {
+    syncThemeFirstPaint();
+    renderDirectIfEmpty();
+    setInterval(function() {
+      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length) {
+        saveStoredProducts(window.PRODUCTS);
+      }
+    }, 1500);
+  });
+
+  window.addEventListener('pageshow', function() {
+    syncThemeFirstPaint();
+    renderDirectIfEmpty();
+  });
+
+  window.addEventListener('load', function() {
+    syncThemeFirstPaint();
+    renderDirectIfEmpty();
+  });
+})();
+</script>
+
+
+<script id="toego-v24-all-pages-cache-sync">
+(function() {
+  window.__TOEGO_REPO_PAGES__ = ['index.html', 'shop-home.html', 'about.html', 'account.html', 'addresses.html', 'admin-commissions.html', 'admin-notifications.html', 'admin.html', 'cart.html', 'categories.html', 'commission.html', 'contact.html', 'coupons.html', 'device.html', 'help-center.html', 'log-in.html', 'my-orders.html', 'my-reviews.html', 'notifications.html', 'payments.html', 'pickup-admin.html', 'pickup-apply.html', 'pickup.html', 'privacy.html', 'product.html', 'products.html', 'returns.html', 'seller-apply.html', 'seller.html', 'shipping.html', 'super-admin-advanced.html', 'terms.html', 'wishlist.html', '404.html'];
+  var CACHE_KEY = 'toego_shop_home_products_cache_v1';
+
+  function prewarmShopHomeCache() {
+    try {
+      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length) {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: window.PRODUCTS.slice(0, 60) }));
+      }
+    } catch (e) {}
+  }
+
+  // Also ensure any link to shop-home.html or index.html pre-saves current products snapshot before leaving page
+  document.addEventListener('click', function(ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = String(a.getAttribute('href') || '');
+    if (href.indexOf('shop-home.html') !== -1 || href.indexOf('index.html') !== -1 || a.hasAttribute('href')) {
+      prewarmShopHomeCache();
+    }
+  }, true);
+
+  window.addEventListener('pagehide', prewarmShopHomeCache);
+  window.addEventListener('beforeunload', prewarmShopHomeCache);
+})();
 </script>
 
 </body>
