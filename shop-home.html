@@ -15559,6 +15559,78 @@
     
 </style>
 
+
+<style id="toego-responsive-timer-fix-css">
+  #tg-meesho .fk-countdown-wrap {
+    width: 100% !important;
+    padding: 8px 10px 6px !important;
+    box-sizing: border-box !important;
+  }
+  @media (min-width: 769px) {
+    #tg-meesho .fk-countdown-wrap {
+      padding: 10px 24px 8px !important;
+    }
+  }
+  #tg-meesho #fkCountdownCard,
+  #tg-meesho .fk-countdown-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    animation: none !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  #tg-meesho .fk-countdown-card .fk-cd-box {
+    animation: none !important;
+    transform: none !important;
+    min-width: 40px !important;
+    padding: 5px 6px !important;
+  }
+  @media (min-width: 769px) {
+    #tg-meesho .fk-countdown-card {
+      padding: 14px 24px !important;
+      min-height: 104px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-box {
+      min-width: 58px !important;
+      padding: 7px 10px !important;
+      border-radius: 12px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-num {
+      font-size: 18px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-unit {
+      font-size: 10px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-title {
+      font-size: 15px !important;
+    }
+  }
+  @media (max-width: 420px) {
+    #tg-meesho .fk-countdown-card {
+      padding: 8px 6px !important;
+      gap: 4px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-badge {
+      font-size: 8px !important;
+      padding: 5px 6px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-box {
+      min-width: 34px !important;
+      padding: 4px 3px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-num {
+      font-size: 12.5px !important;
+    }
+    #tg-meesho .fk-countdown-card .fk-cd-unit {
+      font-size: 8px !important;
+    }
+  }
+</style>
+
 </head>
 
 <body>
@@ -16931,9 +17003,9 @@
       setTimeout(step, 350);
     })();
 
-    /* Persistent Live Sale Countdown Timer (Hr : Min : Sec) across Refresh & Devices */
+    /* Locked Persistent Live Sale Countdown Timer (Hr : Min : Sec) without Jump/Reset */
     var SALE_END_STORAGE_KEY = 'toego_sale_end_ts_v1';
-    var DEFAULT_SALE_DURATION_MS = (1 * 3600 + 22 * 60 + 27) * 1000;
+    var DEFAULT_SALE_DURATION_MS = (5 * 3600 + 41 * 60 + 26) * 1000;
 
     function loadOrInitSaleEndTs() {
       try {
@@ -16949,18 +17021,25 @@
     }
 
     var _saleEndTs = loadOrInitSaleEndTs();
+    window.__TOEGO_LOCKED_SALE_END_MS__ = _saleEndTs;
 
     window.tgUpdateSaleCountdown = function(customTargetMs) {
-      if (customTargetMs && Number(customTargetMs) > Date.now()) {
-        _saleEndTs = Number(customTargetMs);
+      var ts = Number(customTargetMs);
+      if (!ts || isNaN(ts) || ts <= Date.now()) return;
+      // Only update when a genuinely new target (> 1500ms difference) is supplied
+      if (Math.abs(ts - _saleEndTs) > 1500) {
+        _saleEndTs = ts;
+        window.__TOEGO_LOCKED_SALE_END_MS__ = _saleEndTs;
         try { localStorage.setItem(SALE_END_STORAGE_KEY, String(_saleEndTs)); } catch(e) {}
       }
     };
 
-    function tickSaleCountdown() {
-      var rem = _saleEndTs - Date.now();
+    function renderLockedCountdown() {
+      var target = window.__TOEGO_LOCKED_SALE_END_MS__ || _saleEndTs;
+      var rem = target - Date.now();
       if (rem <= 0) {
         _saleEndTs = Date.now() + DEFAULT_SALE_DURATION_MS;
+        window.__TOEGO_LOCKED_SALE_END_MS__ = _saleEndTs;
         try { localStorage.setItem(SALE_END_STORAGE_KEY, String(_saleEndTs)); } catch(e) {}
         rem = _saleEndTs - Date.now();
       }
@@ -16969,15 +17048,22 @@
       var m = Math.floor((totalSec % 3600) / 60);
       var s = totalSec % 60;
       var pad = function(v) { return v < 10 ? '0' + v : String(v); };
+      var hStr = pad(h), mStr = pad(m), sStr = pad(s);
       var hEl = document.getElementById('fkCdHr');
       var mEl = document.getElementById('fkCdMin');
       var sEl = document.getElementById('fkCdSec');
-      if (hEl) hEl.textContent = pad(h);
-      if (mEl) mEl.textContent = pad(m);
-      if (sEl) sEl.textContent = pad(s);
+      if (hEl && hEl.textContent !== hStr) hEl.textContent = hStr;
+      if (mEl && mEl.textContent !== mStr) mEl.textContent = mStr;
+      if (sEl && sEl.textContent !== sStr) sEl.textContent = sStr;
     }
-    tickSaleCountdown();
-    setInterval(tickSaleCountdown, 1000);
+
+    window.tgRenderLockedCountdown = renderLockedCountdown;
+    renderLockedCountdown();
+    if (!window.__TOEGO_MAIN_TIMER_IV__) {
+      window.__TOEGO_MAIN_TIMER_IV__ = setInterval(function() {
+        if (!document.hidden) renderLockedCountdown();
+      }, 1000);
+    }
 
     /* Smooth Search Pin on Scroll */
     (function initSearchPin() {
@@ -24650,22 +24736,12 @@
     }
   }
 
-  // Real-time live clock countdown tick so timer stays connected to live time
+  // Synchronized smooth countdown tick (no conflicting end-of-day override)
   function tickLiveClockCountdown() {
     if (isTimerDisabledNone()) return;
-    var now = new Date();
-    var endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-    var diffSec = Math.max(0, Math.floor((endOfDay.getTime() - now.getTime()) / 1000));
-    var hrs = Math.floor(diffSec / 3600);
-    var mins = Math.floor((diffSec % 3600) / 60);
-    var secs = diffSec % 60;
-
-    var hrEl = document.getElementById('fkCdHr');
-    var minEl = document.getElementById('fkCdMin');
-    var secEl = document.getElementById('fkCdSec');
-    if (hrEl) hrEl.textContent = String(hrs).padStart(2, '0');
-    if (minEl) minEl.textContent = String(mins).padStart(2, '0');
-    if (secEl) secEl.textContent = String(secs).padStart(2, '0');
+    if (typeof window.tgRenderLockedCountdown === 'function') {
+      window.tgRenderLockedCountdown();
+    }
   }
 
   var origApply = window.tgApplyTemplate50 || window.tgApplyTemplate || window.applyTemplate;
@@ -24680,7 +24756,6 @@
   window.addEventListener('DOMContentLoaded', function() {
     syncTimerStateAndTemplate();
     tickLiveClockCountdown();
-    setInterval(tickLiveClockCountdown, 1000);
   });
 
   document.addEventListener('click', function(e) {
