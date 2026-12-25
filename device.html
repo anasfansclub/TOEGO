@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEGO - Device ID Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ffe500;
+      background: rgba(255, 229, 0, 0.12);
+      border: 1px solid rgba(255, 229, 0, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    p.sub { font-size: 13px; color: #94a3b8; line-height: 1.5; margin-bottom: 18px; }
+    .id-box {
+      background: #0f172a;
+      border: 1.5px dashed #38bdf8;
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 14px;
+      word-break: break-all;
+    }
+    .id-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .id-value { font-size: 17px; font-weight: 900; color: #38bdf8; letter-spacing: 0.6px; }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-copy {
+      background: linear-gradient(135deg, #ff6a00 0%, #ea580c 100%);
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .btn-json {
+      background: #334155;
+      color: #f8fafc;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .toast {
+      display: none;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      padding: 8px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .info {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.6;
+    }
+    .info div { display: flex; justify-content: space-between; gap: 10px; }
+    .info span.k { color: #64748b; }
+    .steps {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.55;
+      padding-left: 16px;
+    }
+    .steps li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">TOEGO Security Lock</div>
+    <h1>Apna Device ID Nikalein</h1>
+    <p class="sub">Is page ko us device mein open karein jise Firebase Admin access dena hai. Neeche diya ID copy karke Firestore mein paste karein.</p>
+
+    <div class="id-box">
+      <div class="id-label">Your Unique Device ID</div>
+      <div class="id-value" id="deviceIdText">Generating...</div>
+    </div>
+
+    <div class="toast" id="toastMsg">✓ Copy ho gaya!</div>
+
+    <button class="btn btn-copy" onclick="copyDeviceId()">Copy Device ID</button>
+    <button class="btn btn-json" onclick="copyFirestoreFields()">Copy Firestore Fields (JSON)</button>
+
+    <div class="info" id="deviceInfo"></div>
+
+    <ol class="steps">
+      <li>Firebase Console → <strong>Firestore Database</strong> open karein.</li>
+      <li>Collection <strong>adminDevices</strong> mein naya document banayein.</li>
+      <li>Document ID mein apna <strong>Admin UID</strong> (ya Device ID) aur field mein <code>deviceId</code> paste karein, aur <code>allowed: true</code> set karein.</li>
+    </ol>
+  </div>
+
+  <script>
+    (function () {
+      var KEY = 'toego_device_id_v1';
+
+      function simpleHash(str) {
+        var h1 = 0xdeadbeef ^ str.length;
+        var h2 = 0x41c6ce57 ^ str.length;
+        for (var i = 0, ch; i < str.length; i++) {
+          ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        var hex = (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+        return hex.toUpperCase();
+      }
+
+      function getOrCreateDeviceId() {
+        try {
+          var saved = localStorage.getItem(KEY);
+          if (saved && saved.length > 8) return saved;
+        } catch (e) {}
+
+        var raw = [
+          navigator.userAgent || '',
+          navigator.platform || '',
+          navigator.language || '',
+          screen.width + 'x' + screen.height,
+          screen.colorDepth || '',
+          Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+        ].join('|');
+
+        var part = simpleHash(raw);
+        var id = 'TG-' + part.slice(0, 4) + '-' + part.slice(4, 8) + '-' + part.slice(8, 12) + '-' + part.slice(12, 16);
+        try { localStorage.setItem(KEY, id); } catch (e) {}
+        return id;
+      }
+
+      var deviceId = getOrCreateDeviceId();
+      document.getElementById('deviceIdText').textContent = deviceId;
+
+      var tz = 'Unknown';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (e) {}
+      document.getElementById('deviceInfo').innerHTML =
+        '<div><span class="k">Screen:</span><span>' + screen.width + ' × ' + screen.height + '</span></div>' +
+        '<div><span class="k">Platform:</span><span>' + (navigator.platform || 'Unknown') + '</span></div>' +
+        '<div><span class="k">Language:</span><span>' + (navigator.language || 'Unknown') + '</span></div>' +
+        '<div><span class="k">Timezone:</span><span>' + tz + '</span></div>';
+
+      function showToast(msg) {
+        var t = document.getElementById('toastMsg');
+        t.textContent = msg;
+        t.style.display = 'block';
+        clearTimeout(window._tgToastT);
+        window._tgToastT = setTimeout(function () { t.style.display = 'none'; }, 2400);
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      window.copyDeviceId = function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(deviceId).then(function () {
+            showToast('✓ Device ID copy ho gaya: ' + deviceId);
+          }).catch(function () {
+            fallbackCopy(deviceId);
+            showToast('✓ Device ID copy ho gaya!');
+          });
+        } else {
+          fallbackCopy(deviceId);
+          showToast('✓ Device ID copy ho gaya!');
+        }
+      };
+
+      window.copyFirestoreFields = function () {
+        var payload = JSON.stringify({
+          deviceId: deviceId,
+          allowed: true,
+          platform: navigator.platform || 'Unknown',
+          screen: screen.width + 'x' + screen.height
+        }, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(function () {
+            showToast('✓ Firestore JSON copy ho gaya!');
+          }).catch(function () {
+            fallbackCopy(payload);
+            showToast('✓ Firestore JSON copy ho gaya!');
+          });
+        } else {
+          fallbackCopy(payload);
+          showToast('✓ Firestore JSON copy ho gaya!');
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
