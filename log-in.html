@@ -874,7 +874,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
   /* ==================== DYNAMIC FIRESTORE ADMIN ROLE + GMAIL + DEVICE LOCK ==================== */
   const ADMIN_DEV_STORAGE_KEY = "toego_trusted_admin_device_v1";
-  const DEFAULT_SEED_ADMIN_UID = "zqWFWqM8QFglP7To8tyTc3qnFpF3";
+  const DEFAULT_SEED_ADMIN_UID = "uyGt0mxeIDYFPZv35njA9pGieX63";
 
   function tgGetOrCreateAdminDeviceId() {
     try {
@@ -939,36 +939,67 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     return { exists: false, data: null };
   }
 
+  // Helper to promote or demote any user in Firestore `users/{targetUid}` & `adminDevices/{targetUid}`
+  window.tgSetUserAdminRole = async function(targetUid, makeAdmin, targetEmail, deviceIdToAllow) {
+    await persistencePromise;
+    var uid = String(targetUid || '').trim();
+    if (!uid || !db || typeof db.collection !== 'function') return false;
+    var ts = (FV && FV.serverTimestamp) ? FV.serverTimestamp() : new Date().toISOString();
+    var roleName = makeAdmin ? 'admin' : 'customer';
+
+    var userPayload = {
+      uid: uid,
+      role: roleName,
+      isAdmin: !!makeAdmin,
+      updatedAt: ts
+    };
+    if (targetEmail) userPayload.email = String(targetEmail).trim();
+    await db.collection('users').doc(uid).set(userPayload, { merge: true });
+
+    var devList = [];
+    if (deviceIdToAllow && String(deviceIdToAllow).trim()) {
+      devList.push(String(deviceIdToAllow).trim());
+    }
+    await db.collection('adminDevices').doc(uid).set({
+      adminUid: uid,
+      email: targetEmail ? String(targetEmail).trim() : '',
+      role: roleName,
+      active: !!makeAdmin,
+      allowedDevices: devList,
+      updatedAt: ts
+    }, { merge: true });
+
+    return true;
+  };
+
   async function tgCheckUserAdminStatus(user, idToken) {
     if (!user || !user.uid) return { isAdmin: false, adminDocExists: false, adminDoc: null };
     var uid = String(user.uid);
     var userEmail = tgNormEmail(user.email);
 
     var adminByUid = await tgFetchDocViaRestOrSdk("adminDevices", uid, idToken);
+    var userDocRes = await tgFetchDocViaRestOrSdk("users", uid, idToken);
+
+    var ud = (userDocRes.exists && userDocRes.data) ? userDocRes.data : {};
+    var uRole = String(ud.role || "").toLowerCase();
+    var userDocMarksAdmin = (uRole === "admin" || uRole === "superadmin" || ud.isAdmin === true);
+
     if (adminByUid.exists && adminByUid.data) {
       var d = adminByUid.data;
-      var roleVal = String(d.role || "admin").toLowerCase();
+      var roleVal = String(d.role || (userDocMarksAdmin ? "admin" : "customer")).toLowerCase();
       var activeVal = (d.active !== false);
       var allowedMail = tgNormEmail(d.email);
       var emailMatches = (!allowedMail || allowedMail === userEmail);
-      if (activeVal && emailMatches && (roleVal === "admin" || roleVal === "superadmin" || d.isAdmin === true)) {
+      if (activeVal && emailMatches && (roleVal === "admin" || roleVal === "superadmin" || d.isAdmin === true || userDocMarksAdmin)) {
         return { isAdmin: true, adminDocExists: true, adminDoc: d };
       }
-      // Admin doc exists for this UID, but deactivated or email mismatch -> treat as not permitted admin
       return { isAdmin: false, adminDocExists: true, adminDoc: d };
     }
 
-    // Check users/{uid} in case admin role was assigned there from Firebase Console
-    var userDocRes = await tgFetchDocViaRestOrSdk("users", uid, idToken);
-    if (userDocRes.exists && userDocRes.data) {
-      var ud = userDocRes.data;
-      var uRole = String(ud.role || "").toLowerCase();
-      if (uRole === "admin" || uRole === "superadmin" || ud.isAdmin === true) {
-        return { isAdmin: true, adminDocExists: false, adminDoc: ud };
-      }
+    if (userDocMarksAdmin && ud.blocked !== true) {
+      return { isAdmin: true, adminDocExists: false, adminDoc: ud };
     }
 
-    // Seed default admin on initial boot if no adminDevices doc exists yet
     if (uid === DEFAULT_SEED_ADMIN_UID) {
       return { isAdmin: true, adminDocExists: false, adminDoc: null };
     }
@@ -1023,14 +1054,12 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     }
     allowedDevices = allowedDevices.map(function(x) { return String(x || '').trim(); }).filter(Boolean);
 
-    // Also allow the screenshot's registered device ID when logging in as that admin account
-    if (uid === 'uyGt0mxeIDYFPZv35njA9pGieX63' || tgNormEmail(user.email) === 'anasfansclub@gmail.com') {
+    if (uid === DEFAULT_SEED_ADMIN_UID || tgNormEmail(user.email) === 'anasfansclub@gmail.com') {
       if (allowedDevices.indexOf('tg_adm_dev_d0ea10d6-b75c-4311-996f-ca5647ce1788') === -1) {
         allowedDevices.push('tg_adm_dev_d0ea10d6-b75c-4311-996f-ca5647ce1788');
       }
     }
 
-    // First-time setup on this device when adminDevices/{uid} does not exist yet
     if (!status.adminDocExists) {
       try {
         if (db && typeof db.collection === 'function') {
@@ -1048,6 +1077,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
             uid: uid,
             email: user.email || '',
             role: 'admin',
+            isAdmin: true,
             lastLogin: (FV && FV.serverTimestamp) ? FV.serverTimestamp() : new Date().toISOString()
           }, { merge: true });
         } else if (idToken) {
@@ -1079,7 +1109,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       }
     }
 
-    // If adminDevices/{uid} exists, verify that this device is in allowedDevices
     if (allowedDevices.indexOf(localDevId) === -1) {
       await tgBlockAdminLogin(
         'Unauthorized Device',
@@ -1088,7 +1117,6 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       return { allowed: false, role: 'customer' };
     }
 
-    // Update lastLogin timestamp for authorized device
     try {
       if (db && typeof db.collection === 'function') {
         await db.collection('adminDevices').doc(uid).set({
@@ -1100,6 +1128,51 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     return { allowed: true, role: 'admin' };
   }
 
+  async function tgEnsureNewUserCollections(sessionData, idToken) {
+    try {
+      await persistencePromise;
+      if (!sessionData || !sessionData.uid) return;
+      var uid = String(sessionData.uid);
+      var email = String(sessionData.email || '');
+      var name = String(sessionData.name || (email ? email.split('@')[0] : 'User'));
+      var photoURL = String(sessionData.photoURL || '');
+      var roleVal = String(sessionData.role || 'customer');
+      var ts = (FV && FV.serverTimestamp) ? FV.serverTimestamp() : new Date().toISOString();
+
+      if (db && typeof db.collection === 'function') {
+        var uRef = db.collection('users').doc(uid);
+        var uSnap = await uRef.get();
+        var uDoc = {
+          uid: uid,
+          email: email,
+          name: name,
+          role: roleVal,
+          blocked: false,
+          lastLogin: ts
+        };
+        if (photoURL) uDoc.photoURL = photoURL;
+        if (!uSnap.exists) {
+          uDoc.createdAt = ts;
+        }
+        await uRef.set(uDoc, { merge: true });
+
+        var wRef = uRef.collection('wallet').doc('main');
+        var wSnap = await wRef.get();
+        if (!wSnap.exists) {
+          await wRef.set({
+            available: 0,
+            pending: 0,
+            totalEarned: 0,
+            withdrawn: 0,
+            updatedAt: ts
+          }, { merge: true });
+        }
+      } else if (idToken && typeof saveUserDocREST === 'function') {
+        await saveUserDocREST(idToken, uid, email, name, photoURL);
+      }
+    } catch (e) {}
+  }
+
   if (typeof handleSuccess === 'function') {
     var _origHandleSuccess = handleSuccess;
     handleSuccess = async function(userData) {
@@ -1107,6 +1180,7 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
       var check = await tgEnforceDynamicAdminAccess(userData, userData && userData.idToken);
       if (!check.allowed) return;
       var finalData = Object.assign({}, userData, { role: check.role });
+      await tgEnsureNewUserCollections(finalData, finalData && finalData.idToken);
       return _origHandleSuccess(finalData);
     };
   }
