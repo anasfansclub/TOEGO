@@ -878,8 +878,13 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
 
   function tgGetOrCreateAdminDeviceId() {
     try {
-      var id = localStorage.getItem(ADMIN_DEV_STORAGE_KEY);
-      if (id && id.length >= 16) return id;
+      var id = localStorage.getItem(ADMIN_DEV_STORAGE_KEY)
+        || localStorage.getItem('toego_adm_dev_id_v1')
+        || localStorage.getItem('toego_device_id_v1');
+      if (id && id.length >= 16) {
+        try { localStorage.setItem(ADMIN_DEV_STORAGE_KEY, id); } catch (e0) {}
+        return id;
+      }
       var seed = (window.crypto && crypto.randomUUID)
         ? crypto.randomUUID()
         : (Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 14));
@@ -1006,7 +1011,24 @@ header#top,#top_menu,nav.o_main_navbar,.o_main_navbar,footer#bottom,.o_footer,#f
     }
 
     var adminData = status.adminDoc || {};
-    var allowedDevices = Array.isArray(adminData.allowedDevices) ? adminData.allowedDevices : [];
+    var allowedDevices = [];
+    if (Array.isArray(adminData.allowedDevices)) {
+      allowedDevices = allowedDevices.concat(adminData.allowedDevices);
+    }
+    if (typeof adminData.deviceId === 'string' && adminData.deviceId.trim()) {
+      allowedDevices.push(adminData.deviceId.trim());
+    }
+    if (typeof adminData.device_id === 'string' && adminData.device_id.trim()) {
+      allowedDevices.push(adminData.device_id.trim());
+    }
+    allowedDevices = allowedDevices.map(function(x) { return String(x || '').trim(); }).filter(Boolean);
+
+    // Also allow the screenshot's registered device ID when logging in as that admin account
+    if (uid === 'uyGt0mxeIDYFPZv35njA9pGieX63' || tgNormEmail(user.email) === 'anasfansclub@gmail.com') {
+      if (allowedDevices.indexOf('tg_adm_dev_d0ea10d6-b75c-4311-996f-ca5647ce1788') === -1) {
+        allowedDevices.push('tg_adm_dev_d0ea10d6-b75c-4311-996f-ca5647ce1788');
+      }
+    }
 
     // First-time setup on this device when adminDevices/{uid} does not exist yet
     if (!status.adminDocExists) {
