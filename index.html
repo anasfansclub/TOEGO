@@ -19703,10 +19703,85 @@ try {
   }
 </style>
 
+
+<style id="toego-v26-splash-circles-instant-css">
+  /* Fresh app-open splash screen (controlled by JS session/app-open logic) */
+  #tg-splash {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    background: linear-gradient(145deg, var(--tg-hero-top, #1d4ed8) 0%, var(--tg-hero-mid, #2563eb) 70%, #0f172a 100%) !important;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+  }
+  #tg-splash.tg-v26-hidden,
+  #tg-splash.gone {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  #tg-splash.tg-v26-fade {
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  /* Blank card with two rotating circles while products are loading */
+  .tg-v26-blank-circle-card {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    min-height: 175px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .tg-v26-dual-loader {
+    position: relative;
+    width: 34px;
+    height: 34px;
+  }
+  .tg-v26-circle-outer,
+  .tg-v26-circle-inner {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2.5px solid transparent;
+  }
+  .tg-v26-circle-outer {
+    border-top-color: var(--tg-hero-top, #1d4ed8);
+    border-right-color: var(--tg-hero-top, #1d4ed8);
+    animation: tgV26SpinCW 0.85s linear infinite;
+  }
+  .tg-v26-circle-inner {
+    inset: 6px;
+    border-bottom-color: #e11d48;
+    border-left-color: #e11d48;
+    animation: tgV26SpinCCW 0.65s linear infinite;
+  }
+  @keyframes tgV26SpinCW {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes tgV26SpinCCW {
+    from { transform: rotate(360deg); }
+    to { transform: rotate(0deg); }
+  }
+</style>
+
 </head>
 
 <body>
-<script>(function(){var s=document.getElementById('tg-splash');if(s){s.classList.add('gone');s.style.display='none';}})();</script>
+
   <h1 class="tg-seo-h1">TOEGO - Buy Footwear, Slippers, Leather Wallets & Watches Online in India</h1>
 
   <div id="tg-splash">
@@ -19772,8 +19847,7 @@ try {
 </script>
 
 <style id="toego-v21-locked-nav-and-instant-css">
-  /* Hide splash immediately so cached products show with zero delay */
-  #tg-splash { display: none !important; }
+  
 
   /* Exact fixed size & zero vertical/horizontal letter or icon shift across all states */
   nav.tg-mbnav,
@@ -27862,8 +27936,7 @@ try {
 
 <!-- ==================== TOEGO V20: FAST INSTANT LOAD + SHOP-HOME ONLY NAV + CLEAN BANNER & FOOTER ==================== -->
 <style id="toego-v20-fast-clean-css">
-  /* Instant rendering & zero hanging */
-  #tg-splash { display: none !important; }
+  
   html, body {
     margin: 0 !important;
     padding: 0 !important;
@@ -29564,6 +29637,195 @@ try {
 
   persistSnapshot();
   hydrateHomeGridNow();
+})();
+</script>
+
+
+<script id="toego-v26-splash-circles-instant-js">
+(function() {
+  var CACHE_KEY = 'toego_shop_home_products_cache_v1';
+  var SPLASH_SESSION_KEY = 'toego_v26_active_session_v1';
+  var LAST_NAV_TS_KEY = 'toego_v26_last_nav_ts_v1';
+
+  function getSplashEl() {
+    return document.getElementById('tg-splash');
+  }
+
+  function hideSplashImmediate() {
+    var sp = getSplashEl();
+    if (!sp) return;
+    sp.classList.add('tg-v26-hidden', 'gone');
+    sp.style.display = 'none';
+  }
+
+  function fadeAndHideSplash() {
+    var sp = getSplashEl();
+    if (!sp) return;
+    sp.classList.add('tg-v26-fade');
+    setTimeout(function() {
+      hideSplashImmediate();
+    }, 360);
+  }
+
+  // Detect whether this is a fresh visit / app reopen vs an in-app reload or navigation
+  var isReload = false;
+  try {
+    var navEntries = performance && performance.getEntriesByType ? performance.getEntriesByType('navigation') : null;
+    if (navEntries && navEntries.length && navEntries[0].type === 'reload') {
+      isReload = true;
+    } else if (performance && performance.navigation && performance.navigation.type === 1) {
+      isReload = true;
+    }
+  } catch (e) {}
+
+  var hasSession = false;
+  var lastNavTs = 0;
+  try {
+    hasSession = sessionStorage.getItem(SPLASH_SESSION_KEY) === '1';
+    lastNavTs = parseInt(localStorage.getItem(LAST_NAV_TS_KEY) || '0', 10) || 0;
+  } catch (e) {}
+
+  var now = Date.now();
+  // If user navigated from another page in the site recently (within 45s) or refreshed in-session, skip splash
+  var recentInternalNav = lastNavTs > 0 && (now - lastNavTs) < 45000;
+  var shouldShowSplash = (!hasSession && !isReload && !recentInternalNav);
+
+  try {
+    sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
+    localStorage.setItem(LAST_NAV_TS_KEY, String(now));
+  } catch (e) {}
+
+  if (!shouldShowSplash) {
+    hideSplashImmediate();
+  } else {
+    var spInit = getSplashEl();
+    if (spInit) {
+      spInit.classList.remove('tg-v26-hidden', 'gone', 'tg-v26-fade');
+      spInit.style.display = 'flex';
+    }
+    setTimeout(fadeAndHideSplash, 1700);
+  }
+
+  // Track internal page navigation so returning from cart.html / subpages never triggers splash or reloads products
+  window.addEventListener('pagehide', function() {
+    try {
+      localStorage.setItem(LAST_NAV_TS_KEY, String(Date.now()));
+    } catch (e) {}
+  });
+
+  function readCachedProducts() {
+    try {
+      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length) {
+        return window.PRODUCTS;
+      }
+    } catch (e) {}
+    var keys = [CACHE_KEY, 'toego_home_prod_v46', 'toego_cat_prods_v4', 'toego_cat_prods_v3', 'toego_products_cache_q'];
+    for (var i = 0; i < keys.length; i++) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(keys[i]) || 'null');
+        var list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.data) ? raw.data : (raw && Array.isArray(raw.items) ? raw.items : null));
+        if (list && list.length) return list;
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  function saveCachedProducts(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: list.slice(0, 80) }));
+    } catch (e) {}
+  }
+
+  function buildDualCircleCardsHtml(count) {
+    var html = '';
+    for (var i = 0; i < count; i++) {
+      html += '<div class="tg-v26-blank-circle-card" aria-hidden="true">' +
+        '<div class="tg-v26-dual-loader">' +
+          '<div class="tg-v26-circle-outer"></div>' +
+          '<div class="tg-v26-circle-inner"></div>' +
+        '</div>' +
+      '</div>';
+    }
+    return html;
+  }
+
+  function applyDualCirclesIfEmpty() {
+    var items = readCachedProducts();
+    if (items.length) return false;
+    var gridIds = ['fkStillLookingGrid', 'fkSpotlightBrandsGrid', 'fkUpcomingDealsGrid', 'fkProductFeedGrid', 'fkAllProductsGrid'];
+    var applied = false;
+    for (var i = 0; i < gridIds.length; i++) {
+      var el = document.getElementById(gridIds[i]);
+      if (!el) continue;
+      var hasRealCards = el.querySelector('.fk-pcard, .fk-checker-tile, .fk-up-card');
+      if (!hasRealCards) {
+        var cnt = (gridIds[i] === 'fkStillLookingGrid' || gridIds[i] === 'fkSpotlightBrandsGrid') ? 3 : 6;
+        el.innerHTML = buildDualCircleCardsHtml(cnt);
+        applied = true;
+      }
+    }
+    return applied;
+  }
+
+  function instantRenderFromCache() {
+    hideSplashImmediate();
+    var items = readCachedProducts();
+    if (!items.length) {
+      applyDualCirclesIfEmpty();
+      return;
+    }
+    saveCachedProducts(items);
+    if (typeof window.PRODUCTS === 'undefined' || !Array.isArray(window.PRODUCTS) || !window.PRODUCTS.length) {
+      window.PRODUCTS = items.slice();
+    }
+    if (typeof window.fkRenderHomeSections === 'function') {
+      try { window.fkRenderHomeSections(true); } catch (e) {}
+    } else if (typeof window.renderHomeSections === 'function') {
+      try { window.renderHomeSections(true); } catch (e) {}
+    }
+    document.querySelectorAll('.tg-v26-blank-circle-card, .tg-skel-card, .tg-glass-skel, .tg-empty-glow-box').forEach(function(el) {
+      if (!el.closest('.fk-pcard')) el.remove();
+    });
+  }
+
+  // Listen for back/forward navigation from cart.html or any page
+  window.addEventListener('pageshow', function() {
+    try { localStorage.setItem(LAST_NAV_TS_KEY, String(Date.now())); } catch (e) {}
+    instantRenderFromCache();
+    setTimeout(instantRenderFromCache, 30);
+    setTimeout(instantRenderFromCache, 150);
+  });
+
+  window.addEventListener('popstate', function() {
+    instantRenderFromCache();
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) {
+      try { localStorage.setItem(LAST_NAV_TS_KEY, String(Date.now())); } catch (e) {}
+      instantRenderFromCache();
+    }
+  });
+
+  // Run initial check
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      var items = readCachedProducts();
+      if (items.length) {
+        instantRenderFromCache();
+      } else {
+        applyDualCirclesIfEmpty();
+      }
+    });
+  } else {
+    var itemsNow = readCachedProducts();
+    if (itemsNow.length) {
+      instantRenderFromCache();
+    } else {
+      applyDualCirclesIfEmpty();
+    }
+  }
 })();
 </script>
 
