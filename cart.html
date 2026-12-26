@@ -4047,8 +4047,21 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     var cleanItems = (billing.items || []).map(function(it) {
       var pr = Number(it.price != null ? it.price : (it.sellingPrice != null ? it.sellingPrice : 0)) || 0;
       var q = parseInt(it.qty != null ? it.qty : (it.quantity != null ? it.quantity : 1), 10) || 1;
+      var pid = String(it.productId || it.id || '').split('|')[0].split('__')[0].trim();
+      var sid = String(it.sellerId || it.seller_id || it.sellerUid || it.vendorId || '').trim();
+      var sname = String(it.sellerName || it.shopName || '').trim();
+      if (!sid && pid) {
+        try {
+          var pcache = JSON.parse(localStorage.getItem('toego_pcache_v2') || '{}');
+          var entry = pcache && pcache[pid] && pcache[pid].data;
+          if (entry) {
+            sid = String(entry.sellerId || entry.seller_id || entry.sellerUid || entry.vendorId || '').trim();
+            if (!sname) sname = String(entry.sellerName || entry.shopName || '').trim();
+          }
+        } catch(e) {}
+      }
       return {
-        productId: String(it.productId || it.id || ''),
+        productId: pid,
         name: String(it.name || it.title || 'TOEGO Product').slice(0, 140),
         image: String(it.image || it.img || ''),
         price: pr,
@@ -4056,10 +4069,14 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         qty: q,
         size: String(it.size || ''),
         color: String(it.color || ''),
+        sellerId: sid,
+        sellerName: sname,
         gst: Number(it.gst != null ? it.gst : 18) || 0,
         gstIncluded: it.gstIncluded === true
       };
     });
+    var _orderSellerIds = Array.from(new Set(cleanItems.map(function(x) { return x.sellerId; }).filter(Boolean)));
+    var _primarySellerId = _orderSellerIds.length ? _orderSellerIds[0] : '';
 
     var cleanPhone = String((addr && (addr.phone || addr.mobile)) || '').replace(/\D/g, '').slice(-10);
     var cleanPin = String((addr && (addr.pin || addr.pincode)) || '').replace(/\D/g, '').slice(0, 6);
@@ -4102,6 +4119,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       paymentStatus: paymentStatus,
       status: 'pending',
       orderStatus: 'pending',
+      sellerId: _primarySellerId,
+      sellerIds: _orderSellerIds,
       _verified: true,
       createdAt: fv.serverTimestamp(),
       updatedAt: fv.serverTimestamp()
