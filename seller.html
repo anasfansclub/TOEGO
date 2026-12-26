@@ -818,25 +818,26 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
     
     <!-- Step Indicator -->
     <div class="tg-step-indicator" id="tg-step-indicator">
-      <div class="tg-step-dot active" data-step="1"><span>1</span><div class="tg-step-label">Basic</div></div>
-      <div class="tg-step-dot" data-step="2"><span>2</span><div class="tg-step-label">Details</div></div>
-      <div class="tg-step-dot" data-step="3"><span>3</span><div class="tg-step-label">Variants</div></div>
-      <div class="tg-step-dot" data-step="4"><span>4</span><div class="tg-step-label">Finish</div></div>
+      <div class="tg-step-dot active" data-step="1"><span>1</span><div class="tg-step-label">Photos</div></div>
+      <div class="tg-step-dot" data-step="2"><span>2</span><div class="tg-step-label">Basic</div></div>
+      <div class="tg-step-dot" data-step="3"><span>3</span><div class="tg-step-label">Pricing</div></div>
+      <div class="tg-step-dot" data-step="4"><span>4</span><div class="tg-step-label">Variants</div></div>
+      <div class="tg-step-dot" data-step="5"><span>5</span><div class="tg-step-label">Finish</div></div>
     </div>
 
        <!-- STEP 1: Images & Basic Details -->
     <div class="tg-form-step active" id="prod-step-1">
-      <!-- 1. Sabse pehle Photos (Images) -->
       <div class="tg-prod-form-section">
-        <div class="tg-prod-form-section-title">📷 Product Images (max 5) *</div>
+        <div class="tg-prod-form-section-title">Product Images (max 5) *</div>
         <div class="tg-prod-img-grid" id="prod-img-grid"></div>
         <input type="file" id="prod-img-input" accept="image/*" multiple style="display:none;">
         <div class="tg-prod-img-hint">Auto-compressed to <b>100KB</b></div>
       </div>
+    </div>
 
-      <!-- 2. Uske baad Title, Description, SKU, Brand, Category -->
+    <div class="tg-form-step" id="prod-step-2">
       <div class="tg-prod-form-section">
-        <div class="tg-prod-form-section-title">📝 Basic Details</div>
+        <div class="tg-prod-form-section-title">Basic Details</div>
         <div class="tg-field"><label>Product Name (Title) *</label><input type="text" id="prod-name" maxlength="150" placeholder="e.g., Stylish EVA Slippers"></div>
         <div class="tg-field"><label>Description</label><textarea id="prod-desc" rows="3" maxlength="2000" placeholder="Describe your product..." style="min-height:80px;"></textarea></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -847,8 +848,7 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
       </div>
     </div>
 
-    <!-- STEP 2: Pricing & HSN -->
-    <div class="tg-form-step" id="prod-step-2">
+    <div class="tg-form-step" id="prod-step-3">
       <div class="tg-prod-form-section">
         <div class="tg-prod-form-section-title">💰 Pricing & Additional Info</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
@@ -998,29 +998,28 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
         </div>
       </div>
     </div>
-    <!-- STEP 3: Variants -->
-    <div class="tg-form-step" id="prod-step-3">
+
+    <div class="tg-form-step" id="prod-step-4">
       <div class="tg-prod-form-section">
-        <div class="tg-prod-form-section-title">📏 Sizes & Stock *</div>
+        <div class="tg-prod-form-section-title">Sizes & Stock *</div>
         <div style="font-size:11.5px;color:#888;margin-bottom:10px;line-height:1.5;">Har size ka alag stock daalo. Agar single size ho toh sirf "FREE" daal do.</div>
         <div id="prod-size-rows"></div>
         <button type="button" class="tg-add-size-btn" onclick="tgAddSizeRow('','','')">+ Add Size Variant</button>
       </div>
       <div class="tg-prod-form-section">
-        <div class="tg-prod-form-section-title">🎨 Colors</div>
+        <div class="tg-prod-form-section-title">Colors</div>
         <div id="prod-colors-wrap" class="tg-color-chips"></div>
         <div style="font-size:11px;color:#888;margin-top:8px;">Multiple colors select kar sakte ho.</div>
       </div>
     </div>
 
-    <!-- STEP 4: Images & Pickup -->
-    <div class="tg-form-step" id="prod-step-4">
+    <div class="tg-form-step" id="prod-step-5">
       <div class="tg-prod-form-section">
-        <div class="tg-prod-form-section-title">📍 Pickup Address</div>
+        <div class="tg-prod-form-section-title">Pickup Address</div>
         <div class="tg-pickup-box" id="prod-pickup-box"><div style="color:#888;font-size:12px;">Loading seller address…</div></div>
       </div>
       <div class="tg-settlement-preview" id="prod-settlement">
-        <div class="tg-settlement-title">💵 Settlement Preview (per sale)</div>
+        <div class="tg-settlement-title">Settlement Preview (per sale)</div>
         <div class="tg-settlement-row"><span>Selling Price</span><span id="set-price">₹0</span></div>
         <div class="tg-settlement-row"><span>Commission (<span id="set-comm-pct">5</span>%)</span><span id="set-comm" style="color:#d32f2f;">− ₹0</span></div>
         <div class="tg-settlement-row"><span>Delivery (weight-based)</span><span id="set-deliv" style="color:#d32f2f;">− ₹0</span></div>
@@ -1156,30 +1155,29 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
 // ✅ MULTI-STEP LOGIC FUNCTIONS
 window.tgNextStep = function() {
   if (_prodStep === 1) {
-    if (!document.getElementById('prod-name').value.trim()) { toast('Product Name required', 'error'); return; }
-    if (!document.getElementById('prod-brand').value) { toast('Select Brand', 'error'); return; }
-    if (!document.getElementById('prod-category').value) { toast('Select Category', 'error'); return; }
-    
-    // ✅ Photo Check Yahan add kiya hai (Step 1 ke liye)
     if (_uploadingCount > 0) { toast('Please wait for images to upload...', 'info'); return; }
     if (_prodImages.length < 1) { toast('Please upload at least 1 product image', 'error'); return; }
   }
   if (_prodStep === 2) {
+    if (!document.getElementById('prod-name').value.trim()) { toast('Product Name required', 'error'); return; }
+    if (!document.getElementById('prod-brand').value) { toast('Select Brand', 'error'); return; }
+    if (!document.getElementById('prod-category').value) { toast('Select Category', 'error'); return; }
+  }
+  if (_prodStep === 3) {
     if (Number(document.getElementById('prod-price').value) <= 0) { toast('Valid Price required', 'error'); return; }
     if (!document.getElementById('prod-hsn').value.trim()) { toast('HSN Code required', 'error'); return; }
   }
-  
-  if (_prodStep === 3) {
+  if (_prodStep === 4) {
     const sizeRows = document.querySelectorAll('#prod-size-rows .tg-size-stock-row');
     let hasSize = false;
     sizeRows.forEach(row => { if ((row.querySelector('.tg-size-name').value || '').trim()) hasSize = true; });
     if (!hasSize) { toast('Add at least 1 Size/Stock variant', 'error'); return; }
   }
-  if (_prodStep < 4) {
+  if (_prodStep < 5) {
     _prodStep++;
     updateProdStepUI();
   }
-};
+};;
 
 window.tgPrevStep = function() {
   if (_prodStep > 1) {
@@ -1190,21 +1188,19 @@ window.tgPrevStep = function() {
 
 function updateProdStepUI() {
   document.querySelectorAll('.tg-form-step').forEach(el => el.classList.remove('active'));
-  document.getElementById('prod-step-' + _prodStep).classList.add('active');
-  
+  const curEl = document.getElementById('prod-step-' + _prodStep);
+  if (curEl) curEl.classList.add('active');
   document.querySelectorAll('.tg-step-dot').forEach((el, idx) => {
     const stepNum = idx + 1;
     el.classList.remove('active', 'done');
     if (stepNum === _prodStep) el.classList.add('active');
     else if (stepNum < _prodStep) el.classList.add('done');
   });
-
   document.getElementById('tg-btn-prev').style.display = _prodStep === 1 ? 'none' : 'flex';
-  document.getElementById('tg-btn-next').style.display = _prodStep === 4 ? 'none' : 'flex';
-  document.getElementById('tg-btn-submit').style.display = _prodStep === 4 ? 'flex' : 'none';
-  
+  document.getElementById('tg-btn-next').style.display = _prodStep === 5 ? 'none' : 'flex';
+  document.getElementById('tg-btn-submit').style.display = _prodStep === 5 ? 'flex' : 'none';
   const delBtn = document.getElementById('prod-del-btn');
-  if (delBtn) delBtn.style.display = (_prodStep === 4 && _editProdId) ? 'block' : 'none';
+  if (delBtn) delBtn.style.display = (_prodStep === 5 && _editProdId) ? 'block' : 'none';
 }
   let _selectedColors = [];
 
@@ -1624,159 +1620,108 @@ function updateProdStepUI() {
     return b.join('');
   }
 
+  let _rawOrdersMap = new Map();
+
+  function _isOrderForSeller(d) {
+    if (!d || !USER) return false;
+    const uid = String(USER.uid || '').trim();
+    if (!uid) return false;
+
+    const topIds = [
+      d.sellerId, d.seller_id, d.sellerUid, d.sellerUID,
+      d.vendorId, d.vendor_id, d.sid, d.mySellerId
+    ].filter(Boolean).map(x => String(x).trim());
+    if (topIds.includes(uid)) return true;
+
+    if (Array.isArray(d.sellerIds) && d.sellerIds.some(sid => String(sid || '').trim() === uid)) {
+      return true;
+    }
+
+    const myProdIds = new Set();
+    if (Array.isArray(PRODUCTS)) {
+      PRODUCTS.forEach(p => {
+        if (!p) return;
+        if (p.id) myProdIds.add(String(p.id).trim());
+        if (p.productId) myProdIds.add(String(p.productId).trim());
+        if (p.pid) myProdIds.add(String(p.pid).trim());
+      });
+    }
+
+    const items = Array.isArray(d.items) ? d.items : [];
+    return items.some(it => {
+      if (!it) return false;
+      const sids = getItemSellerIds(it).map(x => String(x).trim());
+      if (sids.includes(uid)) return true;
+      const pids = [it.productId, it.product_id, it.pid, it.id].filter(Boolean).map(x => String(x).trim());
+      return pids.some(pid => myProdIds.has(pid));
+    });
+  }
+
+  function _recalcSellerOrders() {
+    if (!USER) return;
+    const matched = [];
+    _rawOrdersMap.forEach((val) => {
+      if (_isOrderForSeller(val)) matched.push(val);
+    });
+    ORDERS = matched;
+    ORDERS.sort((a, b) => {
+      const at = a.createdAt?.toDate?.()?.getTime?.() || (a.createdAt ? new Date(a.createdAt).getTime() : 0) || 0;
+      const bt = b.createdAt?.toDate?.()?.getTime?.() || (b.createdAt ? new Date(b.createdAt).getTime() : 0) || 0;
+      return bt - at;
+    });
+    _calcEarningsCache = null;
+    _calcEarningsCacheKey = '';
+    checkNewOrders();
+    scheduleHeavyRender();
+  }
+
   function listenOrders() {
     if (!USER) return;
     unsubOrders.forEach(u => { try { u(); } catch(e) {} });
     unsubOrders = [];
-    const map = new Map();
-
-    function updateAll() {
-      ORDERS = Array.from(map.values());
-      ORDERS.sort((a, b) => { const at = a.createdAt?.toDate?.()?.getTime?.()||0; const bt = b.createdAt?.toDate?.()?.getTime?.()||0; return bt-at; });
-      _calcEarningsCache = null;
-      _calcEarningsCacheKey = '';
-      checkNewOrders();
-      scheduleHeavyRender();
-    }
+    _rawOrdersMap = new Map();
+    const uid = String(USER.uid || '');
 
     try {
-      const u1 = db.collection('orders').where('sellerIds', 'array-contains', USER.uid).limit(200)
-        .onSnapshot(s => { s.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() })); updateAll(); }, () => {});
+      const u1 = db.collection('orders').where('sellerIds', 'array-contains', uid).limit(200)
+        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
       unsubOrders.push(u1);
     } catch(e) {}
     try {
-      const u3 = db.collection('orders').where('sellerId', '==', USER.uid).limit(200)
-        .onSnapshot(s => { s.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() })); updateAll(); }, () => {});
+      const u3 = db.collection('orders').where('sellerId', '==', uid).limit(200)
+        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
       unsubOrders.push(u3);
     } catch(e) {}
     try {
-      const u6 = db.collection('orders').where('seller_id', '==', USER.uid).limit(100)
-        .onSnapshot(s => { s.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() })); updateAll(); }, () => {});
+      const u6 = db.collection('orders').where('seller_id', '==', uid).limit(100)
+        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
       unsubOrders.push(u6);
     } catch(e) {}
     try {
-      const u7 = db.collection('orders').where('sellerUid', '==', USER.uid).limit(100)
-        .onSnapshot(s => { s.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() })); updateAll(); }, () => {});
+      const u7 = db.collection('orders').where('sellerUid', '==', uid).limit(100)
+        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
       unsubOrders.push(u7);
     } catch(e) {}
-  }
-
-  function scheduleHeavyRender() {
-    if (_heavyRenderTimer) return;
-    _heavyRenderTimer = setTimeout(() => {
-      _heavyRenderTimer = null;
-      renderAll();
-      updateBulk();
-      updateSelAll();
-    }, 150);
-  }
-
-  function listenSettlements() {
-    if (!USER) return;
-    if (unsubSettle) { try { unsubSettle(); } catch(e){} unsubSettle = null; }
-    const uid = USER.uid;
-    const queryListeners = [];
-    const settleMap = new Map();
-
-    function pushAll() {
-      MY_SETTLEMENTS = Array.from(settleMap.values());
-      MY_SETTLEMENTS.sort((a, b) => {
-        const at = a.settledAt?.toDate?.()?.getTime?.() || a.createdAt?.toDate?.()?.getTime?.() || 0;
-        const bt = b.settledAt?.toDate?.()?.getTime?.() || b.createdAt?.toDate?.()?.getTime?.() || 0;
-        return bt - at;
-      });
-      if (VIEW === 'earnings') { renderSettleHistory(); renderEarnings(); }
-    }
-
     try {
-      const q1 = db.collection('settlements').where('sellerId', '==', uid).onSnapshot(snap => {
-        snap.docs.forEach(d => settleMap.set(d.id, { id: d.id, ...d.data() }));
-        pushAll();
-      }, () => {});
-      queryListeners.push(q1);
+      const uAll = db.collection('orders').limit(300)
+        .onSnapshot(s => {
+          s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() }));
+          _recalcSellerOrders();
+        }, () => {});
+      unsubOrders.push(uAll);
     } catch(e) {}
-    try {
-      const q2 = db.collection('settlements').where('seller_id', '==', uid).onSnapshot(snap => {
-        snap.docs.forEach(d => settleMap.set(d.id, { id: d.id, ...d.data() }));
-        pushAll();
-      }, () => {});
-      queryListeners.push(q2);
-    } catch(e) {}
-    setTimeout(() => {
-      if (settleMap.size === 0) {
-        db.collection('settlements').limit(300).get().then(snap => {
-          let found = 0;
-          snap.docs.forEach(d => {
-            const data = d.data();
-            const sid = String(data.sellerId || data.seller_id || '');
-            if (sid === uid) { settleMap.set(d.id, { id: d.id, ...data }); found++; }
-          });
-          if (found > 0) pushAll();
-        }).catch(() => {});
-      }
-    }, 1500);
-
-    unsubSettle = () => { queryListeners.forEach(u => { try { u(); } catch(e){} }); };
-  }
-
-  function listenMyPricing() {
-    if (!USER) return;
-    unsubMyPricing.forEach(u => { try { u(); } catch(e) {} });
-    unsubMyPricing = [];
-    try {
-      const u1 = db.collection('siteSettings').doc('sellerCommissions').onSnapshot(s => {
-        if (s.exists) { const r = s.data().rates || {}; CUSTOM_COMM = r[USER.uid] != null ? Number(r[USER.uid]) : null; }
-        else CUSTOM_COMM = null;
-        refreshPricingUI();
-      }, () => {});
-      unsubMyPricing.push(u1);
-    } catch(e) {}
-    try {
-      const u2 = db.collection('siteSettings').doc('sellerDelivery').onSnapshot(s => {
-        if (s.exists) {
-          const slabs = s.data().slabs || {};
-          MY_SLABS = (slabs[USER.uid] && Array.isArray(slabs[USER.uid]) && slabs[USER.uid].length) ? slabs[USER.uid] : null;
-        } else MY_SLABS = null;
-        refreshPricingUI();
-      }, () => {});
-      unsubMyPricing.push(u2);
-    } catch(e) {}
-    try {
-      const u3 = db.collection('siteSettings').doc('seller').onSnapshot(s => {
-        if (s.exists) {
-          const d = s.data();
-          if (d.commissionPercent != null) SETTINGS.commissionPercent = Number(d.commissionPercent);
-          if (Array.isArray(d.weightSlabs) && d.weightSlabs.length) SETTINGS.weightSlabs = d.weightSlabs;
-          if (Array.isArray(d.brands) && d.brands.length) {
-            ADMIN_BRANDS = d.brands.slice();
-            if (document.getElementById('tg-product-modal') && document.getElementById('tg-product-modal').classList.contains('show')) populateBrandDropdown();
-          }
-          if (Array.isArray(d.colors) && d.colors.length) {
-            ADMIN_COLORS = d.colors.slice();
-            if (document.getElementById('tg-product-modal') && document.getElementById('tg-product-modal').classList.contains('show')) renderColorChips();
-          }
-        }
-        refreshPricingUI();
-      }, () => {});
-      unsubMyPricing.push(u3);
-    } catch(e) {}
-  }
-
-  function refreshPricingUI() {
-    _calcEarningsCache = null; _calcEarningsCacheKey = '';
-    try { tgCalcSettlement(); } catch(e) {}
-    if (VIEW === 'earnings') { try { renderEarnings(); } catch(e) {} }
-    try { renderStats(); } catch(e) {}
   }
 
   function listenProducts() {
     if (!USER) return;
     db.collection('products').where('sellerId', '==', USER.uid).limit(200).onSnapshot(s => {
       PRODUCTS = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      _recalcSellerOrders();
       renderAll(); if (VIEW === 'insights') renderInsights();
     }, () => {
       db.collection('products').limit(300).get().then(s => {
         PRODUCTS = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => String(p.sellerId||p.seller_id||'') === USER.uid);
+        _recalcSellerOrders();
         renderAll(); if (VIEW === 'insights') renderInsights();
       }).catch(() => {});
     });
