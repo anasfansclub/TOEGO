@@ -19778,6 +19778,44 @@ try {
   }
 </style>
 
+
+<style id="toego-blank-card-circle-spinner-css">
+  .tg-skel-card.tg-blank-circle-loader,
+  .tg-v26-blank-circle-card.tg-blank-circle-loader {
+    position: relative !important;
+    min-height: 175px !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    border: 1.5px solid #e2e8f0 !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+  .tg-skel-card.tg-blank-circle-loader::before,
+  .tg-skel-card.tg-blank-circle-loader::after,
+  .tg-v26-blank-circle-card.tg-blank-circle-loader::before,
+  .tg-v26-blank-circle-card.tg-blank-circle-loader::after {
+    display: none !important;
+    content: none !important;
+    animation: none !important;
+  }
+  .tg-blank-circle-loader .tg-card-circle-spinner {
+    display: block !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    border: 3px solid #e2e8f0 !important;
+    border-top-color: var(--tg-hero-top, #1d4ed8) !important;
+    animation: tgBlankCardCircleSpin 0.75s linear infinite !important;
+  }
+  @keyframes tgBlankCardCircleSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+</style>
+
 </head>
 
 <body>
@@ -21751,9 +21789,8 @@ try {
     function skeletonCardsHtml(count) {
       var h = '';
       for (var i = 0; i < count; i++) {
-        h += '<div class="tg-skel-card tg-glass-sheen is-loading">' +
-          '<div class="tg-skel-media tg-glass-sheen is-loading"></div>' +
-          '<div class="tg-skel-body"><div class="tg-skel-line w-90"></div><div class="tg-skel-line w-75"></div><div class="tg-skel-line w-50"></div></div>' +
+        h += '<div class="tg-skel-card tg-blank-circle-loader" aria-hidden="true">' +
+          '<div class="tg-card-circle-spinner"></div>' +
         '</div>';
       }
       return h;
@@ -29740,11 +29777,8 @@ try {
   function buildDualCircleCardsHtml(count) {
     var html = '';
     for (var i = 0; i < count; i++) {
-      html += '<div class="tg-v26-blank-circle-card" aria-hidden="true">' +
-        '<div class="tg-v26-dual-loader">' +
-          '<div class="tg-v26-circle-outer"></div>' +
-          '<div class="tg-v26-circle-inner"></div>' +
-        '</div>' +
+      html += '<div class="tg-v26-blank-circle-card tg-blank-circle-loader" aria-hidden="true">' +
+        '<div class="tg-card-circle-spinner"></div>' +
       '</div>';
     }
     return html;
@@ -29826,6 +29860,117 @@ try {
       applyDualCirclesIfEmpty();
     }
   }
+})();
+</script>
+
+
+<script id="toego-v27-mobile-fcm-fix-js">
+(function() {
+  var VAPID_KEY_V27 = "BAn0Fb7ff1ZDDrvbE-IFvBNWAZTD1tUb7XE3bYxv1p8wo-C4v7AeIlwDGMwX-DuKVPx5ZuOmxrhM_pxnHc3_QUY";
+  var _fcmSyncInFlight = false;
+
+  function isMobileChrome() {
+    var ua = navigator.userAgent || "";
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+  }
+
+  async function ensureSWRegistration() {
+    if (!("serviceWorker" in navigator)) return null;
+    try {
+      var swUrl = "./firebase-messaging-sw.js";
+      var reg = await navigator.serviceWorker.register(swUrl);
+      if (reg && (reg.installing || reg.waiting)) {
+        await new Promise(function(resolve) {
+          var worker = reg.installing || reg.waiting;
+          if (!worker) return resolve();
+          if (worker.state === "activated") return resolve();
+          worker.addEventListener("statechange", function() {
+            if (worker.state === "activated") resolve();
+          });
+          setTimeout(resolve, 2500);
+        });
+      }
+      return await navigator.serviceWorker.ready;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function saveTokenToFirestore(token) {
+    if (!token) return;
+    var dbRef = window.__TG_DB__ || (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.firestore ? firebase.firestore() : null);
+    var fvRef = window.__TG_FV__ || (typeof firebase !== "undefined" && firebase.firestore ? firebase.firestore.FieldValue : null);
+    var authRef = window.__TG_AUTH__ || (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth ? firebase.auth() : null);
+    if (!dbRef || !fvRef) return;
+    try {
+      var u = authRef ? authRef.currentUser : null;
+      var payload = {
+        token: token,
+        platform: isMobileChrome() ? "mobile-web" : "desktop-web",
+        userAgent: navigator.userAgent || "",
+        updatedAt: fvRef.serverTimestamp()
+      };
+      if (u) {
+        payload.uid = u.uid;
+        payload.email = u.email || "";
+        payload.name = u.displayName || (u.email || "").split("@")[0] || "User";
+      }
+      await dbRef.collection("fcm_tokens").doc(token).set(payload, { merge: true });
+    } catch (e) {}
+  }
+
+  async function registerMobileFCMNow(requestIfDefault) {
+    if (_fcmSyncInFlight) return;
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) return;
+    if (typeof firebase === "undefined" || !firebase.messaging) return;
+    if (firebase.messaging.isSupported && !firebase.messaging.isSupported()) return;
+
+    _fcmSyncInFlight = true;
+    try {
+      var perm = Notification.permission;
+      if (perm === "default" && requestIfDefault) {
+        perm = await Notification.requestPermission();
+      }
+      if (perm !== "granted") return;
+
+      var reg = await ensureSWRegistration();
+      if (!reg) return;
+
+      var messaging = firebase.messaging();
+      var token = await messaging.getToken({
+        vapidKey: VAPID_KEY_V27,
+        serviceWorkerRegistration: reg
+      });
+      if (token) {
+        await saveTokenToFirestore(token);
+      }
+    } catch (e) {
+    } finally {
+      _fcmSyncInFlight = false;
+    }
+  }
+
+  window.tgRegisterMobileFCM = registerMobileFCMNow;
+
+  // On mobile Chrome, notification permission often requires a user gesture or page focus
+  function onUserGestureForPush() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      registerMobileFCMNow(true);
+    } else if (Notification.permission === "granted") {
+      registerMobileFCMNow(false);
+    }
+  }
+
+  document.addEventListener("click", onUserGestureForPush, { passive: true });
+  document.addEventListener("touchstart", onUserGestureForPush, { passive: true });
+  window.addEventListener("load", function() {
+    setTimeout(function() {
+      if ("Notification" in window && Notification.permission === "granted") {
+        registerMobileFCMNow(false);
+      }
+    }, 1500);
+  });
 })();
 </script>
 
