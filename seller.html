@@ -1644,20 +1644,89 @@ function updateProdStepUI() {
   let _rawOrdersMap = new Map();
 
   
+  var _unsubSettleList = [];
+  var _settleDocsMap = new Map();
+
+  function _syncSettlementsFromMap() {
+    MY_SETTLEMENTS = Array.from(_settleDocsMap.values());
+    MY_SETTLEMENTS.sort((a, b) => {
+      const da = a.settledAt || a.createdAt || a.updatedAt || a.date;
+      const db2 = b.settledAt || b.createdAt || b.updatedAt || b.date;
+      const at = da?.toDate?.()?.getTime?.() || (da ? new Date(da).getTime() : 0) || 0;
+      const bt = db2?.toDate?.()?.getTime?.() || (db2 ? new Date(db2).getTime() : 0) || 0;
+      return bt - at;
+    });
+    renderStats();
+    renderEarnings();
+    renderSettleHistory();
+  }
+
+  function _normalizeSettleDoc(docId, data) {
+    const d = data || {};
+    const amt = Number(
+      d.amount != null ? d.amount :
+      (d.settledAmount != null ? d.settledAmount :
+      (d.totalSettled != null ? d.totalSettled :
+      (d.netAmount != null ? d.netAmount : (d.paidAmount != null ? d.paidAmount : 0))))
+    ) || 0;
+    return Object.assign({}, d, {
+      id: docId,
+      amount: amt,
+      settledAt: d.settledAt || d.createdAt || d.updatedAt || null
+    });
+  }
+
   function listenSettlements() {
     if (!USER) return;
-    if (unsubSettle) { try { unsubSettle(); } catch(e) {} }
-    try {
-      unsubSettle = db.collection('sellerSettlements').where('sellerId', '==', USER.uid).limit(100)
-        .onSnapshot(snap => {
-          MY_SETTLEMENTS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          MY_SETTLEMENTS.sort((a, b) => {
-            const at = a.settledAt?.toDate?.()?.getTime?.() || (a.settledAt ? new Date(a.settledAt).getTime() : 0) || 0;
-            const bt = b.settledAt?.toDate?.()?.getTime?.() || (b.settledAt ? new Date(b.settledAt).getTime() : 0) || 0;
-            return bt - at;
+    if (unsubSettle) { try { unsubSettle(); } catch(e) {} unsubSettle = null; }
+    _unsubSettleList.forEach(u => { try { u(); } catch(e) {} });
+    _unsubSettleList = [];
+    _settleDocsMap = new Map();
+    const uid = String(USER.uid || '').trim();
+    if (!uid) return;
+
+    function watchQuery(q, prefix) {
+      try {
+        const u = q.onSnapshot(snap => {
+          if (!snap) return;
+          snap.docs.forEach(doc => {
+            const norm = _normalizeSettleDoc((prefix || '') + doc.id, doc.data());
+            if (norm.amount > 0 || (Array.isArray(norm.orderIds) && norm.orderIds.length > 0)) {
+              _settleDocsMap.set(doc.id, norm);
+            }
           });
-          if (VIEW === 'earnings') { renderEarnings(); renderSettleHistory(); }
+          _syncSettlementsFromMap();
         }, () => {});
+        _unsubSettleList.push(u);
+      } catch(e) {}
+    }
+
+    watchQuery(db.collection('sellerSettlements').where('sellerId', '==', uid).limit(100), '');
+    watchQuery(db.collection('sellerSettlements').where('seller_id', '==', uid).limit(100), '');
+    watchQuery(db.collection('sellerSettlements').where('uid', '==', uid).limit(100), '');
+    watchQuery(db.collection('settlements').where('sellerId', '==', uid).limit(100), 'st_');
+    watchQuery(db.collection('settlements').where('seller_id', '==', uid).limit(100), 'st_');
+    watchQuery(db.collection('settlements').where('uid', '==', uid).limit(100), 'st_');
+    watchQuery(db.collection('sellers').doc(uid).collection('settlements').limit(100), 'sub_');
+
+    // Also watch seller doc itself in case settledAmount / totalSettled is stored directly on sellers/{uid}
+    try {
+      const uSeller = db.collection('sellers').doc(uid).onSnapshot(snap => {
+        if (!snap || !snap.exists) return;
+        const sd = snap.data() || {};
+        const directSettled = Number(sd.settledAmount != null ? sd.settledAmount : (sd.totalSettled != null ? sd.totalSettled : 0)) || 0;
+        if (directSettled > 0) {
+          _settleDocsMap.set('__seller_doc_' + uid, {
+            id: '__seller_doc_' + uid,
+            sellerId: uid,
+            amount: directSettled,
+            note: 'Settled balance on seller profile',
+            settledAt: sd.settledAt || sd.updatedAt || null
+          });
+          _syncSettlementsFromMap();
+        }
+      }, () => {});
+      _unsubSettleList.push(uSeller);
     } catch(e) {}
   }
 
@@ -2086,7 +2155,7 @@ function updateProdStepUI() {
 
   /* ⭐ FIXED renderEarnings — Pending = TotalDeliveredNet − TotalSettled */
   function renderEarnings() {
-    if (!document.getElementById('tg-earnings-list')) return;
+    if (!document.getElementById('tg-earn-settled')) return;
     const e = calcEarnings();
     const totalReceived = totalSettledReceived();
     setText('tg-earn-gross', inr(e.gross));
