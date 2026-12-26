@@ -5086,5 +5086,84 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 })();
 </script>
 
+
+<!-- ==================== TOEGO CART STRICT LOGIN GUARD (NO GUEST CART / AUTO REDIRECT TO LOGIN) ==================== -->
+<script id="toego-cart-strict-login-guard-js">
+(function() {
+  'use strict';
+
+  var LOGIN_URL = 'log-in.html?redirect=' + encodeURIComponent('cart.html');
+  var _redirectingToLogin = false;
+
+  function isUserActuallyLoggedIn() {
+    try {
+      if (window.firebase && firebase.auth && firebase.auth().currentUser && firebase.auth().currentUser.uid) {
+        return true;
+      }
+    } catch(e) {}
+    return false;
+  }
+
+  function redirectToLoginNow() {
+    if (_redirectingToLogin) return;
+    _redirectingToLogin = true;
+    try {
+      localStorage.removeItem('toego_cart_guest');
+      localStorage.removeItem('toego_cart');
+      localStorage.removeItem('tg_cart');
+      localStorage.removeItem('toego_cart_items');
+      localStorage.removeItem('toego_cart_staged_add_v1');
+      sessionStorage.removeItem('toego_cart_staged_add_v1');
+    } catch(e) {}
+    try {
+      window.location.replace(LOGIN_URL);
+    } catch(e) {
+      window.location.href = LOGIN_URL;
+    }
+  }
+
+  // Block any cart add helpers when not logged in
+  ['tgCartAdd', 'tgForceAddToCart', 'tgInstantAddToCartAndOpen'].forEach(function(fnName) {
+    var orig = window[fnName];
+    window[fnName] = function() {
+      if (!isUserActuallyLoggedIn()) {
+        redirectToLoginNow();
+        return;
+      }
+      if (typeof orig === 'function') {
+        return orig.apply(this, arguments);
+      }
+    };
+  });
+
+  // Check on initial load & auth state change after brief auth initialization window
+  var _authCheckTimer = null;
+  function scheduleUnauthCheck() {
+    if (_authCheckTimer) clearTimeout(_authCheckTimer);
+    _authCheckTimer = setTimeout(function() {
+      if (!isUserActuallyLoggedIn()) {
+        redirectToLoginNow();
+      }
+    }, 900);
+  }
+
+  try {
+    if (window.firebase && firebase.auth) {
+      firebase.auth().onAuthStateChanged(function(user) {
+        if (_authCheckTimer) {
+          clearTimeout(_authCheckTimer);
+          _authCheckTimer = null;
+        }
+        if (!user || !user.uid) {
+          redirectToLoginNow();
+        }
+      });
+    }
+  } catch(e) {}
+
+  scheduleUnauthCheck();
+})();
+</script>
+
 </body>
 </html>
