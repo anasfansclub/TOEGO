@@ -484,6 +484,15 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
       console.log('%cYe browser console sirf developers ke liye hai. Yahan kuch bhi paste mat karo.', 'color:#d32f2f;font-size:16px;font-weight:700;');
     } catch(e) {}
   }, 1200);
+
+  window.tgForceRefreshOrders = function() {
+    if (!USER) { toast('Please log in first', 'error'); return; }
+    toast('Refreshing orders…', 'info');
+    if (typeof listenProducts === 'function') listenProducts();
+    if (typeof listenOrders === 'function') listenOrders();
+    setTimeout(() => { if (typeof _recalcSellerOrders === 'function') _recalcSellerOrders(); }, 500);
+  };
+
 })();
 </script>
 
@@ -1571,7 +1580,18 @@ function updateProdStepUI() {
     const el = document.getElementById('tg-orders-list');
     if (!el) return;
     const o = visibleOrders();
-    if (!o.length) { el.innerHTML = '<div class="tg-empty"><div class="tg-empty-icon">📦</div><div class="tg-empty-title">No orders</div></div>'; return; }
+    if (!o.length) {
+      const uidTxt = (USER && USER.uid) ? String(USER.uid) : 'Not logged in';
+      const rawCnt = (typeof _rawOrdersMap !== 'undefined' && _rawOrdersMap) ? _rawOrdersMap.size : 0;
+      const prodCnt = Array.isArray(PRODUCTS) ? PRODUCTS.length : 0;
+      el.innerHTML = '<div class="tg-empty">' +
+        '<div class="tg-empty-icon">📦</div>' +
+        '<div class="tg-empty-title">No orders found for this Seller</div>' +
+        '<div class="tg-empty-desc">Seller UID: <code style="background:#f1f3f6;padding:2px 6px;border-radius:4px;">' + esc(uidTxt) + '</code><br>Matched Orders: <b>' + ORDERS.length + '</b> · Raw Docs: <b>' + rawCnt + '</b> · Seller Products: <b>' + prodCnt + '</b></div>' +
+        '<button type="button" class="tg-order-btn primary" onclick="tgForceRefreshOrders()">🔄 Refresh Orders</button>' +
+      '</div>';
+      return;
+    }
     let html = '';
     for (let i = 0; i < o.length; i++) html += orderCard(o[i], false);
     el.innerHTML = html;
@@ -1653,7 +1673,13 @@ function updateProdStepUI() {
       if (!it) return false;
       const sids = getItemSellerIds(it).map(x => String(x).trim());
       if (sids.includes(uid)) return true;
-      const pids = [it.productId, it.product_id, it.pid, it.id].filter(Boolean).map(x => String(x).trim());
+      const pids = [it.productId, it.product_id, it.pid, it.id]
+        .filter(Boolean)
+        .flatMap(x => {
+          const raw = String(x).trim();
+          const base = raw.split('__')[0].split('|')[0].trim();
+          return base && base !== raw ? [raw, base] : [raw];
+        });
       return pids.some(pid => myProdIds.has(pid));
     });
   }
