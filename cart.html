@@ -5087,7 +5087,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 </script>
 
 
-<!-- ==================== TOEGO CART PRE-LOGIN ITEM PRESERVE & POST-LOGIN AUTO-SHOW ==================== -->
+<!-- ==================== TOEGO CART PRE-LOGIN ITEM PRESERVE & POST-LOGIN AUTO-SHOW (SIGN-UP + LOGIN) ==================== -->
 <script id="toego-cart-preserve-and-restore-js">
 (function() {
   'use strict';
@@ -5095,6 +5095,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   var LOGIN_URL = 'log-in.html?redirect=' + encodeURIComponent('cart.html');
   var STAGED_KEY = 'toego_cart_staged_add_v1';
   var GUEST_KEY = 'toego_cart_guest';
+  var PENDING_REDIR_KEY = 'toego_pending_cart_after_auth_v1';
   var _redirecting = false;
   var _restoringForUid = '';
 
@@ -5115,6 +5116,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     try {
       sessionStorage.removeItem('toego_cart_cleared_ts_v1');
       sessionStorage.removeItem('toego_deleted_cart_items');
+      sessionStorage.setItem(PENDING_REDIR_KEY, '1');
+      localStorage.setItem(PENDING_REDIR_KEY, '1');
     } catch(e) {}
 
     var itemsToStage = [];
@@ -5190,6 +5193,8 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     try {
       sessionStorage.removeItem('toego_cart_cleared_ts_v1');
       sessionStorage.removeItem('toego_deleted_cart_items');
+      sessionStorage.removeItem(PENDING_REDIR_KEY);
+      localStorage.removeItem(PENDING_REDIR_KEY);
     } catch(e) {}
 
     var pending = []
@@ -5281,7 +5286,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         }
       } catch(e) {}
 
-      // Save to user's Firestore cart so it stays synced across devices/reloads
+      // Save to new/logged-in user's Firestore cart so it stays synced across devices/reloads
       if (db && fv) {
         var docPayload = Object.assign({}, fullItem, {
           addedAt: fv.serverTimestamp(),
@@ -5292,7 +5297,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     }
 
-    // Clear staged/guest buffers once restored into the logged-in user's cart
+    // Clear staged/guest buffers once restored into the new/logged-in user's cart
     try {
       sessionStorage.removeItem(STAGED_KEY);
       localStorage.removeItem(STAGED_KEY);
@@ -5303,7 +5308,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       }
     } catch(e) {}
 
-    // Force cart DOM re-render so the product shows right away
+    // Force cart DOM re-render so the product shows right away after account creation or login
     try {
       var emptyWrap = document.getElementById('tg-empty');
       var itemsWrap = document.getElementById('tg-items');
@@ -5316,10 +5321,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         if (selectBar) selectBar.style.display = 'flex';
         if (rightCol) rightCol.style.display = 'block';
         if (mobileBar) mobileBar.style.display = 'flex';
-        if (typeof window.tgCartAdd === 'function') {
-          // Trigger render via existing cart listener or reload
-          window.dispatchEvent(new Event('toego_cart_updated'));
-        }
+        window.dispatchEvent(new Event('toego_cart_updated'));
       }
     } catch(e) {}
   }
