@@ -22493,6 +22493,55 @@ try {
         toast('✓ Added to cart', 'success');
         return;
       }
+      // 0ms Instant Optimistic Cart Update (no loading delay)
+      try {
+        if (!Array.isArray(window.cartItems)) window.cartItems = [];
+        var _exIdx = window.cartItems.findIndex(function(x) {
+          return x && (x.id === pid || x.productId === pid);
+        });
+        if (_exIdx >= 0) {
+          var _curQ = parseInt(window.cartItems[_exIdx].qty, 10) || 1;
+          window.cartItems[_exIdx] = Object.assign({}, window.cartItems[_exIdx], {
+            qty: _curQ + 1,
+            image: window.cartItems[_exIdx].image || cleanImg
+          });
+        } else {
+          window.cartItems.push({
+            id: pid,
+            productId: pid,
+            name: name,
+            price: Number(price) || 0,
+            image: cleanImg,
+            qty: 1
+          });
+        }
+        cartItems = window.cartItems;
+        try {
+          var _gList = JSON.parse(localStorage.getItem(GUEST_CART) || '[]');
+          if (!Array.isArray(_gList)) _gList = [];
+          var _gIdx = _gList.findIndex(function(x) {
+            return x && (x.id === pid || x.productId === pid);
+          });
+          if (_gIdx >= 0) {
+            _gList[_gIdx].qty = (parseInt(_gList[_gIdx].qty, 10) || 1) + 1;
+          } else {
+            _gList.push({
+              id: pid,
+              productId: pid,
+              name: name,
+              price: Number(price) || 0,
+              image: cleanImg,
+              qty: 1
+            });
+          }
+          localStorage.setItem(GUEST_CART, JSON.stringify(_gList));
+        } catch(e) {}
+        if (typeof updateCartBadge === 'function') updateCartBadge();
+        if (typeof window.tgInstantCartRender === 'function') window.tgInstantCartRender(true);
+        if (typeof window.tgLiveCartSync === 'function') window.tgLiveCartSync(true);
+      } catch(e) {}
+      toast('✓ Added to cart', 'success');
+
       var ref = dbRef.collection('carts').doc(u.uid).collection('items').doc(pid);
       ref.get().then(function(s) {
         return s.exists
@@ -24045,8 +24094,13 @@ try {
             syncShopHomeDeliveredWallet(dbRef, fvRef, u.uid);
             if (_unsubCart) _unsubCart();
             _unsubCart = dbRef.collection('carts').doc(u.uid).collection('items').onSnapshot(function(s) {
-              cartItems = s.docs.map(function(d) { return Object.assign({}, d.data(), { id: d.id }); });
-              updateCartBadge();
+              var _fbList = s.docs.map(function(d) { return Object.assign({}, d.data(), { id: d.id }); });
+              cartItems = _fbList;
+              window.cartItems = _fbList;
+              try { localStorage.setItem(GUEST_CART, JSON.stringify(_fbList)); } catch(e) {}
+              if (typeof updateCartBadge === 'function') updateCartBadge();
+              if (typeof window.tgInstantCartRender === 'function') window.tgInstantCartRender(true);
+              if (typeof window.tgLiveCartSync === 'function') window.tgLiveCartSync(true);
             }, function() {});
             dbRef.collection('wishlists').doc(u.uid).get().then(function(s) {
               var arr = (s && s.exists && Array.isArray(s.data().items)) ? s.data().items : [];
