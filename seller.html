@@ -1643,6 +1643,62 @@ function updateProdStepUI() {
 
   let _rawOrdersMap = new Map();
 
+  
+  function listenSettlements() {
+    if (!USER) return;
+    if (unsubSettle) { try { unsubSettle(); } catch(e) {} }
+    try {
+      unsubSettle = db.collection('sellerSettlements').where('sellerId', '==', USER.uid).limit(100)
+        .onSnapshot(snap => {
+          MY_SETTLEMENTS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          MY_SETTLEMENTS.sort((a, b) => {
+            const at = a.settledAt?.toDate?.()?.getTime?.() || (a.settledAt ? new Date(a.settledAt).getTime() : 0) || 0;
+            const bt = b.settledAt?.toDate?.()?.getTime?.() || (b.settledAt ? new Date(b.settledAt).getTime() : 0) || 0;
+            return bt - at;
+          });
+          if (VIEW === 'earnings') { renderEarnings(); renderSettleHistory(); }
+        }, () => {});
+    } catch(e) {}
+  }
+
+  function listenMyPricing() {
+    if (!USER) return;
+    unsubMyPricing.forEach(u => { try { u(); } catch(e) {} });
+    unsubMyPricing = [];
+    try {
+      unsubMyPricing.push(
+        db.collection('siteSettings').doc('seller').onSnapshot(snap => {
+          if (snap && snap.exists) {
+            const d = snap.data() || {};
+            if (d.commissionPercent != null) SETTINGS.commissionPercent = Number(d.commissionPercent);
+            if (Array.isArray(d.weightSlabs) && d.weightSlabs.length) SETTINGS.weightSlabs = d.weightSlabs;
+            renderStats();
+            if (VIEW === 'earnings') renderEarnings();
+          }
+        }, () => {})
+      );
+      unsubMyPricing.push(
+        db.collection('siteSettings').doc('sellerCommissions').onSnapshot(snap => {
+          if (snap && snap.exists) {
+            const r = snap.data().rates || {};
+            CUSTOM_COMM = (r[USER.uid] != null) ? Number(r[USER.uid]) : null;
+            renderStats();
+            if (VIEW === 'earnings') renderEarnings();
+          }
+        }, () => {})
+      );
+      unsubMyPricing.push(
+        db.collection('siteSettings').doc('sellerDelivery').onSnapshot(snap => {
+          if (snap && snap.exists) {
+            const slabs = snap.data().slabs || {};
+            MY_SLABS = (Array.isArray(slabs[USER.uid]) && slabs[USER.uid].length) ? slabs[USER.uid] : null;
+            if (VIEW === 'earnings') renderEarnings();
+          }
+        }, () => {})
+      );
+    } catch(e) {}
+  }
+
   function _isOrderForSeller(d) {
     if (!d || !USER) return false;
     const uid = String(USER.uid || '').trim();
@@ -1669,6 +1725,9 @@ function updateProdStepUI() {
     }
 
     const items = Array.isArray(d.items) ? d.items : [];
+    if (!items.length && (String(d.uid || '') === uid || String(d.userId || '') === uid || String(d.customerId || '') === uid)) {
+      return false;
+    }
     return items.some(it => {
       if (!it) return false;
       const sids = getItemSellerIds(it).map(x => String(x).trim());
@@ -1700,7 +1759,7 @@ function updateProdStepUI() {
     try { window.ORDERS = ORDERS; } catch(e) {}
     _calcEarningsCacheKey = '';
     checkNewOrders();
-    scheduleHeavyRender();
+    renderAll();
   }
 
   
@@ -1753,11 +1812,31 @@ function updateProdStepUI() {
 
   function listenProducts() {
     if (!USER) return;
-    db.collection('products').where('sellerId', '==', USER.uid).limit(200).onSnapshot(s => {
-      PRODUCTS = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const _prodMap = new Map();
+    function _syncProds() {
+      PRODUCTS = Array.from(_prodMap.values());
       _recalcSellerOrders();
-      renderAll(); if (VIEW === 'insights') renderInsights();
+      renderAll();
+      if (VIEW === 'insights') renderInsights();
+    }
+    db.collection('products').where('sellerId', '==', USER.uid).limit(200).onSnapshot(s => {
+      s.docs.forEach(d => _prodMap.set(d.id, { id: d.id, ...d.data() }));
+      _syncProds();
+    }, () => {});
+    db.collection('products').where('seller_id', '==', USER.uid).limit(200).onSnapshot(s => {
+      s.docs.forEach(d => _prodMap.set(d.id, { id: d.id, ...d.data() }));
+      _syncProds();
     }, () => {
+      db.collection('products').limit(300).get().then(s => {
+        s.docs.forEach(d => {
+          const data = d.data() || {};
+          if (String(data.sellerId || data.seller_id || '') === USER.uid) {
+            _prodMap.set(d.id, { id: d.id, ...data });
+          }
+        });
+        _syncProds();
+      }).catch(() => {});
+    });
       db.collection('products').limit(300).get().then(s => {
         PRODUCTS = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => String(p.sellerId||p.seller_id||'') === USER.uid);
         _recalcSellerOrders();
@@ -3422,8 +3501,8 @@ function updateProdStepUI() {
         const sd = await db.collection('sellers').doc(u.uid).get();
         if (!sd.exists || (sd.data().status || '').toLowerCase() !== 'approved') { 
           window.tgHideSplash();
-          toast('Seller access required', 'error'); 
-          setTimeout(() => location.href = 'account.html', 1200); 
+          toast('Seller access required — redirecting to login', 'error'); 
+          setTimeout(() => window.location.replace('log-in.html?redirect=' + encodeURIComponent('seller.html')), 900); 
           return; 
         }
       }
