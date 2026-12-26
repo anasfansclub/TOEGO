@@ -507,7 +507,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
         </div>
       </div>
 
-      <div id="tg-loading">
+      <div id="tg-loading" style="display:none;">
         <div class="tg-item-skel">
           <div class="tg-skel" style="width:20px;height:20px;"></div>
           <div class="tg-skel" style="width:100px;height:100px;"></div>
@@ -527,7 +527,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
       <div class="tg-items" id="tg-items" style="display:none;"></div>
 
-      <div class="tg-empty-wrap" id="tg-empty" style="display:none;">
+      <div class="tg-empty-wrap" id="tg-empty">
         <div class="tg-empty-img">🛒</div>
         <h2 class="tg-empty-title">Your cart is empty!</h2>
         <p class="tg-empty-desc">Add items to it now. Explore top categories and get exclusive deals only on TOEGO.</p>
@@ -4953,6 +4953,117 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   window.addEventListener('focus', purgeStaleOrderedFromArrayAndDom);
   setTimeout(purgeStaleOrderedFromArrayAndDom, 350);
   setTimeout(purgeStaleOrderedFromArrayAndDom, 900);
+})();
+</script>
+
+
+<!-- ==================== TOEGO CART V18: INSTANT EMPTY/CART RENDER + PLEASE WAIT ORDER LOCK + FAST ORDER ==================== -->
+<style id="toego-cart-v18-fast-order-css">
+  #tg-loading { display: none !important; }
+  .tg-order-wait-locked {
+    pointer-events: none !important;
+    opacity: 0.72 !important;
+    cursor: not-allowed !important;
+  }
+</style>
+<script id="toego-cart-v18-fast-order-js">
+(function() {
+  'use strict';
+
+  var _orderLockActive = false;
+
+  function setAllOrderButtonsPleaseWait(locked) {
+    _orderLockActive = !!locked;
+    var btnIds = ['tg-place-order', 'tg-m-btn', 'tg-pay-continue'];
+    btnIds.forEach(function(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (locked) {
+        if (!el.getAttribute('data-orig-text')) {
+          el.setAttribute('data-orig-text', (el.textContent || 'Place Order').trim());
+        }
+        el.disabled = true;
+        el.classList.add('tg-order-wait-locked');
+        var lblSpan = el.querySelector('#tg-pay-continue-text');
+        if (lblSpan) lblSpan.textContent = 'Please wait...';
+        else el.textContent = 'Please wait...';
+      } else {
+        el.disabled = false;
+        el.classList.remove('tg-order-wait-locked');
+        var orig = el.getAttribute('data-orig-text') || 'Place Order';
+        var lblSpan2 = el.querySelector('#tg-pay-continue-text');
+        if (lblSpan2) lblSpan2.textContent = (id === 'tg-pay-continue') ? 'Continue' : orig;
+        else el.textContent = orig;
+      }
+    });
+  }
+
+  // Block any duplicate click while order is in flight
+  document.addEventListener('click', function(e) {
+    var tgt = e.target && e.target.closest ? e.target.closest('#tg-place-order, #tg-m-btn, #tg-pay-continue, #tg-pay-continue-text') : null;
+    if (!tgt) return;
+    if (_orderLockActive) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      return false;
+    }
+  }, true);
+
+  // Immediately show empty cart when no items exist (never show loading skeleton first)
+  function enforceImmediateEmptyOrItems() {
+    var loadingEl = document.getElementById('tg-loading');
+    if (loadingEl) loadingEl.style.display = 'none';
+    var hasItems = Array.isArray(window.cartItems) && window.cartItems.length > 0;
+    if (!hasItems) {
+      var emptyWrap = document.getElementById('tg-empty');
+      var itemsWrap = document.getElementById('tg-items');
+      var selectBar = document.getElementById('tg-selectall');
+      var rightCol = document.getElementById('tg-right');
+      var mobileBar = document.getElementById('tg-mobile-order');
+      if (emptyWrap) emptyWrap.style.display = 'block';
+      if (itemsWrap) itemsWrap.style.display = 'none';
+      if (selectBar) selectBar.style.display = 'none';
+      if (rightCol) rightCol.style.display = 'none';
+      if (mobileBar) mobileBar.style.display = 'none';
+    }
+  }
+
+  // Wrap tgConfirmPay so "Please wait..." locks buttons immediately and unlocks only after completion/dismiss/failure
+  var _prevConfirmPay = window.tgConfirmPay;
+  if (typeof _prevConfirmPay === 'function' && !_prevConfirmPay.__v18Wrapped) {
+    window.tgConfirmPay = async function() {
+      if (_orderLockActive) return;
+      setAllOrderButtonsPleaseWait(true);
+      try {
+        await _prevConfirmPay.apply(this, arguments);
+      } finally {
+        setTimeout(function() {
+          // Keep locked if success screen is already showing; otherwise unlock
+          var succ = document.getElementById('tg-success');
+          var isSucc = !!(succ && succ.classList.contains('show'));
+          if (!isSucc) setAllOrderButtonsPleaseWait(false);
+        }, 450);
+      }
+    };
+    window.tgConfirmPay.__v18Wrapped = true;
+  }
+
+  // Unlock buttons if Razorpay is dismissed or success popup is shown
+  var _prevShowSucc = window.showSuccess;
+  if (typeof _prevShowSucc === 'function' && !_prevShowSucc.__v18Wrapped) {
+    window.showSuccess = function() {
+      _orderLockActive = false;
+      var res = _prevShowSucc.apply(this, arguments);
+      setAllOrderButtonsPleaseWait(false);
+      return res;
+    };
+    window.showSuccess.__v18Wrapped = true;
+  }
+
+  enforceImmediateEmptyOrItems();
+  window.addEventListener('DOMContentLoaded', enforceImmediateEmptyOrItems);
+  window.addEventListener('pageshow', enforceImmediateEmptyOrItems);
 })();
 </script>
 
