@@ -1211,6 +1211,7 @@ function updateProdStepUI() {
 
   let _heavyRenderTimer = null;
   let _calcEarningsCache = null;
+    try { window.ORDERS = ORDERS; } catch(e) {}
   let _calcEarningsCacheKey = '';
   const _myItemsCache = new WeakMap();
 
@@ -1670,13 +1671,29 @@ function updateProdStepUI() {
       return bt - at;
     });
     _calcEarningsCache = null;
+    try { window.ORDERS = ORDERS; } catch(e) {}
     _calcEarningsCacheKey = '';
     checkNewOrders();
     scheduleHeavyRender();
   }
 
+  
+  async function _ensureSellerCollections() {
+    if (!USER) return;
+    try {
+      const uid = String(USER.uid || '').trim();
+      if (!uid) return;
+      // Touch seller's own profile & ensure sellerNotifications query doesn't fail on missing collection
+      await db.collection('sellers').doc(uid).set({
+        uid: uid,
+        lastActiveAt: FV.serverTimestamp()
+      }, { merge: true }).catch(() => {});
+    } catch(e) {}
+  }
+
   function listenOrders() {
     if (!USER) return;
+    _ensureSellerCollections();
     unsubOrders.forEach(u => { try { u(); } catch(e) {} });
     unsubOrders = [];
     _rawOrdersMap = new Map();
