@@ -495,7 +495,7 @@ header#top,#top_menu,nav.o_main_navbar,footer#bottom,.o_footer,.o_breadcrumb,.br
     <div class="tg-hd-logo">
       <div class="tg-hd-logo-mark">T</div>
       <div class="tg-hd-logo-text">TOE<span>GO</span></div>
-      <span class="tg-hd-logo-badge">Seller</span>
+      <span class="tg-hd-logo-badge">Seller · V34</span>
     </div>
     <div class="tg-hd-spacer"></div>
     <button class="tg-ring-hd-btn" id="tg-ring-btn" onclick="tgToggleRing()" title="Order Ring ON/OFF">
@@ -2816,7 +2816,13 @@ function updateProdStepUI() {
     const actions = orderActions(o);
     document.getElementById('tg-order-detail-body').innerHTML = 
       '<div style="background:#f8f9fb;border-radius:10px;padding:14px;margin-bottom:14px;"><div style="font-size:12px;color:#888;margin-bottom:4px;">Order ID</div><div style="font-family:monospace;font-size:14px;font-weight:800;">#'+esc((o.id||'').slice(0,14).toUpperCase())+'</div></div>' + 
-      (actions ? '<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">'+actions+'</div>' : '') + 
+      (function(){
+      const st = normStatus(o);
+      const canCancel = ['pending','seller_accepted','admin_approved','label_generated','processing'].includes(st);
+      const cancelBtn = canCancel ? '<button class="tg-order-btn danger" onclick="tgSellerCancelOrder(\''+o.id+'\')">✕ Cancel Order</button>' : '';
+      const combined = (actions || '') + cancelBtn;
+      return combined ? '<div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">'+combined+'</div>' : '';
+    })() + 
       '<div style="font-size:13px;font-weight:800;margin:14px 0 8px;">Timeline</div>'+
       '<div class="tg-timeline">'+tlHtml+'</div>'+
       '<div style="font-size:13px;font-weight:800;margin:14px 0 8px;">Your Items ('+mi.length+')</div>' + 
