@@ -1680,36 +1680,32 @@ function updateProdStepUI() {
     unsubOrders.forEach(u => { try { u(); } catch(e) {} });
     unsubOrders = [];
     _rawOrdersMap = new Map();
-    const uid = String(USER.uid || '');
+    const uid = String(USER.uid || '').trim();
+    if (!uid) return;
 
-    try {
-      const u1 = db.collection('orders').where('sellerIds', 'array-contains', uid).limit(200)
-        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
-      unsubOrders.push(u1);
-    } catch(e) {}
-    try {
-      const u3 = db.collection('orders').where('sellerId', '==', uid).limit(200)
-        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
-      unsubOrders.push(u3);
-    } catch(e) {}
-    try {
-      const u6 = db.collection('orders').where('seller_id', '==', uid).limit(100)
-        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
-      unsubOrders.push(u6);
-    } catch(e) {}
-    try {
-      const u7 = db.collection('orders').where('sellerUid', '==', uid).limit(100)
-        .onSnapshot(s => { s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() })); _recalcSellerOrders(); }, () => {});
-      unsubOrders.push(u7);
-    } catch(e) {}
-    try {
-      const uAll = db.collection('orders').limit(300)
-        .onSnapshot(s => {
-          s.docs.forEach(d => _rawOrdersMap.set(d.id, { id: d.id, ...d.data() }));
-          _recalcSellerOrders();
-        }, () => {});
-      unsubOrders.push(uAll);
-    } catch(e) {}
+    function attachOrderQuery(q) {
+      try {
+        const unsub = q.onSnapshot(
+          snap => {
+            if (!snap) return;
+            snap.docs.forEach(d => {
+              _rawOrdersMap.set(d.id, { id: d.id, ...d.data() });
+            });
+            _recalcSellerOrders();
+          },
+          err => {
+            console.warn('[seller listenOrders query]', err && err.message ? err.message : err);
+          }
+        );
+        unsubOrders.push(unsub);
+      } catch(e) {}
+    }
+
+    attachOrderQuery(db.collection('orders').where('sellerIds', 'array-contains', uid).limit(200));
+    attachOrderQuery(db.collection('orders').where('sellerId', '==', uid).limit(200));
+    attachOrderQuery(db.collection('orders').where('seller_id', '==', uid).limit(100));
+    attachOrderQuery(db.collection('orders').where('sellerUid', '==', uid).limit(100));
+    attachOrderQuery(db.collection('orders').where('vendorId', '==', uid).limit(100));
   }
 
   function listenProducts() {
