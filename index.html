@@ -20183,7 +20183,7 @@ try {
     </div>
 
     <!-- Instant Floating Spotlight Card -->
-    <div class="tg-float-prod-card show" id="tg-float-prod-card" onclick="tgOpenFloatSpotlightProduct()">
+    <div class="tg-float-prod-card" id="tg-float-prod-card" onclick="tgOpenFloatSpotlightProduct()">
       <button type="button" class="tg-float-prod-close" onclick="event.stopPropagation(); tgCloseFloatProdCard();" aria-label="Close spotlight card" title="Close">✕</button>
       <span class="tg-float-prod-tag" id="tg-float-prod-tag">MEGA SALE FLASH</span>
       <div class="tg-float-prod-img" id="tg-float-prod-img-wrap">
@@ -29991,6 +29991,206 @@ try {
       }
     }, 1500);
   });
+})();
+</script>
+
+
+<!-- ==================== TOEGO SHOP-HOME MASTER LIVE SYNC & POPUP LOCK ==================== -->
+<script id="toego-shop-home-master-sync-js">
+(function() {
+  'use strict';
+
+  var POPUP_FLAG_KEY = 'toego_float_popup_enabled';
+  var TPL_KEY_1 = 'toego_anim_template_30';
+  var TPL_KEY_2 = 'toego_active_tpl';
+  var PROD_LOADED_KEY = 'toego_home_products_loaded_v1';
+
+  function isPopupOffByAdmin() {
+    try {
+      var v = localStorage.getItem(POPUP_FLAG_KEY);
+      if (v === '0' || v === 'false') return true;
+    } catch(e) {}
+    return false;
+  }
+
+  function enforcePopupState(enabled) {
+    var isOn = (enabled === true);
+    try { localStorage.setItem(POPUP_FLAG_KEY, isOn ? '1' : '0'); } catch(e) {}
+    var card = document.getElementById('tg-float-prod-card');
+    if (!isOn) {
+      document.body.classList.add('tg-hide-float-popup');
+      if (card) {
+        card.classList.remove('show');
+        card.classList.add('tg-admin-hidden');
+        card.style.display = 'none';
+        card.style.visibility = 'hidden';
+        card.style.opacity = '0';
+      }
+    } else {
+      document.body.classList.remove('tg-hide-float-popup');
+      if (card) {
+        card.classList.remove('tg-admin-hidden');
+        card.style.visibility = '';
+        card.style.opacity = '';
+      }
+    }
+  }
+
+  // Immediately hide popup card if admin set OFF, or before live Firestore snapshot confirms ON
+  if (isPopupOffByAdmin()) {
+    enforcePopupState(false);
+  } else {
+    var c0 = document.getElementById('tg-float-prod-card');
+    if (c0) c0.classList.remove('show');
+  }
+
+  // Wrap renderFloatSpotCard so it never shows the card when admin turned it OFF
+  if (typeof window.renderFloatSpotCard === 'function') {
+    var _origRenderSpot = window.renderFloatSpotCard;
+    window.renderFloatSpotCard = function() {
+      if (isPopupOffByAdmin()) {
+        enforcePopupState(false);
+        return;
+      }
+      _origRenderSpot.apply(this, arguments);
+    };
+  }
+
+  // Prevent re-fetching products repeatedly on refresh if already cached in session
+  try {
+    if (window.__TOEGO_FAST_PRODUCTS__ && window.__TOEGO_FAST_PRODUCTS__.length) {
+      sessionStorage.setItem(PROD_LOADED_KEY, '1');
+    }
+  } catch(e) {}
+
+  // Live Firestore listener for theme + popup card state
+  function bindMasterRealtimeSync() {
+    if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length || typeof firebase.firestore !== 'function') {
+      return setTimeout(bindMasterRealtimeSync, 200);
+    }
+    try {
+      var fs = firebase.firestore();
+      fs.collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
+        if (!snap || !snap.exists) return;
+        var d = snap.data() || {};
+        if (typeof d.showFloatPopupCard === 'boolean') {
+          enforcePopupState(d.showFloatPopupCard);
+        }
+        var tplCand = d.animationTemplate ?? d.animTemplate ?? d.templateId ?? d.tpl ?? d.themeId ?? d.activeTemplate;
+        if (tplCand != null) {
+          var numMatch = String(tplCand).match(/(\d+)/);
+          if (numMatch) {
+            var n = parseInt(numMatch[1], 10);
+            if (n >= 1 && n <= 50) {
+              try {
+                localStorage.setItem(TPL_KEY_1, String(n));
+                localStorage.setItem(TPL_KEY_2, String(n));
+                sessionStorage.setItem(TPL_KEY_1, String(n));
+              } catch(e) {}
+              if (window.__TOEGO_TPL_PRESETS__ && window.__TOEGO_TPL_PRESETS__[n]) {
+                var p = window.__TOEGO_TPL_PRESETS__[n];
+                var r = document.documentElement;
+                r.style.setProperty('--tg-hero-top', p.top);
+                r.style.setProperty('--tg-hero-mid', p.mid);
+                r.style.setProperty('--tg-page-tint', p.tint);
+                r.style.setProperty('--tg-fest-accent', p.accent);
+                r.style.setProperty('--tg-check-cell', p.check);
+                r.style.setProperty('--tg-banner-bg', p.bannerBg);
+              }
+            }
+          }
+        }
+      }, function() {});
+    } catch(e) {}
+  }
+
+  window.addEventListener('storage', function(e) {
+    if (!e || !e.key) return;
+    if (e.key === POPUP_FLAG_KEY) {
+      enforcePopupState(e.newValue === '1' || e.newValue === 'true');
+    }
+  });
+
+  bindMasterRealtimeSync();
+})();
+</script>
+
+
+<!-- ==================== TOEGO SHOP-HOME: INSTANT PERSISTENT CACHE ON REFRESH ============<script id="toego-shop-home-persistent-refresh-js">
+(function() {
+  'use strict';
+
+  var CACHE_KEYS = [
+    'toego_home_prod_v46',
+    'toego_allprod_v2',
+    'toego_cat_prods_v4',
+    'toego_cat_prods_v3',
+    'toego_products_cache_q'
+  ];
+
+  function getCachedProds() {
+    for (var i = 0; i < CACHE_KEYS.length; i++) {
+      try {
+        var raw = localStorage.getItem(CACHE_KEYS[i]) || sessionStorage.getItem(CACHE_KEYS[i]);
+        if (!raw) continue;
+        var parsed = JSON.parse(raw);
+        var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.data) ? parsed.data : []);
+        if (arr && arr.length) return arr;
+      } catch (e) {}
+    }
+    return [];
+  }
+
+  function paintCachedProductsImmediately() {
+    var list = getCachedProds();
+    if (!list.length) return;
+
+    window.__TOEGO_FAST_PRODUCTS__ = list;
+    if (!Array.isArray(window.PRODUCTS) || !window.PRODUCTS.length) {
+      window.PRODUCTS = list.slice();
+    }
+
+    var feed = document.getElementById('fkAllProductsGrid');
+    if (feed) {
+      feed.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box, .tg-v26-blank-circle-card').forEach(function(el) {
+        if (!el.closest('.fk-pcard')) el.remove();
+      });
+
+      if (feed.querySelectorAll('.fk-pcard').length === 0) {
+        if (typeof window.fkRenderHomeSections === 'function') {
+          try { window.fkRenderHomeSections(true); } catch (e) {}
+        } else if (typeof window.renderHomeSections === 'function') {
+          try { window.renderHomeSections(true); } catch (e) {}
+        }
+      }
+
+      if (feed.querySelectorAll('.fk-pcard').length === 0) {
+        var html = '';
+        for (var i = 0; i < Math.min(list.length, 24); i++) {
+          var p = list[i] || {};
+          var title = String(p.name || p.title || 'TOEGO Product').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+          var price = Number(p.price || p.sellingPrice || 0) || 0;
+          var mrp = Number(p.compareAtPrice || p.mrp || 0) || 0;
+          var img = String(p.image || (Array.isArray(p.images) && p.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png').replace(/"/g, '&quot;');
+          var pid = encodeURIComponent(String(p.id || p.productId || i));
+          html += '<div class="fk-pcard" onclick="location.href=\'product.html?id=' + pid + '\'">'
+            + '<div class="fk-pcard-img"><img src="' + img + '" alt="' + title + '" loading="eager" decoding="async"></div>'
+            + '<div class="fk-pcard-body">'
+            + '<div class="fk-pcard-title">' + title + '</div>'
+            + '<div class="fk-pcard-price-row">'
+            + '<span class="fk-pcard-price">&#8377;' + price.toLocaleString('en-IN') + '</span>'
+            + (mrp > price ? '<span class="fk-pcard-mrp">&#8377;' + mrp.toLocaleString('en-IN') + '</span>' : '')
+            + '</div>'
+            + '</div></div>';
+        }
+        if (html) feed.innerHTML = html;
+      }
+    }
+  }
+
+  paintCachedProductsImmediately();
+  document.addEventListener('DOMContentLoaded', paintCachedProductsImmediately);
+  window.addEventListener('pageshow', paintCachedProductsImmediately);
 })();
 </script>
 
