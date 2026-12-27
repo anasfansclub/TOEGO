@@ -20114,7 +20114,7 @@ try {
           <h3>Still looking for these?</h3>
           <button type="button" class="fk-arrow-circle" onclick="location.href='https://toego.in/products.html?sort=popular'" aria-label="See more">›</button>
         </div>
-        <div class="fk-three-grid" id="fkStillLookingGrid"><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div></div>
+        <div class="fk-three-grid" id="fkStillLookingGrid"></div>
       </section>
 
       <!-- "Top Deals" White 3D Spotlight Strip -->
@@ -20123,7 +20123,7 @@ try {
           <h3>Top Deals</h3>
           <button type="button" class="fk-arrow-circle" onclick="location.href='https://toego.in/products.html?sort=best'" aria-label="See more">›</button>
         </div>
-        <div class="fk-three-grid" id="fkSpotlightBrandsGrid"><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div></div>
+        <div class="fk-three-grid" id="fkSpotlightBrandsGrid"></div>
       </section>
 
       <!-- "Start Sell" Strip + 5-Card Bento Grid (1 Tall Auto-Cycling Card on Left + 2x2 Small Cards on Right = 5 Total) -->
@@ -20164,7 +20164,7 @@ try {
           <h3>Recommended for You</h3>
           <a href="https://toego.in/products.html" class="fk-feed-all">View All</a>
         </div>
-        <div class="fk-feed-grid" id="fkProductFeedGrid"><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div><div class="tg-empty-glow-box"></div></div>
+        <div class="fk-feed-grid" id="fkProductFeedGrid"></div>
       </section>
 
       <!-- Bottom Slim Firebase Banner Strip -->
@@ -22291,10 +22291,10 @@ try {
       var hasData = Array.isArray(allProducts) && allProducts.length > 0;
 
       if (!hasData) {
-        if (g1) g1.innerHTML = skeletonCardsHtml(3);
-        if (g2) g2.innerHTML = skeletonCardsHtml(3);
-        if (g3) g3.innerHTML = skeletonCardsHtml(4);
-        if (g4) g4.innerHTML = skeletonCardsHtml(6);
+        if (g1 && !g1.querySelector('.fk-checker-tile, .fk-pcard')) g1.innerHTML = skeletonCardsHtml(3);
+        if (g2 && !g2.querySelector('.fk-checker-tile, .fk-pcard')) g2.innerHTML = skeletonCardsHtml(3);
+        if (g3 && !g3.querySelector('.fk-up-card, .fk-pcard')) g3.innerHTML = skeletonCardsHtml(4);
+        if (g4 && !g4.querySelector('.fk-pcard')) g4.innerHTML = skeletonCardsHtml(6);
         renderSlimFirebaseBanners();
         return;
       }
@@ -30120,77 +30120,195 @@ try {
 (function() {
   'use strict';
 
-  var CACHE_KEYS = [
+  var ALL_CACHE_KEYS = [
     'toego_home_prod_v46',
     'toego_allprod_v2',
     'toego_cat_prods_v4',
     'toego_cat_prods_v3',
-    'toego_products_cache_q'
+    'toego_products_cache_q',
+    'toego_home_prod_cache_v1'
   ];
 
-  function getCachedProds() {
-    for (var i = 0; i < CACHE_KEYS.length; i++) {
-      try {
-        var raw = localStorage.getItem(CACHE_KEYS[i]) || sessionStorage.getItem(CACHE_KEYS[i]);
-        if (!raw) continue;
-        var parsed = JSON.parse(raw);
-        var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.data) ? parsed.data : []);
-        if (arr && arr.length) return arr;
-      } catch (e) {}
+  var GRID_IDS = [
+    'fkStillLookingGrid',
+    'fkSpotlightBrandsGrid',
+    'fkUpcomingDealsGrid',
+    'fkProductFeedGrid',
+    'fkAllProductsGrid'
+  ];
+
+  function extractArray(raw) {
+    if (!raw) return [];
+    try {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && Array.isArray(parsed.data)) return parsed.data;
+      if (parsed && Array.isArray(parsed.items)) return parsed.items;
+    } catch (e) {}
+    return [];
+  }
+
+  function readSavedProducts() {
+    if (Array.isArray(window.__TOEGO_FAST_PRODUCTS__) && window.__TOEGO_FAST_PRODUCTS__.length) {
+      return window.__TOEGO_FAST_PRODUCTS__;
+    }
+    for (var i = 0; i < ALL_CACHE_KEYS.length; i++) {
+      var k = ALL_CACHE_KEYS[i];
+      var arr = [];
+      try { arr = extractArray(localStorage.getItem(k)); } catch (e) {}
+      if (arr && arr.length) return arr;
+      try { arr = extractArray(sessionStorage.getItem(k)); } catch (e) {}
+      if (arr && arr.length) return arr;
     }
     return [];
   }
 
-  function paintCachedProductsImmediately() {
-    var list = getCachedProds();
-    if (!list.length) return;
+  function isLiveVisible(p) {
+    if (!p) return false;
+    if (p.active === false || String(p.active).toLowerCase() === 'false') return false;
+    if (p.approved === false || String(p.approved).toLowerCase() === 'false') return false;
+    var st = String(p.status || '').toLowerCase().trim();
+    return ['inactive', 'disabled', 'draft', 'deleted', 'archived', 'rejected'].indexOf(st) === -1;
+  }
 
-    window.__TOEGO_FAST_PRODUCTS__ = list;
-    if (!Array.isArray(window.PRODUCTS) || !window.PRODUCTS.length) {
-      window.PRODUCTS = list.slice();
+  function persistProducts(list) {
+    if (!Array.isArray(list) || !list.length) return;
+    window.__TOEGO_FAST_PRODUCTS__ = list.slice();
+    try {
+      var payload = JSON.stringify({ ts: Date.now(), data: list });
+      for (var i = 0; i < ALL_CACHE_KEYS.length; i++) {
+        var k = ALL_CACHE_KEYS[i];
+        try { localStorage.setItem(k, payload); } catch (e) {}
+        try { sessionStorage.setItem(k, payload); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  function cleanSkeletons(root) {
+    var scope = root || document;
+    scope.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box, .tg-v26-blank-circle-card').forEach(function(el) {
+      if (!el.closest('.fk-pcard, .fk-checker-tile, .fk-up-card')) {
+        el.remove();
+      }
+    });
+  }
+
+  function buildCardsHtml(list, limit) {
+    var html = '';
+    var maxItems = Math.min(list.length, limit || 24);
+    for (var i = 0; i < maxItems; i++) {
+      var p = list[i] || {};
+      var title = String(p.name || p.title || 'TOEGO Product')
+        .replace(/</g, '&lt;')
+        .replace(/"/g, '&quot;');
+      var price = Number(p.price || p.sellingPrice || 0) || 0;
+      var mrp = Number(p.compareAtPrice || p.mrp || 0) || 0;
+      var img = String(
+        p.image ||
+        (Array.isArray(p.images) && p.images[0]) ||
+        'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png'
+      ).replace(/"/g, '&quot;');
+      var pid = encodeURIComponent(String(p.id || p.productId || i));
+      html += '<div class="fk-pcard" onclick="location.href=\'product.html?id=' + pid + '\'">'
+        + '<div class="fk-pcard-img"><img src="' + img + '" alt="' + title + '" loading="eager" decoding="async"></div>'
+        + '<div class="fk-pcard-body">'
+        + '<div class="fk-pcard-title">' + title + '</div>'
+        + '<div class="fk-pcard-price-row">'
+        + '<span class="fk-pcard-price">&#8377;' + price.toLocaleString('en-IN') + '</span>'
+        + (mrp > price ? '<span class="fk-pcard-mrp">&#8377;' + mrp.toLocaleString('en-IN') + '</span>' : '')
+        + '</div>'
+        + '</div></div>';
     }
+    return html;
+  }
 
-    var feed = document.getElementById('fkAllProductsGrid');
-    if (feed) {
-      feed.querySelectorAll('.tg-skel-card, .tg-glass-skel, .tg-empty-glow-box, .tg-v26-blank-circle-card').forEach(function(el) {
-        if (!el.closest('.fk-pcard')) el.remove();
-      });
+  var _paintScheduled = false;
+  function paintProductsUltraFast(customList, forceFallback) {
+    if (_paintScheduled && !customList) return;
+    _paintScheduled = true;
 
-      if (feed.querySelectorAll('.fk-pcard').length === 0) {
-        if (typeof window.fkRenderHomeSections === 'function') {
-          try { window.fkRenderHomeSections(true); } catch (e) {}
-        } else if (typeof window.renderHomeSections === 'function') {
-          try { window.renderHomeSections(true); } catch (e) {}
-        }
+    var doPaint = function() {
+      _paintScheduled = false;
+      var list = Array.isArray(customList) && customList.length ? customList : readSavedProducts();
+      if (!list.length) return;
+
+      persistProducts(list);
+      window.PRODUCTS = list.slice();
+
+      cleanSkeletons(document);
+
+      var renderedByApp = false;
+      if (typeof window.fkRenderHomeSections === 'function') {
+        try { window.fkRenderHomeSections(true); renderedByApp = true; } catch (e) {}
+      } else if (typeof window.renderHomeSections === 'function') {
+        try { window.renderHomeSections(true); renderedByApp = true; } catch (e) {}
       }
 
-      if (feed.querySelectorAll('.fk-pcard').length === 0) {
-        var html = '';
-        for (var i = 0; i < Math.min(list.length, 24); i++) {
-          var p = list[i] || {};
-          var title = String(p.name || p.title || 'TOEGO Product').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-          var price = Number(p.price || p.sellingPrice || 0) || 0;
-          var mrp = Number(p.compareAtPrice || p.mrp || 0) || 0;
-          var img = String(p.image || (Array.isArray(p.images) && p.images[0]) || 'https://res.cloudinary.com/dkbytis5y/image/upload/v1792946094/converted_ixesch.png').replace(/"/g, '&quot;');
-          var pid = encodeURIComponent(String(p.id || p.productId || i));
-          html += '<div class="fk-pcard" onclick="location.href=\'product.html?id=' + pid + '\'">'
-            + '<div class="fk-pcard-img"><img src="' + img + '" alt="' + title + '" loading="eager" decoding="async"></div>'
-            + '<div class="fk-pcard-body">'
-            + '<div class="fk-pcard-title">' + title + '</div>'
-            + '<div class="fk-pcard-price-row">'
-            + '<span class="fk-pcard-price">&#8377;' + price.toLocaleString('en-IN') + '</span>'
-            + (mrp > price ? '<span class="fk-pcard-mrp">&#8377;' + mrp.toLocaleString('en-IN') + '</span>' : '')
-            + '</div>'
-            + '</div></div>';
+      for (var i = 0; i < GRID_IDS.length; i++) {
+        var grid = document.getElementById(GRID_IDS[i]);
+        if (!grid) continue;
+        cleanSkeletons(grid);
+        var hasCards = grid.querySelector('.fk-pcard, .fk-checker-tile, .fk-up-card, .fk-five-tall, .fk-five-small');
+        if (!hasCards || (forceFallback && !renderedByApp)) {
+          var count = (GRID_IDS[i] === 'fkStillLookingGrid' || GRID_IDS[i] === 'fkSpotlightBrandsGrid') ? 3 : 24;
+          grid.innerHTML = buildCardsHtml(list, count);
         }
-        if (html) feed.innerHTML = html;
       }
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(doPaint);
+    } else {
+      doPaint();
     }
   }
 
-  paintCachedProductsImmediately();
-  document.addEventListener('DOMContentLoaded', paintCachedProductsImmediately);
-  window.addEventListener('pageshow', paintCachedProductsImmediately);
+  // Intercept storage updates so any seller/admin product sync immediately caches & paints
+  var origSetItem = localStorage.setItem;
+  localStorage.setItem = function(key, val) {
+    origSetItem.apply(this, arguments);
+    if (ALL_CACHE_KEYS.indexOf(key) !== -1) {
+      var arr = extractArray(val);
+      if (arr && arr.length) {
+        window.__TOEGO_FAST_PRODUCTS__ = arr.slice();
+        try { sessionStorage.setItem(key, val); } catch (e) {}
+        paintProductsUltraFast(arr, true);
+      }
+    }
+  };
+
+  // Attach instant real-time Firestore listener so any product listed by admin or seller appears live immediately
+  function attachUltraFastLiveListener(attempt) {
+    attempt = attempt || 0;
+    if (window.__TOEGO_ULTRA_LIVE_ATTACHED__) return;
+    if (typeof firebase === 'undefined' || !firebase.firestore) {
+      if (attempt < 60) setTimeout(function() { attachUltraFastLiveListener(attempt + 1); }, 100);
+      return;
+    }
+
+    try {
+      var db = firebase.firestore();
+      window.__TOEGO_ULTRA_LIVE_ATTACHED__ = true;
+      db.collection('products').limit(200).onSnapshot(function(snap) {
+        if (!snap || !snap.docs || !snap.docs.length) return;
+        var raw = snap.docs.map(function(d) {
+          return Object.assign({}, d.data(), { id: d.id });
+        });
+        var vis = raw.filter(isLiveVisible);
+        var finalList = vis.length ? vis : raw;
+        if (finalList.length) {
+          persistProducts(finalList);
+          paintProductsUltraFast(finalList, true);
+        }
+      }, function() {});
+    } catch (e) {}
+  }
+
+  // Paint immediately on first run, DOMContentLoaded, pageshow, and live listener
+  paintProductsUltraFast();
+  document.addEventListener('DOMContentLoaded', function() { paintProductsUltraFast(); });
+  window.addEventListener('pageshow', function() { paintProductsUltraFast(); });
+  attachUltraFastLiveListener(0);
 })();
 </script>
 
