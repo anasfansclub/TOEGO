@@ -23801,28 +23801,77 @@ try {
     var _messaging = null;
     var VAPID_KEY = "BAn0Fb7ff1ZDDrvbE-IFvBNWAZTD1tUb7XE3bYxv1p8wo-C4v7AeIlwDGMwX-DuKVPx5ZuOmxrhM_pxnHc3_QUY";
 
-    async function tgRegisterFCM(dbRef, fvRef, authRef) {
-      if (!_messaging || !dbRef || !fvRef || !('Notification' in window) || !('serviceWorker' in navigator) || Notification.permission !== 'granted') return;
+    async function tgRegisterFCM(dbRef, fvRef, authRef, interactive) {
+      var d = dbRef || window.__TG_DB__;
+      var f = fvRef || window.__TG_FV__;
+      var a = authRef || window.__TG_AUTH__;
+      var msg = _messaging || (typeof firebase !== 'undefined' && firebase.messaging ? firebase.messaging() : null);
+      if (!msg || !d || !f || !('Notification' in window) || !('serviceWorker' in navigator)) return;
+
       try {
-        var reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-        if (reg.installing || reg.waiting) {
+        if (Notification.permission === 'default' && interactive) {
+          await Notification.requestPermission();
+        }
+        if (Notification.permission !== 'granted') return;
+
+        var swPaths = ['./firebase-messaging-sw.js', '/firebase-messaging-sw.js'];
+        var reg = null;
+        for (var i = 0; i < swPaths.length; i++) {
+          try {
+            reg = await navigator.serviceWorker.register(swPaths[i]);
+            if (reg) break;
+          } catch (swErr) {}
+        }
+        if (!reg) {
+          reg = await navigator.serviceWorker.ready;
+        }
+        if (reg && (reg.installing || reg.waiting)) {
           await new Promise(function(resolve) {
             var w = reg.installing || reg.waiting;
-            safeOn(w, 'statechange', function() { if (this.state === 'activated') resolve(); });
+            if (!w) return resolve();
+            if (w.state === 'activated') return resolve();
+            safeOn(w, 'statechange', function() {
+              if (this.state === 'activated' || this.state === 'redundant') resolve();
+            });
+            setTimeout(resolve, 2500);
           });
         }
-        var token = await _messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+
+        var token = await msg.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
         if (!token) return;
-        var u = authRef ? authRef.currentUser : null;
-        var data = { token: token, updatedAt: fvRef.serverTimestamp(), userAgent: navigator.userAgent };
+
+        var ua = navigator.userAgent || '';
+        var isAndroid = /android/i.test(ua);
+        var u = a ? a.currentUser : null;
+        var data = {
+          token: token,
+          platform: isAndroid ? 'android-chrome' : 'web',
+          isAndroid: isAndroid,
+          userAgent: ua,
+          updatedAt: f.serverTimestamp()
+        };
         if (u) {
           data.uid = u.uid;
           data.email = u.email || '';
           data.name = u.displayName || (u.email || '').split('@')[0] || 'User';
         }
-        await dbRef.collection('fcm_tokens').doc(token).set(data, { merge: true });
+        await d.collection('fcm_tokens').doc(token).set(data, { merge: true });
+        try { localStorage.setItem('toego_fcm_token_saved', token); } catch (e) {}
       } catch(e) {}
     }
+
+    window.tgRegisterFCMNow = function(interactive) {
+      return tgRegisterFCM(window.__TG_DB__, window.__TG_FV__, window.__TG_AUTH__, !!interactive);
+    };
+
+    // On mobile/Android Chrome, if user taps/logs in and permission is still default, request once on first user tap
+    safeOn(document, 'pointerdown', function() {
+      if ('Notification' in window && Notification.permission === 'default') {
+        tgRegisterFCM(window.__TG_DB__, window.__TG_FV__, window.__TG_AUTH__, true);
+      } else if ('Notification' in window && Notification.permission === 'granted') {
+        tgRegisterFCM(window.__TG_DB__, window.__TG_FV__, window.__TG_AUTH__, false);
+      }
+    }, { passive: true });
 
     
     var _shopSyncDone = false;
@@ -24149,8 +24198,8 @@ try {
               wishSet = new Set(arr);
               updateAllWishStates();
             }).catch(function() {});
-            if ('Notification' in window && Notification.permission === 'granted') {
-              setTimeout(function() { tgRegisterFCM(dbRef, fvRef, authRef); }, 1000);
+            if ('Notification' in window) {
+              setTimeout(function() { tgRegisterFCM(dbRef, fvRef, authRef, true); }, 800);
             }
           } else {
             if (am) am.href = 'account.html';
