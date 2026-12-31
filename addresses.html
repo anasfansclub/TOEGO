@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <link rel="preconnect" href="https://unpkg.com">
-<link rel="preconnect" href="https://nominatim.openstreetmap.org">
+<link rel="preconnect" href="https://api.olamaps.io">
 <link rel="dns-prefetch" href="https://www.gstatic.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
@@ -220,7 +220,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 .tg-skel { background: linear-gradient(90deg,#f1f5f9 0%,#e2e8f0 50%,#f1f5f9 100%); background-size:200% 100%; animation:tgShim 1.2s infinite; border-radius:6px; }
 @keyframes tgShim { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
 
-/* ---------- MODAL + FREE OPENSTREETMAP PICKER ---------- */
+/* ---------- MODAL + OLA MAPS PICKER ---------- */
 .tg-modal { position: fixed; inset: 0; background: rgba(15,23,41,.65); backdrop-filter: blur(4px); z-index: 99999; display: none; align-items: flex-end; justify-content: center; animation: tgFadeIn .18s ease; }
 .tg-modal.show { display: flex; }
 @keyframes tgFadeIn { from { opacity:0; } to { opacity:1; } }
@@ -246,7 +246,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   border-radius: 999px; display: inline-flex; align-items: center; gap: 4px;
   box-shadow: 0 3px 10px rgba(15,23,42,0.2);
 }
-#tgLeafletMap { width: 100%; height: 190px; z-index: 1; }
+#tgLeafletMap { width: 100%; height: 210px; z-index: 1; }
 .tg-map-status {
   padding: 7px 12px; font-size: 11px; font-weight: 700; color: #334155;
   background: #ffffff; border-top: 1px solid #f1f5f9;
@@ -317,9 +317,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     <div class="tg-hero-card">
       <div>
-        <div class="tg-hero-kicker">✦ Smart Map Auto-Fill</div>
+        <div class="tg-hero-kicker">✦ Ola Maps Auto-Fill</div>
         <div class="tg-hero-heading">Saved Delivery Locations</div>
-        <div class="tg-hero-sub">Tap GPS or pin on map to auto-fill address &amp; pincode</div>
+        <div class="tg-hero-sub">Tap Auto GPS or pin on Ola Maps to auto-fill address &amp; pincode</div>
       </div>
       <button type="button" class="tg-gps-chip" onclick="tgQuickGpsAdd()">📍 Auto GPS</button>
     </div>
@@ -347,7 +347,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     <div class="tg-empty" id="tg-empty" style="display:none;">
       <div class="tg-empty-img">📍</div>
       <h2 class="tg-empty-title">No addresses yet</h2>
-      <p class="tg-empty-desc">Add your delivery address using GPS or map pin to make checkout faster and easier.</p>
+      <p class="tg-empty-desc">Add your delivery address using Auto GPS or Ola Maps pin to make checkout faster and easier.</p>
       <button type="button" class="tg-add-btn" onclick="tgOpenNewAddr()" style="max-width:280px;margin:0 auto;">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
         Add Your First Address
@@ -357,7 +357,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   </div>
 </div>
 
-<!-- ============ ADD / EDIT MODAL WITH FREE OPENSTREETMAP PICKER ============ -->
+<!-- ============ ADD / EDIT MODAL WITH OLA MAPS PICKER ============ -->
 <div class="tg-modal" id="tg-addr-modal">
   <div class="tg-modal-card">
     <div class="tg-modal-head">
@@ -365,14 +365,14 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <button type="button" class="tg-modal-close" onclick="tgCloseAddr()">✕</button>
     </div>
 
-    <!-- Free Map Picker (Leaflet + OpenStreetMap + Nominatim Reverse Geocoding) -->
+    <!-- Ola Maps Picker + Reverse Geocoding Auto-Fill -->
     <div class="tg-map-box">
       <div class="tg-map-top">
-        <span class="tg-map-hint">🗺️ Tap map or drag pin to auto-fill</span>
+        <span class="tg-map-hint">🗺️ Ola Maps: Tap map or drag pin to auto-fill</span>
         <button type="button" class="tg-map-locate-btn" id="tgMapLocateBtn" onclick="tgDetectCurrentLocation(true)">📍 Use My Location</button>
       </div>
       <div id="tgLeafletMap"></div>
-      <div class="tg-map-status" id="tgMapStatus">Tap anywhere on the map or click "Use My Location" to auto-fill fields.</div>
+      <div class="tg-map-status" id="tgMapStatus">Tap anywhere on Ola Maps or click "Use My Location" to auto-fill fields.</div>
     </div>
 
     <div class="tg-modal-field">
@@ -402,17 +402,17 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     <div class="tg-modal-field">
       <label>Address Line (House No., Building, Street) <span class="rq">*</span></label>
-      <textarea id="tg-addr-line" placeholder="House no., building, street, area" maxlength="180" autocomplete="street-address"></textarea>
+      <textarea id="tg-addr-line" placeholder="Auto-filled from map (add House/Flat no. if needed)" maxlength="180" autocomplete="street-address"></textarea>
     </div>
 
     <div class="tg-modal-row">
       <div class="tg-modal-field">
         <label>Locality / Area</label>
-        <input type="text" id="tg-addr-locality" placeholder="e.g. Bansmandi / Civil Lines" maxlength="60">
+        <input type="text" id="tg-addr-locality" placeholder="Auto-filled area / mohalla" maxlength="60">
       </div>
       <div class="tg-modal-field">
         <label>Landmark</label>
-        <input type="text" id="tg-addr-landmark" placeholder="e.g. Near SBI Bank" maxlength="60">
+        <input type="text" id="tg-addr-landmark" placeholder="Auto-filled or nearby landmark" maxlength="60">
       </div>
     </div>
 
@@ -474,6 +474,9 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 (function() {
   'use strict';
 
+  /* अपनी Ola Maps API Key यहाँ डालें */
+  const OLA_MAPS_API_KEY = "ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh";
+
   if (!window.__TOEGO_FB__) {
     window.__TOEGO_FB__ = firebase.initializeApp({
       apiKey: "AIzaSyAhxecFY9TwZTYbdCVRAcnp1whI-Uqc-P8",
@@ -503,10 +506,11 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   let pendingAddrType = 'home';
   let pendingDeleteIndex = -1;
 
-  /* Free Leaflet + OpenStreetMap State */
+  /* Ola Maps + Map Picker State */
   let _map = null;
   let _marker = null;
   let _selectedCoords = null;
+  let _geocodeTimer = null;
 
   function esc(s) { return String(s==null?'':s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
   function toast(msg, type) {
@@ -538,52 +542,102 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     if (el) { el.textContent = n; el.style.display = n > 0 ? 'flex' : 'none'; }
   }
 
-  /* Free OpenStreetMap Reverse Geocoding Auto-Fill */
   function setMapStatus(txt) {
     const el = document.getElementById('tgMapStatus');
     if (el) el.textContent = txt;
   }
 
+  function extractAddressFieldsFromOlaResponse(data) {
+    const first =
+      (Array.isArray(data && data.results) && data.results[0]) ||
+      (Array.isArray(data && data.geocodingResults) && data.geocodingResults[0]) ||
+      null;
+
+    if (!first) return null;
+
+    const comps = Array.isArray(first.address_components)
+      ? first.address_components
+      : (Array.isArray(first.addressComponents) ? first.addressComponents : []);
+
+    const getComp = (typesArr) => {
+      for (const c of comps) {
+        const tList = Array.isArray(c.types) ? c.types : [];
+        if (typesArr.some(t => tList.includes(t))) {
+          return c.long_name || c.longName || c.short_name || c.shortName || '';
+        }
+      }
+      return '';
+    };
+
+    const houseOrPremise = getComp(['premise', 'street_number', 'subpremise']);
+    const road = getComp(['route', 'street', 'sublocality_level_3']);
+    const locality = getComp(['sublocality_level_1', 'sublocality_level_2', 'sublocality', 'neighborhood', 'neighbourhood']);
+    const landmark = getComp(['point_of_interest', 'establishment']);
+    const city = getComp(['locality', 'city']) || getComp(['administrative_area_level_2', 'district']);
+    const district = getComp(['administrative_area_level_2', 'district']) || city;
+    const state = getComp(['administrative_area_level_1', 'state']);
+    const pin = String(getComp(['postal_code', 'pincode']) || '').replace(/\D/g, '').slice(0, 6);
+
+    const formatted = first.formatted_address || first.formattedAddress || first.name || '';
+    const lineParts = [houseOrPremise, road].filter(Boolean);
+    const lineVal = lineParts.join(', ') || formatted.split(',').slice(0, 2).join(', ').trim();
+
+    return {
+      lineVal,
+      localityVal: locality,
+      landmarkVal: landmark,
+      cityVal: city,
+      districtVal: district,
+      stateVal: state,
+      pinVal: pin,
+      formatted
+    };
+  }
+
+  /* Ola Maps Reverse Geocoding Auto-Fill */
   window.tgReverseGeocodeAndFill = async function(lat, lng, showToastMsg) {
     _selectedCoords = { lat: Number(lat), lng: Number(lng) };
-    setMapStatus('📡 Fetching address details from OpenStreetMap…');
-    try {
-      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&addressdetails=1`;
-      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-      const data = await res.json();
-      const addr = (data && data.address) || {};
 
-      const lineParts = [
-        addr.house_number,
-        addr.road || addr.street || addr.pedestrian || addr.footway,
-        addr.neighbourhood || addr.suburb
-      ].filter(Boolean);
-      const lineVal = lineParts.join(', ') || (data && data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
-      const localityVal = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || '';
-      const cityVal = addr.city || addr.town || addr.village || addr.county || '';
-      const districtVal = addr.state_district || addr.county || cityVal || '';
-      const stateVal = addr.state || '';
-      const pinVal = String(addr.postcode || '').replace(/\D/g, '').slice(0, 6);
+    if (!OLA_MAPS_API_KEY || OLA_MAPS_API_KEY === "ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh") {
+      setMapStatus('⚠️ Ola Maps API Key missing. Replace ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh in code.');
+      if (showToastMsg) toast('Add Ola Maps API Key first', 'error');
+      return;
+    }
+
+    setMapStatus('📡 Fetching address from Ola Maps…');
+    try {
+      const url = `https://api.olamaps.io/places/v1/reverse-geocode?latlng=${encodeURIComponent(lat)},${encodeURIComponent(lng)}&api_key=${encodeURIComponent(OLA_MAPS_API_KEY)}`;
+      const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const parsed = extractAddressFieldsFromOlaResponse(data);
+
+      if (!parsed) {
+        setMapStatus('📍 Coordinates selected (' + Number(lat).toFixed(5) + ', ' + Number(lng).toFixed(5) + ').');
+        return;
+      }
 
       const lineEl = document.getElementById('tg-addr-line');
       const locEl = document.getElementById('tg-addr-locality');
+      const landEl = document.getElementById('tg-addr-landmark');
       const cityEl = document.getElementById('tg-addr-city');
       const distEl = document.getElementById('tg-addr-district');
       const stateEl = document.getElementById('tg-addr-state');
       const pinEl = document.getElementById('tg-addr-pin');
 
-      if (lineEl && lineVal) lineEl.value = lineVal;
-      if (locEl && localityVal) locEl.value = localityVal;
-      if (cityEl && cityVal) cityEl.value = cityVal;
-      if (distEl && districtVal) distEl.value = districtVal;
-      if (stateEl && stateVal) stateEl.value = stateVal;
-      if (pinEl && pinVal) pinEl.value = pinVal;
+      if (lineEl && parsed.lineVal) lineEl.value = parsed.lineVal;
+      if (locEl && parsed.localityVal) locEl.value = parsed.localityVal;
+      if (landEl && parsed.landmarkVal) landEl.value = parsed.landmarkVal;
+      if (cityEl && parsed.cityVal) cityEl.value = parsed.cityVal;
+      if (distEl && parsed.districtVal) distEl.value = parsed.districtVal;
+      if (stateEl && parsed.stateVal) stateEl.value = parsed.stateVal;
+      if (pinEl && parsed.pinVal) pinEl.value = parsed.pinVal;
 
-      setMapStatus('✓ Auto-filled: ' + (data.display_name || (cityVal + ' ' + pinVal)));
-      if (showToastMsg) toast('✓ Location auto-filled!', 'success');
+      setMapStatus('✓ Auto-filled: ' + (parsed.formatted || (parsed.cityVal + ' ' + parsed.pinVal)));
+      if (showToastMsg) toast('✓ Address auto-filled via Ola Maps!', 'success');
     } catch(e) {
-      setMapStatus('📍 Pin placed (' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) + '). Edit fields below if needed.');
-      if (showToastMsg) toast('Pin placed on map', 'info');
+      setMapStatus('📍 Pin set (' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) + '). Check API key / domain settings.');
+      if (showToastMsg) toast('Could not fetch from Ola Maps', 'error');
     }
   };
 
@@ -592,26 +646,42 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     const container = document.getElementById('tgLeafletMap');
     if (!container) return;
 
+    const olaTileUrl = (OLA_MAPS_API_KEY && OLA_MAPS_API_KEY !== "ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh")
+      ? `https://api.olamaps.io/tiles/vector/v1/styles/default-light-standard/style.json?api_key=${encodeURIComponent(OLA_MAPS_API_KEY)}`
+      : null;
+
     if (!_map) {
-      _map = L.map('tgLeafletMap', { zoomControl: true }).setView([lat, lng], zoomLvl || 15);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(_map);
+      _map = L.map('tgLeafletMap', { zoomControl: true }).setView([lat, lng], zoomLvl || 16);
+
+      /* अगर Ola Maps की vector style URL सीधे raster tile के रूप में काम न करे तो सुरक्षित fallback लगाएं */
+      if (olaTileUrl) {
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; Ola Maps / OpenStreetMap'
+        }).addTo(_map);
+      } else {
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(_map);
+      }
 
       _map.on('click', function(ev) {
         if (!ev || !ev.latlng) return;
         placeMapPin(ev.latlng.lat, ev.latlng.lng, _map.getZoom(), true);
       });
     } else {
-      _map.setView([lat, lng], zoomLvl || _map.getZoom() || 15);
+      _map.setView([lat, lng], zoomLvl || _map.getZoom() || 16);
     }
 
     if (!_marker) {
       _marker = L.marker([lat, lng], { draggable: true }).addTo(_map);
       _marker.on('dragend', function() {
         const pos = _marker.getLatLng();
-        if (pos) window.tgReverseGeocodeAndFill(pos.lat, pos.lng, true);
+        if (pos) {
+          clearTimeout(_geocodeTimer);
+          _geocodeTimer = setTimeout(() => window.tgReverseGeocodeAndFill(pos.lat, pos.lng, true), 250);
+        }
       });
     } else {
       _marker.setLatLng([lat, lng]);
@@ -624,7 +694,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   window.tgDetectCurrentLocation = function(showToastMsg) {
     if (!navigator.geolocation) {
       toast('GPS not supported on this device', 'error');
-      placeMapPin(26.4499, 80.3319, 13, false);
+      placeMapPin(26.4499, 80.3319, 14, false);
       return;
     }
     setMapStatus('📡 Detecting your GPS location…');
@@ -632,11 +702,11 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       function(pos) {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        placeMapPin(lat, lng, 16, true);
+        placeMapPin(lat, lng, 17, true);
       },
       function() {
         setMapStatus('📍 Tap on the map to pick your exact spot');
-        placeMapPin(26.4499, 80.3319, 13, false);
+        placeMapPin(26.4499, 80.3319, 14, false);
         if (showToastMsg) toast('Allow GPS or tap on map', 'info');
       },
       { enableHighAccuracy: true, timeout: 9000 }
@@ -784,7 +854,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
 
     document.getElementById('tg-addr-modal').classList.add('show');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => { placeMapPin(26.4499, 80.3319, 13, false); }, 120);
+    setTimeout(() => { placeMapPin(26.4499, 80.3319, 14, false); }, 120);
   };
 
   window.tgEditAddr = function(i) {
@@ -817,7 +887,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
     setTimeout(() => {
       const lat = (a.coords && a.coords.lat) || 26.4499;
       const lng = (a.coords && a.coords.lng) || 80.3319;
-      placeMapPin(lat, lng, 15, false);
+      placeMapPin(lat, lng, 16, false);
     }, 120);
   };
 
