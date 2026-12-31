@@ -447,7 +447,7 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
       <div class="bk-loc-left">
         <div class="bk-loc-icon">📍</div>
         <div style="min-width:0;">
-          <div class="bk-loc-kicker">Ola 3D Maps • Auto-Fill</div>
+          <div class="bk-loc-kicker">TOEGO Maps • Auto-Fill</div>
           <div class="bk-loc-main" id="bkActiveLocTitle">Use Current Location</div>
           <div class="bk-loc-sub" id="bkActiveLocSub">Tap to auto-detect area, street, city &amp; pincode</div>
         </div>
@@ -1263,5 +1263,151 @@ header#top, #top_menu, nav.o_main_navbar, .o_main_navbar, footer#bottom, .o_foot
   initPage();
 })();
 </script>
+
+<script id="toego-auto-gps-checkout-sync-js">
+(function() {
+  'use strict';
+
+  var AUTO_GPS_DONE_KEY = 'toego_auto_gps_initialized_v1';
+  var SAVED_ADDRS_KEY = 'toego_saved_addresses';
+  var LAST_ADDR_KEY = 'toego_last_address';
+  var PIN_KEY = 'toego_delivery_pin';
+
+  function hasExistingAddress() {
+    try {
+      var list = JSON.parse(localStorage.getItem(SAVED_ADDRS_KEY) || '[]');
+      if (Array.isArray(list) && list.length > 0) return true;
+      var last = JSON.parse(localStorage.getItem(LAST_ADDR_KEY) || 'null');
+      if (last && (last.line || last.city || last.pin)) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function persistAutoDetectedAddress(addrObj) {
+    if (!addrObj || (!addrObj.line && !addrObj.city && !addrObj.pin)) return;
+    var record = {
+      name: addrObj.name || '',
+      phone: addrObj.phone || '',
+      altPhone: '',
+      line: addrObj.line || 'Current Location',
+      locality: addrObj.locality || '',
+      landmark: addrObj.landmark || '',
+      city: addrObj.city || '',
+      pin: addrObj.pin || '',
+      district: addrObj.district || addrObj.city || '',
+      state: addrObj.state || '',
+      email: addrObj.email || '',
+      type: 'home',
+      isDefault: true,
+      country: 'India',
+      coords: addrObj.coords || null,
+      autoDetected: true
+    };
+    try {
+      var existing = JSON.parse(localStorage.getItem(SAVED_ADDRS_KEY) || '[]');
+      if (!Array.isArray(existing)) existing = [];
+      existing.forEach(function(x) { if (x) x.isDefault = false; });
+      existing.unshift(record);
+      localStorage.setItem(SAVED_ADDRS_KEY, JSON.stringify(existing.slice(0, 10)));
+      localStorage.setItem(LAST_ADDR_KEY, JSON.stringify(record));
+      if (record.pin) localStorage.setItem(PIN_KEY, String(record.pin));
+    } catch (e) {}
+
+    // Broadcast live address update so shop-home / cart / checkout pick it up immediately
+    try {
+      window.dispatchEvent(new CustomEvent('toego:address-updated', { detail: record }));
+    } catch (e) {}
+
+    // If user is logged in, also save to Firestore users/{uid}
+    try {
+      if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.auth && firebase.firestore) {
+        var u = firebase.auth().currentUser;
+        if (u && u.uid) {
+          var db = firebase.firestore();
+          db.collection('users').doc(u.uid).get().then(function(snap) {
+            var cur = (snap && snap.exists && Array.isArray(snap.data().addresses)) ? snap.data().addresses : [];
+            if (!cur.length) {
+              db.collection('users').doc(u.uid).set({
+                addresses: [record],
+                deliveryAddress: record,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true }).catch(function() {});
+            }
+          }).catch(function() {});
+        }
+      }
+    } catch (e) {}
+  }
+
+  function triggerFirstTimeAutoGPS() {
+    if (hasExistingAddress()) return;
+    if (!navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var lat = pos.coords.latitude;
+      var lng = pos.coords.longitude;
+
+      // Try Ola reverse geocode first if key is present
+      var olaKey = "ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh";
+      var url = "https://api.olamaps.io/places/v1/reverse-geocode?latlng=" + encodeURIComponent(lat) + "," + encodeURIComponent(lng) + "&api_key=" + encodeURIComponent(olaKey);
+      fetch(url, { headers: { 'Accept': 'application/json' } })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(data) {
+          var first = (data && Array.isArray(data.results) && data.results[0]) ||
+                      (data && Array.isArray(data.geocodingResults) && data.geocodingResults[0]) || null;
+          var line = '', locality = '', city = '', district = '', state = '', pin = '';
+          if (first) {
+            var comps = Array.isArray(first.address_components) ? first.address_components :
+                        (Array.isArray(first.addressComponents) ? first.addressComponents : []);
+            var pick = function(types) {
+              for (var i = 0; i < comps.length; i++) {
+                var t = Array.isArray(comps[i].types) ? comps[i].types : [];
+                if (types.some(function(x) { return t.indexOf(x) !== -1; })) {
+                  return comps[i].long_name || comps[i].longName || comps[i].short_name || '';
+                }
+              }
+              return '';
+            };
+            locality = pick(['sublocality_level_1', 'sublocality_level_2', 'sublocality', 'neighborhood']);
+            var route = pick(['route', 'street']);
+            var prem = pick(['premise', 'street_number']);
+            city = pick(['locality', 'city']) || pick(['administrative_area_level_2', 'district']);
+            district = pick(['administrative_area_level_2', 'district']) || city;
+            state = pick(['administrative_area_level_1', 'state']);
+            pin = String(pick(['postal_code', 'pincode']) || '').replace(/\D/g, '').slice(0, 6);
+            var fmt = first.formatted_address || first.formattedAddress || first.name || '';
+            line = [prem, route, locality].filter(Boolean).join(', ') || fmt.split(',').slice(0, 2).join(', ').trim();
+          }
+          if (!line && !city) {
+            line = 'GPS Location (' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) + ')';
+          }
+          persistAutoDetectedAddress({
+            line: line,
+            locality: locality,
+            city: city,
+            district: district,
+            state: state,
+            pin: pin,
+            coords: { lat: lat, lng: lng }
+          });
+          try { localStorage.setItem(AUTO_GPS_DONE_KEY, '1'); } catch (e) {}
+        })
+        .catch(function() {
+          persistAutoDetectedAddress({
+            line: 'GPS Pin (' + Number(lat).toFixed(4) + ', ' + Number(lng).toFixed(4) + ')',
+            coords: { lat: lat, lng: lng }
+          });
+        });
+    }, function() {}, { enableHighAccuracy: true, timeout: 8000 });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', triggerFirstTimeAutoGPS);
+  } else {
+    triggerFirstTimeAutoGPS();
+  }
+})();
+</script>
+
 </body>
 </html>
