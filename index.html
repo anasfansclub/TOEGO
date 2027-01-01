@@ -165,10 +165,21 @@ try {
 
     if (!id) {
       try {
-        id = parseTplId(localStorage.getItem('toego_anim_template_30'))
-          || parseTplId(localStorage.getItem('toego_active_tpl'))
-          || parseTplId(sessionStorage.getItem('toego_anim_template_30'))
-          || 0;
+        var extraKeys = [
+          'toego_anim_template_30',
+          'toego_active_tpl',
+          'toego_theme_color',
+          'toego_home_theme',
+          'toego_tpl_id',
+          'toego_selected_template',
+          'toego_live_tpl'
+        ];
+        for (var ek = 0; ek < extraKeys.length; ek++) {
+          var v1 = parseTplId(localStorage.getItem(extraKeys[ek]));
+          if (v1) { id = v1; break; }
+          var v2 = parseTplId(sessionStorage.getItem(extraKeys[ek]));
+          if (v2) { id = v2; break; }
+        }
       } catch(e) {}
     }
 
@@ -19820,82 +19831,6 @@ try {
   }
 </style>
 
-<style id='toego-zepto-nobox-loc-css'>
-/* ==================== ZEPTO / BLINKIT CLEAN NO-BOX LOCATION BAR ==================== */
-#tg-meesho .fk-loc-bar {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  padding: 10px 14px 6px !important;
-  background: transparent !important;
-}
-#tg-meesho .fk-loc-left {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  padding: 2px 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  cursor: pointer !important;
-}
-#tg-meesho .fk-loc-pin {
-  width: auto !important;
-  height: auto !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: var(--tg-fest-accent, #ffe500) !important;
-  font-size: 16px !important;
-  padding: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
-}
-#tg-meesho .fk-loc-meta {
-  display: flex !important;
-  flex-direction: column !important;
-  min-width: 0 !important;
-  gap: 1px !important;
-  line-height: 1.15 !important;
-}
-#tg-meesho .fk-loc-sub {
-  font-size: 11px !important;
-  font-weight: 900 !important;
-  color: #ffffff !important;
-  text-transform: none !important;
-  letter-spacing: 0.1px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 3px !important;
-}
-#tg-meesho .fk-loc-sub::before {
-  content: none !important;
-}
-#tg-meesho .fk-loc-txt {
-  font-size: 12.5px !important;
-  font-weight: 700 !important;
-  color: rgba(255, 255, 255, 0.94) !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  max-width: 100% !important;
-}
-#tg-meesho .fk-loc-txt::after {
-  content: ' ▾' !important;
-  font-size: 11px !important;
-  color: var(--tg-fest-accent, #ffe500) !important;
-  font-weight: 900 !important;
-}
-/* ==================== END ZEPTO / BLINKIT CLEAN NO-BOX LOCATION BAR ==================== */
-</style>
 </head>
 
 <body>
@@ -20120,7 +20055,7 @@ try {
             <span class="fk-loc-pin">📍</span>
             <div class="fk-loc-meta">
               <span class="fk-loc-sub">Fast Delivery</span>
-              <span class="fk-loc-txt" id="fkLocText">Customers Choice 2027</span>
+              <span class="fk-loc-txt" id="fkLocText">Customer's Choice 2027</span>
             </div>
           </div>
 
@@ -30431,275 +30366,205 @@ try {
 </script>
 
 
-
-
-
-<script id="toego-zepto-rocksolid-address-js">
+<script id="toego-live-theme-and-direct-nav-js">
 (function() {
   'use strict';
 
-  var OLA_API_KEY = "ujDrS8vt4wq2wIAqPBKYBI36KPhR7V9FDCpA85yh";
-  var SAVED_ADDRS_KEY = "toego_saved_addresses";
-  var LAST_ADDR_KEY = "toego_last_address";
-  var PIN_KEY = "toego_delivery_pin";
-  var currentFormattedLabel = "";
+  var TPL_KEYS = [
+    'toego_anim_template_30',
+    'toego_active_tpl',
+    'toego_theme_color',
+    'toego_home_theme',
+    'toego_tpl_id',
+    'toego_selected_template',
+    'toego_live_tpl'
+  ];
 
-  function normalizeAddr(raw) {
-    if (!raw || typeof raw !== "object") return null;
-    var line = raw.line || raw.addressLine || raw.street || raw.address || raw.fullAddress || "";
-    var locality = raw.locality || raw.area || raw.mohalla || raw.sublocality || "";
-    var landmark = raw.landmark || "";
-    var city = raw.city || raw.town || raw.district || "";
-    var district = raw.district || city || "";
-    var state = raw.state || "";
-    var pin = String(raw.pin || raw.pincode || raw.postalCode || "").replace(/\D/g, "").slice(0, 6);
-    if (!line && !locality && !city && !pin && !state) return null;
-    return {
-      name: raw.name || raw.fullName || "",
-      phone: raw.phone || raw.mobile || "",
-      altPhone: raw.altPhone || "",
-      line: String(line || locality || city || "").trim(),
-      locality: String(locality || "").trim(),
-      landmark: String(landmark || "").trim(),
-      city: String(city || "").trim(),
-      district: String(district || "").trim(),
-      state: String(state || "").trim(),
-      pin: pin,
-      country: raw.country || "India",
-      type: raw.type || "home",
-      isDefault: raw.isDefault === true,
-      coords: raw.coords || null,
-      source: raw.source || "saved"
-    };
+  function parseTpl(v) {
+    if (v == null) return 0;
+    var m = String(v).match(/(\d+)/);
+    if (!m) return 0;
+    var n = parseInt(m[1], 10);
+    return (n >= 1 && n <= 50) ? n : 0;
   }
 
-  function formatAddrText(a) {
-    if (!a) return "";
-    var parts = [];
-    if (a.line) parts.push(String(a.line).trim());
-    if (a.locality && String(a.locality).trim().toLowerCase() !== String(a.line || "").trim().toLowerCase()) {
-      parts.push(String(a.locality).trim());
-    }
-    if (a.city && String(a.city).trim().toLowerCase() !== String(a.locality || "").trim().toLowerCase()) {
-      parts.push(String(a.city).trim());
-    }
-    var txt = parts.filter(Boolean).join(", ");
-    if (!txt && a.state) txt = String(a.state).trim();
-    if (a.pin) txt = txt ? (txt + " - " + String(a.pin).trim()) : String(a.pin).trim();
-    return txt;
-  }
-
-  function applyLabelToDom(label) {
-    if (!label) return;
-    currentFormattedLabel = label;
-    var subEl = document.querySelector("#tg-meesho .fk-loc-sub");
-    if (subEl && subEl.textContent !== "Delivery to") subEl.textContent = "Delivery to";
-    var el = document.getElementById("fkLocText");
-    if (el && el.textContent !== label) el.textContent = label;
-  }
-
-  function readLocalAddr() {
-    try {
-      var list = JSON.parse(localStorage.getItem(SAVED_ADDRS_KEY) || "[]");
-      if (Array.isArray(list) && list.length) {
-        var def = list.find(function(x) { return x && x.isDefault === true; }) || list[0];
-        var n1 = normalizeAddr(def);
+  function getSavedTplId() {
+    for (var i = 0; i < TPL_KEYS.length; i++) {
+      try {
+        var n1 = parseTpl(localStorage.getItem(TPL_KEYS[i]));
         if (n1) return n1;
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
+    for (var j = 0; j < TPL_KEYS.length; j++) {
+      try {
+        var n2 = parseTpl(sessionStorage.getItem(TPL_KEYS[j]));
+        if (n2) return n2;
+      } catch (e) {}
+    }
+    return 0;
+  }
+
+  function applyThemeNow(tplId) {
+    var n = parseTpl(tplId) || getSavedTplId();
+    if (!n) return;
     try {
-      var last = JSON.parse(localStorage.getItem(LAST_ADDR_KEY) || "null");
-      var n2 = normalizeAddr(last);
-      if (n2) return n2;
+      localStorage.setItem('toego_anim_template_30', String(n));
+      localStorage.setItem('toego_active_tpl', String(n));
+      sessionStorage.setItem('toego_anim_template_30', String(n));
+      sessionStorage.setItem('toego_active_tpl', String(n));
     } catch (e) {}
+
+    if (typeof window.__TOEGO_APPLY_CLEAN_THEME__ === 'function') {
+      window.__TOEGO_APPLY_CLEAN_THEME__(n);
+    } else if (window.__TOEGO_TPL_PRESETS__ && window.__TOEGO_TPL_PRESETS__[n]) {
+      var p = window.__TOEGO_TPL_PRESETS__[n];
+      var r = document.documentElement;
+      r.style.setProperty('--tg-hero-top', p.top);
+      r.style.setProperty('--tg-hero-mid', p.mid);
+      r.style.setProperty('--tg-page-tint', p.tint);
+      r.style.setProperty('--tg-fest-accent', p.accent);
+      r.style.setProperty('--tg-check-cell', p.check);
+      r.style.setProperty('--tg-banner-bg', p.bannerBg);
+      r.style.backgroundColor = p.top;
+    }
+
+    var shell = document.getElementById('tg-meesho');
+    if (shell) {
+      for (var k = 1; k <= 50; k++) {
+        shell.classList.remove('anim-t' + k);
+      }
+      shell.classList.add('anim-t' + n);
+    }
+
+    if (typeof window.tgApplyTemplate === 'function') {
+      try { window.tgApplyTemplate(n, true); } catch (e) {}
+    }
+  }
+
+  function skipSplashOnDirectReturn() {
+    var splash = document.getElementById('tg-splash');
+    if (splash) {
+      splash.classList.add('gone');
+      splash.style.display = 'none';
+    }
+    try { sessionStorage.setItem('tg_splash_seen_v1', '1'); } catch (e) {}
+  }
+
+  function bindDirectNavButtons() {
+    var items = document.querySelectorAll('.tg-mbnav a, .tg-mbnav-item, nav.tg-bnav a, .bk-nav-bar a');
+    items.forEach(function(el) {
+      if (el.dataset.tgDirectBound === '1') return;
+      el.dataset.tgDirectBound = '1';
+      el.addEventListener('click', function(ev) {
+        var href = el.getAttribute('href');
+        if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
+        try {
+          sessionStorage.setItem('toego_direct_nav_v1', '1');
+          sessionStorage.setItem('tg_splash_seen_v1', '1');
+        } catch (e) {}
+      }, true);
+    });
+  }
+
+  // Also show saved address in #fkLocText if present
+  var ADDR_KEYS = ['toego_saved_addresses', 'toego_last_address', 'toego_delivery_pin'];
+  function pickAddr(raw) {
+    if (!raw) return null;
+    if (Array.isArray(raw)) return raw.find(function(x) { return x && x.isDefault === true; }) || raw[0] || null;
+    if (typeof raw === 'object') {
+      if (Array.isArray(raw.addresses) && raw.addresses.length) {
+        return raw.addresses.find(function(x) { return x && x.isDefault === true; }) || raw.addresses[0];
+      }
+      if (raw.deliveryAddress && typeof raw.deliveryAddress === 'object') return raw.deliveryAddress;
+      if (raw.line || raw.locality || raw.city || raw.pin || raw.pincode || raw.address || raw.street) return raw;
+    }
     return null;
   }
-
-  function writeLocalAddr(addrObj, addToList) {
-    var norm = normalizeAddr(addrObj);
-    if (!norm) return;
-    try {
-      localStorage.setItem(LAST_ADDR_KEY, JSON.stringify(norm));
-      if (norm.pin) localStorage.setItem(PIN_KEY, norm.pin);
-      if (addToList) {
-        var arr = JSON.parse(localStorage.getItem(SAVED_ADDRS_KEY) || "[]");
-        if (!Array.isArray(arr)) arr = [];
-        arr.forEach(function(x) { if (x) x.isDefault = false; });
-        norm.isDefault = true;
-        arr.unshift(norm);
-        localStorage.setItem(SAVED_ADDRS_KEY, JSON.stringify(arr.slice(0, 10)));
-      }
-    } catch (e) {}
-    var lbl = formatAddrText(norm);
-    if (lbl) applyLabelToDom(lbl);
+  function fmtAddr(a) {
+    if (!a || typeof a !== 'object') return '';
+    var parts = [];
+    [a.locality, a.area, a.mohalla, a.line, a.addressLine, a.street, a.address, a.fullAddress, a.city, a.town, a.district, a.state]
+      .forEach(function(v) {
+        var s = String(v || '').trim();
+        if (s && !parts.some(function(p) { return p.toLowerCase() === s.toLowerCase(); })) parts.push(s);
+      });
+    var t = parts.join(', ');
+    var pin = String(a.pin || a.pincode || a.postalCode || '').trim();
+    if (pin) t = t ? (t + ' - ' + pin) : pin;
+    return t;
   }
-
-  function parseOla(data, lat, lng) {
-    var first = (data && Array.isArray(data.results) && data.results[0]) ||
-                (data && Array.isArray(data.geocodingResults) && data.geocodingResults[0]) || null;
-    if (!first) return null;
-    var comps = Array.isArray(first.address_components) ? first.address_components :
-                (Array.isArray(first.addressComponents) ? first.addressComponents : []);
-    var pick = function(types) {
-      for (var i = 0; i < comps.length; i++) {
-        var c = comps[i] || {};
-        var tList = Array.isArray(c.types) ? c.types : [];
-        if (types.some(function(t) { return tList.indexOf(t) !== -1; })) {
-          return c.long_name || c.longName || c.short_name || c.shortName || "";
+  function syncSavedAddr() {
+    var el = document.getElementById('fkLocText');
+    if (!el) return;
+    for (var i = 0; i < ADDR_KEYS.length; i++) {
+      try {
+        var raw = localStorage.getItem(ADDR_KEYS[i]);
+        if (!raw) continue;
+        if (ADDR_KEYS[i] === 'toego_delivery_pin') {
+          var p = raw.replace(/^"|"$/g, '').trim();
+          if (p) { el.textContent = p; return; }
+          continue;
         }
-      }
-      return "";
-    };
-    var prem = pick(["premise", "street_number", "subpremise"]);
-    var route = pick(["route", "street", "sublocality_level_3"]);
-    var loc = pick(["sublocality_level_1", "sublocality_level_2", "sublocality", "neighborhood", "neighbourhood"]);
-    var city = pick(["locality", "city"]) || pick(["administrative_area_level_2", "district"]);
-    var state = pick(["administrative_area_level_1", "state"]);
-    var pin = String(pick(["postal_code", "pincode"]) || "").replace(/\D/g, "").slice(0, 6);
-    var fmt = first.formatted_address || first.formattedAddress || first.name || "";
-    var line = [prem, route, loc].filter(Boolean).join(", ") || String(fmt).split(",").slice(0, 2).join(", ").trim();
-    if (!line && !city) return null;
-    return {
-      line: line, locality: loc, city: city, district: city, state: state,
-      pin: pin, coords: { lat: lat, lng: lng }, source: "gps"
-    };
-  }
-
-  function autoDetectIfNone() {
-    if (readLocalAddr()) return;
-
-    fetch("https://ipwho.is/")
-      .then(function(r) { return r.ok ? r.json() : null; })
-      .then(function(d) {
-        if (!readLocalAddr() && d && d.success !== false && (d.city || d.region || d.postal)) {
-          writeLocalAddr({
-            line: d.city || d.region || "",
-            locality: d.city || "",
-            city: d.city || "",
-            state: d.region || "",
-            pin: d.postal || "",
-            coords: (d.latitude && d.longitude) ? { lat: Number(d.latitude), lng: Number(d.longitude) } : null,
-            source: "ip"
-          }, true);
-        }
-      })
-      .catch(function() {});
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(function(pos) {
-        var lat = pos.coords.latitude;
-        var lng = pos.coords.longitude;
-        var olaUrl = "https://api.olamaps.io/places/v1/reverse-geocode?latlng=" +
-          encodeURIComponent(lat) + "," + encodeURIComponent(lng) +
-          "&api_key=" + encodeURIComponent(OLA_API_KEY);
-        fetch(olaUrl, { headers: { "Accept": "application/json" } })
-          .then(function(r) { if (!r.ok) throw new Error("Ola " + r.status); return r.json(); })
-          .then(function(data) {
-            var parsed = parseOla(data, lat, lng);
-            if (parsed) writeLocalAddr(parsed, true);
-          })
-          .catch(function() {
-            var osmUrl = "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
-              encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lng) + "&addressdetails=1";
-            fetch(osmUrl, { headers: { "Accept": "application/json" } })
-              .then(function(r) { return r.ok ? r.json() : null; })
-              .then(function(osm) {
-                var a = (osm && osm.address) || {};
-                var road = a.road || a.pedestrian || a.neighbourhood || a.suburb || "";
-                var house = a.house_number || a.building || "";
-                var loc = a.suburb || a.neighbourhood || a.village || a.town || "";
-                var city = a.city || a.town || a.village || a.county || a.state_district || "";
-                var line = [house, road, loc].filter(Boolean).join(", ") ||
-                           (osm && osm.display_name ? String(osm.display_name).split(",").slice(0, 2).join(", ").trim() : "");
-                if (line || city) {
-                  writeLocalAddr({
-                    line: line, locality: loc, city: city,
-                    district: a.state_district || city, state: a.state || "",
-                    pin: String(a.postcode || "").replace(/\D/g, "").slice(0, 6),
-                    coords: { lat: lat, lng: lng }, source: "gps"
-                  }, true);
-                }
-              })
-              .catch(function() {});
-          });
-      }, function() {}, { enableHighAccuracy: true, timeout: 7500, maximumAge: 60000 });
+        var txt = fmtAddr(pickAddr(JSON.parse(raw)));
+        if (txt) { el.textContent = txt; return; }
+      } catch (e) {}
     }
   }
 
-  function refreshLocationNow() {
-    var local = readLocalAddr();
-    if (local) {
-      var lbl = formatAddrText(local);
-      if (lbl) applyLabelToDom(lbl);
-    } else if (currentFormattedLabel) {
-      applyLabelToDom(currentFormattedLabel);
-    } else {
-      autoDetectIfNone();
-    }
-  }
+  applyThemeNow();
+  syncSavedAddr();
+  bindDirectNavButtons();
 
-  // Watch #fkLocText so no other script can revert it back to "Select delivery location" when a saved address exists
-  function installLocationGuard() {
-    var target = document.getElementById("fkLocText");
-    if (!target || typeof MutationObserver === "undefined") return;
-    var obs = new MutationObserver(function() {
-      var local = readLocalAddr();
-      var desired = local ? formatAddrText(local) : currentFormattedLabel;
-      if (desired && target.textContent !== desired) {
-        target.textContent = desired;
-      }
-    });
-    obs.observe(target, { childList: true, characterData: true, subtree: true });
-  }
-
-  function hookFirestoreUser() {
-    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length || typeof firebase.auth !== "function" || typeof firebase.firestore !== "function") {
-      return setTimeout(hookFirestoreUser, 250);
-    }
-    var unsub = null;
-    firebase.auth().onAuthStateChanged(function(user) {
-      if (unsub) { unsub(); unsub = null; }
-      if (!user || !user.uid) {
-        refreshLocationNow();
-        return;
-      }
-      unsub = firebase.firestore().collection("users").doc(user.uid).onSnapshot(function(snap) {
-        if (!snap || !snap.exists) return;
-        var d = snap.data() || {};
-        var list = Array.isArray(d.addresses) ? d.addresses : [];
-        var chosen = list.length ? (list.find(function(x) { return x && x.isDefault === true; }) || list[0]) : d.deliveryAddress;
-        var norm = normalizeAddr(chosen);
-        if (norm) {
-          try {
-            if (list.length) localStorage.setItem(SAVED_ADDRS_KEY, JSON.stringify(list));
-          } catch (e) {}
-          writeLocalAddr(norm, false);
-        }
-      }, function() {});
-    });
-  }
-
-  refreshLocationNow();
-  installLocationGuard();
-  hookFirestoreUser();
-
-  window.addEventListener("pageshow", function() {
-    refreshLocationNow();
-    installLocationGuard();
+  document.addEventListener('DOMContentLoaded', function() {
+    applyThemeNow();
+    syncSavedAddr();
+    bindDirectNavButtons();
   });
-  window.addEventListener("focus", refreshLocationNow);
-  document.addEventListener("visibilitychange", function() {
-    if (!document.hidden) refreshLocationNow();
-  });
-  window.addEventListener("storage", function(e) {
-    if (!e || !e.key || e.key === SAVED_ADDRS_KEY || e.key === LAST_ADDR_KEY || e.key === PIN_KEY) {
-      refreshLocationNow();
+
+  window.addEventListener('pageshow', function(e) {
+    applyThemeNow();
+    syncSavedAddr();
+    if (e && e.persisted) {
+      skipSplashOnDirectReturn();
     }
   });
-  window.addEventListener("toego:address-updated", function(e) {
-    if (e && e.detail) writeLocalAddr(e.detail, true);
-    else refreshLocationNow();
+
+  window.addEventListener('storage', function(e) {
+    if (!e || !e.key) {
+      applyThemeNow();
+      syncSavedAddr();
+      return;
+    }
+    if (TPL_KEYS.indexOf(e.key) !== -1) {
+      applyThemeNow(e.newValue);
+    }
+    if (ADDR_KEYS.indexOf(e.key) !== -1) {
+      syncSavedAddr();
+    }
   });
+
+  var waitFb = setInterval(function() {
+    if (
+      typeof firebase !== 'undefined' &&
+      firebase.apps &&
+      firebase.apps.length &&
+      typeof firebase.firestore === 'function'
+    ) {
+      clearInterval(waitFb);
+      try {
+        var fs = firebase.firestore();
+        fs.collection('siteSettings').doc('shopHome').onSnapshot(function(snap) {
+          if (!snap || !snap.exists) return;
+          var d = snap.data() || {};
+          var tplVal = d.animationTemplate ?? d.animTemplate ?? d.templateId ?? d.tpl ?? d.themeId ?? d.activeTemplate;
+          var parsed = parseTpl(tplVal);
+          if (parsed) {
+            applyThemeNow(parsed);
+          }
+        }, function() {});
+      } catch (e) {}
+    }
+  }, 200);
 })();
 </script>
 
